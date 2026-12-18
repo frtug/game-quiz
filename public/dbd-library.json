@@ -1,0 +1,1316 @@
+{
+  "source": "https://deadbydaylight.com (official site, game/characters pages)",
+  "generated": "2026-12-18",
+  "entries": [
+    {
+      "name": "Ace Visconti",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S07_Ace_Visconti_ecf7824523.png"
+    },
+    {
+      "name": "Open-Handed",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3e6d759cb8361e9e8eb801db19c5b07b/388f3/ace_open_handed_f584cb6af2.png"
+    },
+    {
+      "name": "Up The Ante",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/23a475c257b6a5b5d8930f6855b65c30/388f3/ace_up_the_ante_6c65703987.png"
+    },
+    {
+      "name": "Ace in the Hole",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/51e7e4599ae6e35a476b957f7d6cc657/388f3/ace_ace_in_the_hole_28d4f0d50f.png"
+    },
+    {
+      "name": "Ada Wong",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S32_Ada_Wong_ae4a7a9ab1.png"
+    },
+    {
+      "name": "Wiretap",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/476157bfaf17c877c5dc3625d86932c8/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_ADA_Wiretap_d495f59290.png"
+    },
+    {
+      "name": "Reactive Healing",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/982e6e9bab74193179d18199e3015840/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_ADA_Reactive_Healing_3daf7e2d45.png"
+    },
+    {
+      "name": "Low Profile",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/ba6c2f5320cec1c23a57cefc2c2bb989/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_ADA_Low_Profile_2bceaed131.png"
+    },
+    {
+      "name": "Adam Francis",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S14_Adam_Francis_5fbf921d02.png"
+    },
+    {
+      "name": "Diversion",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/708f9346af04fa8107d3d59108ab5556/388f3/adam_diversion_41e474f913.png"
+    },
+    {
+      "name": "Deliverance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/919e25df458467c824f4b805adbb286c/388f3/adam_deliverance_6c0fbd15a8.png"
+    },
+    {
+      "name": "Autodidact",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/92221def72259160cc09bee2cee12a35/388f3/adam_autodidact_d31109a3be.png"
+    },
+    {
+      "name": "Aestri Yazar",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S42_The_Troupe_eca262a1f4.png"
+    },
+    {
+      "name": "Alan Wake",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S40_Allan_Wake_a9661bc18e.png"
+    },
+    {
+      "name": "Ashley J. Williams",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S17_Ashley_J_Williams_9b089cc348.png"
+    },
+    {
+      "name": "Ash Williams Mettle Of Man",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c1817cfeb86693dca0a7891d06938142/388f3/ash_mettle_of_man_b309993082.png"
+    },
+    {
+      "name": "Aurora Stardotter",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S54_Aurora_1433862688.png"
+    },
+    {
+      "name": "Cheryl Mason",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S22_Cheryl_Mason_a7329820f5.png"
+    },
+    {
+      "name": "Soul Guard",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/2854e8e36f2f69a871a9b0d69c4f1956/388f3/cheryl_soul_guard_2fae8156de.png"
+    },
+    {
+      "name": "Blood Pact",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/daab76ca55c7f40fb78f9d33b65bc127/388f3/cheryl_blood_pact_0a30b5acc1.png"
+    },
+    {
+      "name": "Repressed Alliance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/76ab11d7169f666a44fa6dd21b61d24f/388f3/cheryl_repressed_alliance_71ef44d8a8.png"
+    },
+    {
+      "name": "Claudette Morel",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S03_Claudette_Morel_39a5e22d7c.png"
+    },
+    {
+      "name": "Empathy Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/1190a9449f37bce7729037dcd4e2d472/74843/Claudette_Empathy_c0fcb0df0c.png"
+    },
+    {
+      "name": "Botany Knowledg Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/fc8444cc9c7cf231ee71243adb757ac2/74843/Claudette_Botany_Knowledge_c2b56319cf.png"
+    },
+    {
+      "name": "Self Care Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5d6f0f010fe4c04ed94b87af4cf2f0f7/74843/Claudette_Self_Care_9fcddd290a.png"
+    },
+    {
+      "name": "David King",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S10_David_King_21ec8c72c8.png"
+    },
+    {
+      "name": "We're Gonna Live Forever",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/436b7b8ebfd3b5c0ac62cae4fd445c50/388f3/david_were_gonna_live_forever_a10e962cff.png"
+    },
+    {
+      "name": "Dead Hard",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e6cf316af468ddeff3a570b4d9e878bf/388f3/david_dead_hard_308e860fac.png"
+    },
+    {
+      "name": "No Mither",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9a305a5d9bd4bdcf7c3dd568b9cafc45/388f3/david_no_mither_cc8d73f96c.png"
+    },
+    {
+      "name": "Detective David Tapp",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S12_Detective_David_Tapp_f3feeda804.png"
+    },
+    {
+      "name": "Tenacity",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3171b2cc9e9ba7ef1ddc669409eed216/388f3/david_tapp_tenacity_e32de01a8e.png"
+    },
+    {
+      "name": "Detective's Hunch",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/be2affcc07f50d55576a3b38d64794a3/388f3/david_tapp_detectives_hunch_aef524776d.png"
+    },
+    {
+      "name": "Stake out",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/286747e4c62e2ab7305ec9d3b67b20c6/388f3/david_tapp_stake_out_e10982c89d.png"
+    },
+    {
+      "name": "Dracula",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K37_The_Dark_Lord_fb2d40500f.png"
+    },
+    {
+      "name": "Dustin Henderson",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S50_Dustin_Henderson_7c919360c2.png"
+    },
+    {
+      "name": "Dwight Fairfield",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S01_Dwight_Fairfield_faf6e30e4d.png"
+    },
+    {
+      "name": "Bond Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c4b29dccd37fe298ea3d4861613bd39f/74843/Dwight_bond_f0509f10a3.png"
+    },
+    {
+      "name": "Prove Thyself Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/dd5f8b8ab4a21afe8225b6ba9afcadc0/74843/Dwight_Prove_Thyself_4e39876e0a.png"
+    },
+    {
+      "name": "Leader Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c598d8aaabf6886c5331029630a0600c/74843/Dwight_Leader_435cf23732.png"
+    },
+    {
+      "name": "Eleven",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S51_Eleven_b635ee0ebb.png"
+    },
+    {
+      "name": "Ellen Ripley",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S39_Ellen_Ripley_443456805d.png"
+    },
+    {
+      "name": "Élodie Rakoto",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S24_Elodie_Rakoto_f45db27b34.png"
+    },
+    {
+      "name": "Elodie Rakoto Appraisal",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5b09f6812dbdce9db07acda277ff1b1c/388f3/elodie_appraisal_dff1a82415.png"
+    },
+    {
+      "name": "Elodie Rakoto Deception",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/65cd0f052f8b4cdbbe62eaa321088278/388f3/elodie_deception_4fa093add4.png"
+    },
+    {
+      "name": "Elodie Rakoto Power Struggle",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b9da9d7a83106266d7e44bfbe9a2dfe8/388f3/elodie_power_struggle_90cd82a143.png"
+    },
+    {
+      "name": "Felix Richter",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S23_Felix_Richter_ddfba249f6.png"
+    },
+    {
+      "name": "Visionary",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/780f125b9c373b3388b08119593219d8/388f3/felix_visionary_4db47795c7.png"
+    },
+    {
+      "name": "Desperate Measures",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b3d01f46ae160d8d4deb1e2e52e6677b/388f3/felix_desperate_measures_4599271cf8.png"
+    },
+    {
+      "name": "Built To Last",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/f3af49802c920a2a20a8c5ab9ba81a0c/388f3/felix_built_to_last_0393cb04b5.png"
+    },
+    {
+      "name": "Feng Min",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S09_Feng_Min_1f4b67fce4.png"
+    },
+    {
+      "name": "Technician",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/60a2acf25b247eaffbb391b94f34b24e/388f3/feng_technician_816fd75f8d.png"
+    },
+    {
+      "name": "Lithe",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/660bce578d9d842f5515596014a55c86/388f3/feng_lithe_dfbf2aa7a8.png"
+    },
+    {
+      "name": "Alert",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/4db2eab3493299491619bdd71e049848/388f3/feng_alert_0bfe135ab7.png"
+    },
+    {
+      "name": "Gabriel Soma",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S37_Gabriel_Soma_8fd8d20f7e.png"
+    },
+    {
+      "name": "Haddie Kaur",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S31_Haddie_Kaur_a13e98f944.png"
+    },
+    {
+      "name": "Inner Focus",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b5e45a89cedecef4afe18481f434c95a/5cdd8/DBD_CH_24_Perks_HADDIE_Inner_Focus_d1c029f720.png"
+    },
+    {
+      "name": "Residual Manifest",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/2c6e68646cadd7d5901f2c4fa5ed9b84/5cdd8/DBD_CH_24_Perks_HADDIE_Residual_Manifest_38872e5da7.png"
+    },
+    {
+      "name": "Overzealous",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/25b5663b69c1a07ad8f6d7973e5c3e35/5cdd8/DBD_CH_24_Perks_HADDIE_Overzealous_34c305d159.png"
+    },
+    {
+      "name": "Jake Park",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S04_Jake_Park_58093f6b6d.png"
+    },
+    {
+      "name": "Iron Will Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/74d334168d9a4e08e6045a96b9a986a2/74843/Jake_Iron_Will_dda560919e.png"
+    },
+    {
+      "name": "Calm Spirit Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0a46b1c94a12ee7f8e1cf3d6c0c30326/74843/Jake_Calm_Spirit_4e528dc060.png"
+    },
+    {
+      "name": "Saboteur Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/ca6c260f82b3ae52ec653ee5513252f1/74843/Jake_saboteur_c6d31c2dd5.png"
+    },
+    {
+      "name": "Jane Romero",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S16_Jane_Romero_f71528ac10.png"
+    },
+    {
+      "name": "Breakdown Solidarity",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a53d00d93dd5dde983c0e326e2210af2/388f3/jane_breakdown_solidarity_98b2218430.png"
+    },
+    {
+      "name": "Poised",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5218942c17674ee83fd2dbf31af54d07/388f3/jane_poised_18c4879db5.png"
+    },
+    {
+      "name": "Head On",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c03478a84477869ba25388f65560d22f/388f3/jane_head_on_0c50a133e9.png"
+    },
+    {
+      "name": "Jeffrey \"Jeff\" Johansen",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S15_Jeff_Johansen_e2102dec55.png"
+    },
+    {
+      "name": "Jeff Johansen Breakdown",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/ff57ffee4029cb07c1f57b941be80027/388f3/jeff_breakdown_e8805bae5e.png"
+    },
+    {
+      "name": "Jeff Johansen Aftercare",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/89b90b255550e5c77228dd346c03a0e7/388f3/jeff_aftercare_01434da300.png"
+    },
+    {
+      "name": "Jeff Johansen Distortion",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0ddc6f2cae6dd51281eb8229f0e63ae7/388f3/jeff_distortion_522fc92b16.png"
+    },
+    {
+      "name": "Jill Valentine",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S26_Jill_Valentine_46d7c44d94.png"
+    },
+    {
+      "name": "Counterforce",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c235a0cbe982475502ec94d12c8e65f8/388f3/jill_counterforce_1d7231cad8.png"
+    },
+    {
+      "name": "Resurgence",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/19e6b98ef9db392d59e0f5e35d0c9a10/388f3/jill_resurgence_5e05681d0d.png"
+    },
+    {
+      "name": "Blast Mine",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5a7db2f5705aa8f1253ea338589c7da7/388f3/jill_blast_mine_0038f4f501.png"
+    },
+    {
+      "name": "Jonah Vasquez",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S29_Jonah_Vasquez_64e666ce2b.png"
+    },
+    {
+      "name": "Overcome",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3b8331c4ab2c7f926ce6b51ca4050415/388f3/jonah_Overcome_7ad2458524.png"
+    },
+    {
+      "name": "Corrective Action",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/6382f346cc14eb18b7cd2ddc2a911dea/388f3/jonah_corrective_action_a940f1d986.png"
+    },
+    {
+      "name": "Boon Exponential",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/20202b1ca378b52079f3dc017bb9c646/388f3/jonah_boon_exponential_a4b3415ba8.png"
+    },
+    {
+      "name": "Kate Denson",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S13_Kate_Denson_87e129790a.png"
+    },
+    {
+      "name": "Kate Benson Dance With Me",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/f3372500194a903077ea6a2f0b8d2704/388f3/kate_dance_with_me_a7b3443aaf.png"
+    },
+    {
+      "name": "Kate Benson Windows of Opportunity",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/cede357d72798ef2a6d766c42215084a/388f3/kate_windows_of_opportunity_2a6d836527.png"
+    },
+    {
+      "name": "Kate Benson boil Over",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/511757466c1e66063e1ac6e820f242ef/388f3/kate_boil_over_5a203c81e8.png"
+    },
+    {
+      "name": "Kwon Tae-Young",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S52_Kwon_Tae_Young_1_5f21f20785.png"
+    },
+    {
+      "name": "Lara Croft",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S43_Lara_Croft_00469efbb3.png"
+    },
+    {
+      "name": "Leon S. Kennedy",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S27_Leon_S_Kennedy_82ba2c58c4.png"
+    },
+    {
+      "name": "Bite The Bullet",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0989393406525cf33992cba8db68a49d/388f3/leon_bite_the_bullet_1e63cc4384.png"
+    },
+    {
+      "name": "Flashbang",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/56dd6d3f39e6c1e0cdffb88579adab8a/388f3/leon_flashbang_6de6888389.png"
+    },
+    {
+      "name": "Rookie Spirit",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/953aa7cb34af77d3091a36ccad801092/388f3/leon_rookie_spirit_5559758346.png"
+    },
+    {
+      "name": "Meg Thomas",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S02_Meg_Thomas_81c3064711.png"
+    },
+    {
+      "name": "Quick and Quiet Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/fa509526c9065ec5b1276244d74b40f7/74843/Meg_Quick_and_Quiet_2a7992c134.png"
+    },
+    {
+      "name": "Sprint Burst Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/1e9a8ab4e3389178eeb73807a9c6a02d/74843/Meg_Sprint_Burst_8a89491775.png"
+    },
+    {
+      "name": "Adrenaline Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3d87bea762e715c690418b646e3b5da7/74843/Meg_adrenaline_72d3c416c1.png"
+    },
+    {
+      "name": "Michonne",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S48_Michonne_Grimes_224a2a60b9.png"
+    },
+    {
+      "name": "Mikaela Reid",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S28_Mikaela_Reid_27c819fd49.png"
+    },
+    {
+      "name": "Clairvoyance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/1922e9015eec37610904b78529139e8b/388f3/mikaela_clairvoyance_c889f6a908.png"
+    },
+    {
+      "name": "Circle of Healing",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a42edd797f91400e4c16612e7be91514/388f3/mikaela_circle_of_healing_870ce95e78.png"
+    },
+    {
+      "name": "Shadow Step",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/06dd4bc7bd4872a4e06c68662a3c01fa/388f3/mikaela_shadow_step_74b17a5d2f.png"
+    },
+    {
+      "name": "Nancy Wheeler",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S19_Nancy_Wheeler_821427b90a.png"
+    },
+    {
+      "name": "Nea Karlsson",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S05_Nea_Karlsson_b8ffd2a8e2.png"
+    },
+    {
+      "name": "Nea Karlson Balanced Landing",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b53f2b7fba320e92c4dfe6f5c6e5e01c/388f3/nea_balanced_landing_24cb5b209c.png"
+    },
+    {
+      "name": "Nea Karlson Urban Evasion",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9b09ce1f6a8e83a8dbc9192b521825ab/388f3/nea_urban_evasion_167bf50f33.png"
+    },
+    {
+      "name": "Nea Karlson Streetwise",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3185c927e4e57dbc96c9cbdd1b83d485/388f3/nea_streetwise_68d9983c86.png"
+    },
+    {
+      "name": "Nicolas Cage",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S38_Nicolas_Cage_cdcb505534.png"
+    },
+    {
+      "name": "Orela Rose",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S46_Orela_Rose_dde5e1895f.png"
+    },
+    {
+      "name": "Quentin Smith",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S11_Quentin_Smith_dd9fb56a97.png"
+    },
+    {
+      "name": "Wake Up!",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9a8817f8ccdb98f818d429750e578b07/388f3/quentin_wake_up_82ba5fa15c.png"
+    },
+    {
+      "name": "Pharmacy",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0065259e9ce17824946c3fea52927364/388f3/quentin_pharmacy_d9900c7223.png"
+    },
+    {
+      "name": "Vigil",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/cb94062d012face5a4d327f91e934fd9/388f3/quentin_vigil_d8d5cb5944.png"
+    },
+    {
+      "name": "Rebecca Chambers",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S33_Rebecca_Chambers_28a54e19d5.png"
+    },
+    {
+      "name": "Better Than New",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/7a5fc6bb8f3dcda1f9d7b50bc2049404/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_REBECCA_Better_Than_New_fb24dbbf68.png"
+    },
+    {
+      "name": "Reassurance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/34ef244c91da1686d10537b9a7a7a0d5/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_REBECCA_Reassurance_1b3b049c78.png"
+    },
+    {
+      "name": "Hyperfocus",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/93f012b656652fa8c5b1d2b0a9c754cf/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_REBECCA_Hyperfocus_ac90403da6.png"
+    },
+    {
+      "name": "Renato Lyra",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S36_Renato_Lyra_57d7806767.png"
+    },
+    {
+      "name": "Rick Grimes",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S47_Rick_Grimes_79c2fa66b4.png"
+    },
+    {
+      "name": "Sable Ward",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S41_Sable_Ward_e1c0b1b44c.png"
+    },
+    {
+      "name": "Shane Wiigwaas",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S53_Shane_Wiigwaas_1_70e8805779.png"
+    },
+    {
+      "name": "Sienna Shaw",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S55_Sienna_Shaw_d0b3f231bb.png"
+    },
+    {
+      "name": "The Skull Merchant",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K31_The_Skull_Merchant_c4b2acd80b.png"
+    },
+    {
+      "name": "Steve Harrington",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S18_Steve_Harrington_a3cc0f9545.png"
+    },
+    {
+      "name": "Taurie Cain",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S45_Taurie_Cain_06c598d6cd.png"
+    },
+    {
+      "name": "Thalita Lyra",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S35_Thalita_Lyra_6f875386a9.png"
+    },
+    {
+      "name": "The Animatronic",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K40_The_Animatronic_507b43cfae.png"
+    },
+    {
+      "name": "The Artist",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K26_The_Artist_8e717d84eb.png"
+    },
+    {
+      "name": "Grim Embrace",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5162fc868872c16bebb8476563bb900d/388f3/the_artist_grim_embrace_7ef9295dba.png"
+    },
+    {
+      "name": "Scourge Hook",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b9d48cb85de8b496f06c7a46e9ea684a/388f3/the_artist_scourge_hooks_pain_resonance_ef3e59a426.png"
+    },
+    {
+      "name": "Hex Pentiment",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/df7a06b8c88acf510edb2230521f6300/388f3/the_artist_hex_pentimento_81df211583.png"
+    },
+    {
+      "name": "The Blight",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K21_The_Blight_b7dff751a9.png"
+    },
+    {
+      "name": "Dragons Grip",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/d59d19acbdb99b15de3bab008e2d6cce/388f3/blight_dragons_grip_ae16595a33.png"
+    },
+    {
+      "name": "Blood Favor",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/6d1b102061914e6d72aa24bdee4828bf/388f3/blight_hex_blood_favor_8bd2a1f609.png"
+    },
+    {
+      "name": "Hex Undying",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/130afa42a37d7dbf197be1ffba2a81f8/388f3/blight_hex_undying_a700a6103b.png"
+    },
+    {
+      "name": "The Cannibal – Leatherface",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K09_The_Cannibal_6997cf6e40.png"
+    },
+    {
+      "name": "The Cannibal Knock Out",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/07163fd9485aec274a3268074fdb001f/388f3/leatherface_knock_out_0d2873b64c.png"
+    },
+    {
+      "name": "The Cannibal Barbecue & Chilli",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/66e3e8b837bc21d356393f79b654b662/388f3/leatherface_barbecue_and_chili_e21e550ed5.png"
+    },
+    {
+      "name": "The Cannibal Franklin's Demise",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/26384b6a9885aadcd4c1eac08e245ad7/388f3/leatherface_franklins_demise_e01bfae06c.png"
+    },
+    {
+      "name": "The Clown",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K12_The_Clown_53a64221fd.png"
+    },
+    {
+      "name": "Bamboozle",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/7fb23594d634255e8b6389d6e4f1ad92/388f3/clown_bamboozle_55b3767a48.png"
+    },
+    {
+      "name": "Coulrophobia",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/38add4789c8c3113e620d3ce5451013a/388f3/clown_coulrophobia_dd856ff8d2.png"
+    },
+    {
+      "name": "Pop Goes the Weasel",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0b812ad9b9eadab195353f8c6df73225/388f3/clown_pop_goes_the_weasel_575d455e9e.png"
+    },
+    {
+      "name": "The Deathslinger",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K19_The_Deathslinger_671b0b5664.png"
+    },
+    {
+      "name": "Gearhead",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0c0941e50f498b323e312a6ae99a6d6c/388f3/deathslinger_gearhead_bc138e2979.png"
+    },
+    {
+      "name": "Dead Mans Switch",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e6e42e932a1d6361d04785b32fb8a14a/388f3/deathslinger_dead_mans_switch_ab13669444.png"
+    },
+    {
+      "name": "Hex Retribution",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/2e0fe24e003a171318667dcb86ef536e/388f3/deathslinger_hex_retribution_c1902ea672.png"
+    },
+    {
+      "name": "The Demogorgon",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K17_The_Demogorgon_90e0dfed89.png"
+    },
+    {
+      "name": "The Doctor",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K07_The_Doctor_c67b86b84a.png"
+    },
+    {
+      "name": "Overwhelming Presence",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3d70d3a0d6a6e37bf076ba8438799ae4/388f3/doctor_overwhelming_presence_6aaecd40bf.png"
+    },
+    {
+      "name": "Monitor & Abuse",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/caff03e9efb1175a60fb21b6b06264c8/388f3/doctor_monitor_and_abuse_5990e6c729.png"
+    },
+    {
+      "name": "Overcharge",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/de70fd075c720778175e8c8603eaa95a/388f3/doctor_overcharge_012824cb66.png"
+    },
+    {
+      "name": "The Dredge",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K28_The_Dredge_597e4f007c.png"
+    },
+    {
+      "name": "Darkness Revealed",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a4b4aa0c5bb9d23d152ab938a222636e/5cdd8/DBD_CH_24_Perks_DREDGE_Darkness_Revealed_cafb3cc44d.png"
+    },
+    {
+      "name": "Dissolution",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/dc60810aeee8691686e8fd04a045e00d/5cdd8/DBD_CH_24_Perks_DREDGE_Dissolution_a1664d573a.png"
+    },
+    {
+      "name": "Septic Touch",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/4cb0a3deeb98025aa11129e9076e6381/5cdd8/DBD_CH_24_Perks_DREDGE_Septic_Touch_548dae7a40.png"
+    },
+    {
+      "name": "The Executioner – Pyramid Head",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K20_The_Executioner_1e712e1cf2.png"
+    },
+    {
+      "name": "The Executioner Forced Penance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/be5225004ee4f6ddef163d9ca1559854/388f3/executioner_forced_penance_e227cfadba.png"
+    },
+    {
+      "name": "The Executioner Trail of torment",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e0876282dbefe103d4262600ff9663c6/388f3/executioner_trail_of_torment_3b2f774ff7.png"
+    },
+    {
+      "name": "The Executioner Deathbound",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/675bdcbdc31e15bccd3cd0fc01cfef2e/388f3/executioner_deathbound_4932332304.png"
+    },
+    {
+      "name": "The First",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K42_The_First_5829ee8f62.png"
+    },
+    {
+      "name": "The Ghost Face",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K16_The_Ghostface_979facf1dc.png"
+    },
+    {
+      "name": "Ghost Face Im All Ears",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/63b37bfa925be6d0e44ce3fe39d94e59/388f3/ghostface_im_all_ears_f2274df445.png"
+    },
+    {
+      "name": "Ghost Face Thrilling Tremors",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e49afb1a7c0d5b18bdf2f88fba459400/388f3/ghostface_thrilling_tremors_2c6eaa151d.png"
+    },
+    {
+      "name": "Ghost Face Furtive Chase",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/89fab9b5cece20bbae7fba71d7861e03/388f3/ghostface_furtive_chase_98e0d84707.png"
+    },
+    {
+      "name": "The Ghoul",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K39_The_Ghoul_e2d9135332.png"
+    },
+    {
+      "name": "The Hag",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K05_The_Hag_11de4c0235.png"
+    },
+    {
+      "name": "Hex: The Third Seal",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c2784a37f82e79800d809f1f6a0c8b06/388f3/hag_hex_third_seal_1f1ade23fb.png"
+    },
+    {
+      "name": "Hex: Ruin",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5bbb97f154d3932889484bf097faa6aa/388f3/hag_hex_ruin_caca3b4164.png"
+    },
+    {
+      "name": "Hex: Devour Hope",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a074e634e2a01575b065d76a2dadd9c0/388f3/hex_devour_hope_90f77302a5.png"
+    },
+    {
+      "name": "The Hillbilly",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K03_The_Hillbilly_2f1d5b9c43.png"
+    },
+    {
+      "name": "Enduring Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/12e7a5f9a83b8276e3d19042901e2499/74843/hillbilly_enduring_2db4a1bba5.png"
+    },
+    {
+      "name": "Lightborn Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e9b0e7aec605bc7786917e8c60f5bf85/74843/hillbilly_lightborn_7a5e526c98.png"
+    },
+    {
+      "name": "Tinkerer Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a177a80a2d9786656a0f4a8268a76287/74843/hillbilly_tinkerer_6886e286d4.png"
+    },
+    {
+      "name": "The Houndmaster",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K38_The_Houndmaster_f55452d871.png"
+    },
+    {
+      "name": "The Huntress",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K08_The_Huntress_28b701878e.png"
+    },
+    {
+      "name": "Beast of Prey",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b5622396532be1bd1e367e10928ac053/388f3/huntress_beast_of_prey_8420127ef6.png"
+    },
+    {
+      "name": "Territorial Imperative",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/8ff570e6d82c67588598f122daf27824/388f3/huntress_territorial_imperative_fa61269e4f.png"
+    },
+    {
+      "name": "Hex: Huntress Lullaby",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/afa59150c1f77ec4b65919efc7c25d53/388f3/huntress_hex_huntress_lullaby_e4bce4f19a.png"
+    },
+    {
+      "name": "The Judgment",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K44_The_Judgment_2694c2ef34.png"
+    },
+    {
+      "name": "The Knight",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K30_Theknight_8fa9cce2e3.png"
+    },
+    {
+      "name": "The Krasue",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K41_The_Krasue_41888ad693.png"
+    },
+    {
+      "name": "The Legion",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K14_The_Legion_c3dfae2e6c.png"
+    },
+    {
+      "name": "Discordance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0b1064c6b056e8e39d14dfcdf6c7922f/388f3/legion_discordance_fd0557dbd6.png"
+    },
+    {
+      "name": "Mad Grit",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/104dc607227d05219e1a4a5424023ffe/388f3/legion_mad_grit_a8dc4ad8ad.png"
+    },
+    {
+      "name": "Iron Maiden",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e608db47e053522f9155b93014cc0ace/388f3/legion_iron_maiden_35e8633214.png"
+    },
+    {
+      "name": "The Lich - Vecna",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K36_Vecna_90bc7fcfc2.png"
+    },
+    {
+      "name": "The Mastermind",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K29_The_Master_Mind_5b210a3ff8.png"
+    },
+    {
+      "name": "Superior Anatomy",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9680ac02f580ed69d8db9139f223ca67/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_WESKER_Superior_Anatomy_adc0403818.png"
+    },
+    {
+      "name": "Awakened Awareness",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/6748a86bbfca55dab26e029744c08dad/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_WESKER_Awakened_Awareness_af4d7fb970.png"
+    },
+    {
+      "name": "Terminus",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/91d625bbb103e63169c951ecd3eccfd5/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_WESKER_Terminus_7d8241a249.png"
+    },
+    {
+      "name": "The Nemesis",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K24_The_Nemesis_3867264015.png"
+    },
+    {
+      "name": "Lethal Pursuer",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e383549e3f916fdb4b128bba414c4981/388f3/nemesis_lethal_pursuer_cc37842cd5.png"
+    },
+    {
+      "name": "Hysteria",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/37b7d80f5a510e904680e9a22c433c4e/388f3/nemesis_hysteria_d2374fc79e.png"
+    },
+    {
+      "name": "Eruption",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/6c03079328744cee6f08018ecbb85568/388f3/nemesis_eruption_9cdc313e6d.png"
+    },
+    {
+      "name": "The Nightmare – Freddy Krueger",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K10_The_Nightmare_131add6f1e.png"
+    },
+    {
+      "name": "The Nightmare Fire Up",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/2e452ddb28c847b08720568034665ce4/388f3/nightmare_fire_up_cbb06e0bf3.png"
+    },
+    {
+      "name": "The Nightmare Remember Me",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/3ef9f4da89db0470786fdbb1d5574696/388f3/nightmare_remember_me_c43fb55da2.png"
+    },
+    {
+      "name": "The Nightmare Blood Warden",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/90246eed252fd7006ab73559f61bfdda/388f3/nightmare_blood_warden_6e52ee4aac.png"
+    },
+    {
+      "name": "The Nurse",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K04_The_Nurse_2e0797f24f.png"
+    },
+    {
+      "name": "Stridor",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9ea32b2325d52b06a219f96884cfed9d/388f3/nurse_stridor_2b6f7dd90e.png"
+    },
+    {
+      "name": "Thanatophobia",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0158c47b3cbda906dab909bee9997dec/388f3/nurse_thanatophobia_776a1df782.png"
+    },
+    {
+      "name": "A Nurse's Calling",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/15661f4c1f3e5c2efa965696d767f7cf/388f3/nurse_a_nurses_calling_d45a6d9c82.png"
+    },
+    {
+      "name": "The Oni",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K18_The_Oni_3f1362ab17.png"
+    },
+    {
+      "name": "Zanshin Tactics",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5556baa90f9572fa255acd0e1318e6f3/388f3/oni_zanshin_tactics_6a2a15959a.png"
+    },
+    {
+      "name": "Blood Echo",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5848371e21e923b992a1d296e6c59448/388f3/oni_blood_echo_a806e454ea.png"
+    },
+    {
+      "name": "Nemesis",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a33bfe8372a43a1344c0b6e6341af360/388f3/oni_nemesis_22ddd58363.png"
+    },
+    {
+      "name": "The Onryō – Sadako",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K27_The_Onryo_b36d9cbccd.png"
+    },
+    {
+      "name": "The Onryō Scourge Hook",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/d7037a02c56c1b09c811e6121cd8d8d3/388f3/scourge_hook_flood_of_rage_f1b5d099d0.png"
+    },
+    {
+      "name": "The Onryō Call Of Brine",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/2b7612751572c33762c98a33cf45d076/388f3/call_of_brine_e762ec7996.png"
+    },
+    {
+      "name": "The Onryō Merciless Storm",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/06a5551ed443807cb2e4606464273c25/388f3/merciless_storm_6d764c6b70.png"
+    },
+    {
+      "name": "The Pig – Amanda Young",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K11_The_Pig_7dc6302667.png"
+    },
+    {
+      "name": "The Pig Hangman's Trick",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5c3bb7e8ae0eec22f62966f91f3e4400/388f3/pig_hangmans_trick_2a9b37995c.png"
+    },
+    {
+      "name": "The Pig Surveillance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a245df0c4f92206abe5a6aeb6cc40a29/388f3/pig_surveillance_fa0e3e9f5d.png"
+    },
+    {
+      "name": "The Pig Make Your Choice",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9ffed6c0cd7221fb9a218293df5d362f/388f3/pig_make_your_choice_8924234d51.png"
+    },
+    {
+      "name": "The Plague",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K15_The_Plague_65982ff0aa.png"
+    },
+    {
+      "name": "Corrupt Intervention",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/016954dcc63e6013765f76032ee55e62/388f3/plague_corrupt_intervention_8b627782b6.png"
+    },
+    {
+      "name": "Infectious Fright",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/049431b301947fb56d7e301fc9ca5211/388f3/plague_infectious_fright_2d772265f8.png"
+    },
+    {
+      "name": "Dark Devotion",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/0942df7e40862bf00a8dd85456b7ef2f/388f3/plague_dark_devotion_828a655d4f.png"
+    },
+    {
+      "name": "The Singularity",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K32_The_Singularity_8e6f868ca4.png"
+    },
+    {
+      "name": "The Slasher",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K43_The_Slasher_620b70c1fa.png"
+    },
+    {
+      "name": "The Spirit",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K13_The_Spirit_19fd1a1268.png"
+    },
+    {
+      "name": "Fury",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/386fbe4848cb193ab19a00c65d1f607e/388f3/spirit_spirit_fury_5fb281e464.png"
+    },
+    {
+      "name": "Hex Haunted Ground",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/ab36c64cd0cae68ea4d7b85a21134d11/388f3/spirit_hex_haunted_ground_6660d78143.png"
+    },
+    {
+      "name": "Rancor",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a0d086fb577a5d75138217e99b136c38/388f3/spirit_rancor_939aa9d1bc.png"
+    },
+    {
+      "name": "Terrifier",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K45_The_Terrifier_e634912c89.png"
+    },
+    {
+      "name": "The Trapper",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K01_The_Trapper_bd1ca1a3dc.png"
+    },
+    {
+      "name": "Unnerving Presence Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a4260d790ba1bd4b4411619ab402360e/74843/trapper_unnerving_presence_766957a952.png"
+    },
+    {
+      "name": "Brutal Strength Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/66d64635fbcccfe24d7b9ee608ae4099/74843/trapper_brutal_strength_0ed3bb70e5.png"
+    },
+    {
+      "name": "Agitation Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/aed31724d35b953b8a56df10959ae79b/74843/trapper_agitation_791ac97203.png"
+    },
+    {
+      "name": "The Trickster",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K23_The_Trickster_a939f1e8d1.png"
+    },
+    {
+      "name": "Starstruck",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/d49668eac3c1831e2c5cf5517f802842/388f3/trickster_starstruck_58db5555c7.png"
+    },
+    {
+      "name": "Hex Crowd Control",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a9485074af79e9e6b4435cfc51843a93/388f3/trickster_hex_crowd_control_548bc70e3c.png"
+    },
+    {
+      "name": "No Way Out",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/15784ce523232550dbe82f11822c4f66/388f3/trickster_no_way_out_f031ae648a.png"
+    },
+    {
+      "name": "The Twins",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K22_The_Twins_d5966e8f64.png"
+    },
+    {
+      "name": "Hoarder",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/e53a4dfaf1a91b5ba98fde8db0f114f1/388f3/twins_hoarder_2eee69f02a.png"
+    },
+    {
+      "name": "Oppression",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/fa8f66786a8cde249d47c99369e1eec5/388f3/twins_oppression_c0ced5b95e.png"
+    },
+    {
+      "name": "Coup de Grace",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/8157ac6eaee62e16016840ffc15072ed/388f3/twins_coup_de_grace_c9dd40d252.png"
+    },
+    {
+      "name": "The Unknown",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K35_The_Unknown_b2ef834889.png"
+    },
+    {
+      "name": "The Wraith",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K02_The_Wraith_d67b566a99.png"
+    },
+    {
+      "name": "Predator Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/87198a53c6adff0705e5efc1f0b1021c/74843/wraith_predator_2d7b93da42.png"
+    },
+    {
+      "name": "Blood Hound Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/ffa9f5e6f1f442b7b19c125deb801858/74843/wraith_blood_hound_72aa1367e2.png"
+    },
+    {
+      "name": "Shadow Born Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/1a97b21a86b27c6e09e7b3c1f82c6b4c/74843/wraith_shadow_born_cb4e53f714.png"
+    },
+    {
+      "name": "The Xenomorph",
+      "mode": "killers",
+      "image": "https://assets.deadbydaylight.com/K33_The_Xenomorph_20e1743620.png"
+    },
+    {
+      "name": "Trevor Belmont",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S44_Trevor_Belmont_ba63e0039f.png"
+    },
+    {
+      "name": "Vee Boonyasak",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S49_Vee_Boonyasak_22abc69c8e.png"
+    },
+    {
+      "name": "Vittorio Toscano",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S34_Vittorio_Toscano_8f1939cc98.png"
+    },
+    {
+      "name": "William \"Bill\" Overbeck",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S08_William_Bill_Overbeck_1cf421b528.png"
+    },
+    {
+      "name": "William Bill Overbeck Left Behind Perk Icon ",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/acd4cada6f670a67e01d715b068b3c59/74843/Bill_Left_Behind_c8417c90ce.png"
+    },
+    {
+      "name": "William Bill Overbeck Borrowed Time Perk Icon ",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/c8b25ebf9121ecbf15a3d40343853510/74843/Bill_Borrowed_Time_3b96beacee.png"
+    },
+    {
+      "name": "William Bill Overbeck Unbreakable Perk Icon ",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/4def1f69fdead1c9413db77d07f5e1f8/74843/Bill_Unbreakable_d1ab7b31c4.png"
+    },
+    {
+      "name": "Yoichi Asakawa",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S30_Yoichi_Asakawa_11a23c082a.png"
+    },
+    {
+      "name": "Parental Guidance",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/8d18ef35477196b65c97718c48ebdc93/388f3/Parental_Guidance_ac27713349.png"
+    },
+    {
+      "name": "Empathic Connection",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/b977d236c60aa214b6b184938674c1e0/388f3/Empathic_Connection_f138164319.png"
+    },
+    {
+      "name": "Boon Dark Theory",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/393a87b91e11548a3680fdd10681e85c/388f3/Boon_Dark_Theory_f46e1b6168.png"
+    },
+    {
+      "name": "Yui Kimura",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S20_Yui_Kimura_4c4351d39a.png"
+    },
+    {
+      "name": "Lucky Break",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/051bf1b265d125e59d29d12e5bf063c8/388f3/yui_lucky_break_090df3a80c.png"
+    },
+    {
+      "name": "Any Means Necessary",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/4809369483390eb36f8b48487f0bf2d5/388f3/yui_any_means_necessary_a4e5bfad92.png"
+    },
+    {
+      "name": "Breakout Perk Icon",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/d2a1a226463b0966c8fdf2654a4bcfaf/388f3/yui_breakout_d2fbd69195.png"
+    },
+    {
+      "name": "Yun-Jin Lee",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S25_Yun_Jin_Lee_f5725c2cfd.png"
+    },
+    {
+      "name": "Fast Track",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/726b2030a48eaec5a2e397118eecb44d/388f3/yunjin_fast_track_4960ecd17b.png"
+    },
+    {
+      "name": "Smash Hit",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/5beb24a2997f77d931326919b9e61469/388f3/yunjin_smash_hit_f08cad94eb.png"
+    },
+    {
+      "name": "Self Preservation",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/a2b83e0380b7445b4d0bf695e28a8b2d/388f3/yunjin_self_preservation_da18d99c28.png"
+    },
+    {
+      "name": "Zarina Kassir",
+      "mode": "survivors",
+      "image": "https://assets.deadbydaylight.com/S21_Zarina_Kassir_f38cd9fd22.png"
+    },
+    {
+      "name": "Off The Record",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/2b061101dedd25be5d58480c7c41a0de/388f3/zarina_off_the_record_7de615fc83.png"
+    },
+    {
+      "name": "Red Herring",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/9f861426ab4cc7383af34ae668064177/388f3/zarina_red_herring_246a789e42.png"
+    },
+    {
+      "name": "For The People",
+      "mode": "perks",
+      "image": "https://deadbydaylight.com/static/7b277005734ae48d9e1cc5698213738c/388f3/zarina_for_the_people_96d194cd5b.png"
+    }
+  ]
+}
