@@ -4,7 +4,7 @@
 // The anon key is designed to be public; Row Level Security protects the data.
 // Leave both empty to run in demo mode (questions saved in this browser only).
 // ---------------------------------------------------------------------------
-export const SUPABASE_URL = "";
+export const SUPABASE_URL = "https://ujcqlhkoicehswnocbdx.supabase.co";
 export const SUPABASE_ANON_KEY = "";
 
 export const GAMES = [
