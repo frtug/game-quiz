@@ -46,6 +46,9 @@ export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "hard", label: "Hard" },
 ];
 
+// Hints unlock automatically: the first at 40s, then one every 20s (40s, 60s, 80s).
+export const HINT_SCHEDULE = { firstAt: 40, every: 20 };
+
 export const QUIZ_DEFAULTS = {
   seconds: 100, // time before the answer is auto-revealed
   shuffle: true,

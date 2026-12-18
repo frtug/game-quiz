@@ -10,6 +10,7 @@ import { QuizPlayer } from "./quiz-player";
 import { QuestionManager } from "./question-manager";
 import { FiltersDrawer, type QuizSettings } from "./filters-drawer";
 import { OverlayPanel } from "./overlay-panel";
+import { GuessFeed } from "./guess-feed";
 
 export function GameView({ game, initialMode = "all" }: { game: Game; initialMode?: string }) {
   const defaults: QuizSettings = useMemo(
@@ -30,6 +31,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const [bank, setBank] = useState<Question[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [overlayOn, setOverlayOn] = useState(false);
+  const [round, setRound] = useState<{ roundId: string; answer: string | null }>({ roundId: "", answer: null });
 
   const mode: GameMode | null = game.modes.find((m) => m.id === modeId) ?? null;
   const modeCount = (id: string | null) => bank.filter((q) => !id || q.mode === id).length;
@@ -60,7 +62,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const sendToOverlay = overlayOn && !!user && isCloud;
 
   return (
-    <main className="container">
+    <main className="container game-centered">
       <section className="hero" style={{ ["--accent" as string]: game.accent }}>
         <div className="hero-text">
           <p className="eyebrow">{game.short} quiz</p>
@@ -104,6 +106,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
             sendToOverlay={sendToOverlay}
             publish={publish}
             active={tab === "play"}
+            onRound={setRound}
             onOpenFilters={() => setDrawerOpen(true)}
           />
 
@@ -114,6 +117,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
               user={user}
               onSignIn={openAuth}
             />
+            <GuessFeed enabled={overlayOn && !!user && isCloud} ownerId={user?.id ?? null} roundId={round.roundId} answer={round.answer} />
             <div className="panel">
               <h3>This quiz</h3>
               <dl className="stats">

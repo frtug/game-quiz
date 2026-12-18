@@ -73,3 +73,45 @@ begin
     alter publication supabase_realtime add table public.quiz_overlay_state;
   end if;
 end $$;
+
+-- 3) Chat guesses: viewers guess from /guess/<owner-id>; the streamer marks the right one ----
+create table if not exists public.quiz_guesses (
+  id          uuid primary key default gen_random_uuid(),
+  owner_id    uuid not null references auth.users (id) on delete cascade,
+  round_id    text not null check (length(round_id) between 1 and 80),
+  name        text not null default 'Viewer' check (length(name) between 1 and 24),
+  guess       text not null check (length(guess) between 1 and 80),
+  correct     boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists quiz_guesses_owner_round_idx on public.quiz_guesses (owner_id, round_id);
+
+alter table public.quiz_guesses enable row level security;
+
+drop policy if exists "guesses_select_public" on public.quiz_guesses;
+create policy "guesses_select_public" on public.quiz_guesses
+  for select using (true);
+
+-- Anyone may guess (no sign-in). Length limits above keep entries small.
+drop policy if exists "guesses_insert_public" on public.quiz_guesses;
+create policy "guesses_insert_public" on public.quiz_guesses
+  for insert with check (true);
+
+drop policy if exists "guesses_update_owner" on public.quiz_guesses;
+create policy "guesses_update_owner" on public.quiz_guesses
+  for update using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+
+drop policy if exists "guesses_delete_owner" on public.quiz_guesses;
+create policy "guesses_delete_owner" on public.quiz_guesses
+  for delete using (auth.uid() = owner_id);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'quiz_guesses'
+  ) then
+    alter publication supabase_realtime add table public.quiz_guesses;
+  end if;
+end $$;

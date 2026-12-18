@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { QUESTION_KINDS } from "@/lib/config";
-import { fetchOverlay, isCloud, subscribeOverlay } from "@/lib/store";
-import type { OverlayState } from "@/lib/types";
+import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import type { Guess, OverlayState } from "@/lib/types";
 
 // Transparent page for an OBS Browser Source. Shows nothing while the quiz is idle.
 export function OverlayView({ ownerId }: { ownerId: string }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const [winner, setWinner] = useState<Guess | null>(null);
 
   useEffect(() => {
     document.documentElement.classList.add("is-overlay");
@@ -25,6 +26,22 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
       unsubscribe();
     };
   }, [ownerId]);
+
+  // Show the first guess the streamer marked correct for the live question.
+  useEffect(() => {
+    if (!isCloud || !state?.roundId) return setWinner(null);
+    let active = true;
+    const load = () =>
+      listGuesses(ownerId, state.roundId)
+        .then((rows) => active && setWinner(rows.find((g) => g.correct) ?? null))
+        .catch(() => {});
+    load();
+    const unsub = subscribeGuesses(ownerId, load);
+    return () => {
+      active = false;
+      unsub();
+    };
+  }, [ownerId, state?.roundId]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 200);
@@ -81,6 +98,10 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
               </li>
             ))}
           </ol>
+        )}
+
+        {winner && (
+          <div className="overlay-winner">✓ {winner.name} got it</div>
         )}
 
         {state.status === "revealed" && state.answer && (

@@ -19,6 +19,7 @@ export type QuestionInput = Omit<Question, "id" | "ownerId"> & { id?: string };
 // What the OBS overlay shows. `answer` is only filled in once revealed.
 export type OverlayState = {
   status: "idle" | "running" | "revealed" | "done";
+  roundId: string; // changes every question; used to group chat guesses
   game: string;
   modeLabel: string;
   index: number;
@@ -33,4 +34,14 @@ export type OverlayState = {
   timedOut: boolean;
   answer: string | null;
   updatedAt: number;
+};
+
+export type Guess = {
+  id: string;
+  ownerId: string;
+  roundId: string;
+  name: string;
+  guess: string;
+  correct: boolean;
+  createdAt: string;
 };

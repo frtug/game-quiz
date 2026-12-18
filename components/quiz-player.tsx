@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DIFFICULTIES, QUESTION_KINDS, type Game, type GameMode } from "@/lib/config";
+import { DIFFICULTIES, HINT_SCHEDULE, QUESTION_KINDS, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
 import { shuffle } from "@/lib/utils";
 import { useToast } from "./providers";
@@ -12,12 +12,13 @@ type PlayState = {
   status: Status;
   queue: Question[];
   index: number;
+  roundId: string;
   hintsShown: number;
   endAt: number;
   timedOut: boolean;
   left: number;
 };
-const INITIAL: PlayState = { status: "idle", queue: [], index: 0, hintsShown: 0, endAt: 0, timedOut: false, left: 0 };
+const INITIAL: PlayState = { status: "idle", queue: [], index: 0, roundId: "", hintsShown: 0, endAt: 0, timedOut: false, left: 0 };
 
 type Props = {
   game: Game;
@@ -26,11 +27,21 @@ type Props = {
   settings: QuizSettings;
   sendToOverlay: boolean;
   publish: (state: OverlayState) => Promise<void>;
+  onRound: (round: { roundId: string; answer: string | null }) => void;
   active: boolean;
   onOpenFilters: () => void;
 };
 
-export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish, active, onOpenFilters }: Props) {
+// How many hints should be showing after `elapsed` seconds.
+function hintsDue(elapsed: number, total: number) {
+  let due = 0;
+  for (let i = 0; i < total; i++) {
+    if (elapsed >= HINT_SCHEDULE.firstAt + i * HINT_SCHEDULE.every) due++;
+  }
+  return due;
+}
+
+export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish, onRound, active, onOpenFilters }: Props) {
   const toast = useToast();
   const [ps, setPs] = useState<PlayState>(INITIAL);
 
@@ -44,24 +55,38 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   const hintCount = current?.hints.length ?? 0;
   const showCard = ps.status === "running" || ps.status === "revealed";
   const isLast = ps.index + 1 >= ps.queue.length;
+  const elapsed = ps.status === "running" ? settings.seconds - ps.left : 0;
+  const nextHintIn =
+    ps.status === "running" && ps.hintsShown < hintCount
+      ? Math.max(0, Math.ceil(HINT_SCHEDULE.firstAt + ps.hintsShown * HINT_SCHEDULE.every - elapsed))
+      : null;
 
-  const patch = (p: Partial<PlayState>) => setPs((prev) => ({ ...prev, ...p }));
-
-  // Timer: counts down while running and reveals the answer at zero.
+  // Timer: counts down, unlocks hints on schedule, and reveals the answer at zero.
   useEffect(() => {
     if (ps.status !== "running") return;
+    const total = ps.queue[ps.index]?.hints.length ?? 0;
     const tick = () => {
       const remaining = Math.max(0, (ps.endAt - Date.now()) / 1000);
+      const due = hintsDue(settings.seconds - remaining, total);
       if (remaining <= 0) {
-        setPs((p) => (p.status === "running" ? { ...p, status: "revealed", timedOut: true, left: 0 } : p));
+        setPs((p) => (p.status === "running" ? { ...p, status: "revealed", timedOut: true, left: 0, hintsShown: Math.max(p.hintsShown, due) } : p));
       } else {
-        setPs((p) => ({ ...p, left: remaining }));
+        setPs((p) => (p.status === "running" ? { ...p, left: remaining, hintsShown: Math.max(p.hintsShown, due) } : p));
       }
     };
     tick();
     const id = setInterval(tick, 200);
     return () => clearInterval(id);
-  }, [ps.status, ps.endAt]);
+  }, [ps.status, ps.endAt, ps.index, ps.queue, settings.seconds]);
+
+  // Tell the parent which round is live, so chat guesses can be matched to it.
+  useEffect(() => {
+    onRound({
+      roundId: ps.roundId,
+      answer: ps.status === "running" || ps.status === "revealed" ? current?.answer ?? null : null,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ps.roundId, ps.status, ps.index]);
 
   // Mirror the quiz to the OBS overlay whenever something discrete changes.
   useEffect(() => {
@@ -77,6 +102,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
       status: "running",
       queue: list,
       index,
+      roundId: `${Date.now()}-${index}`,
       hintsShown: 0,
       endAt: Date.now() + settings.seconds * 1000,
       timedOut: false,
@@ -98,7 +124,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
 
   function nextQuestion() {
     if (ps.index + 1 >= ps.queue.length) {
-      patch({ status: "done" });
+      setPs((p) => ({ ...p, status: "done" }));
       return;
     }
     begin(ps.queue, ps.index + 1);
@@ -106,11 +132,6 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
 
   function stopQuiz() {
     setPs(INITIAL);
-  }
-
-  function showHint() {
-    if (ps.status !== "running" || ps.hintsShown >= hintCount) return;
-    patch({ hintsShown: ps.hintsShown + 1 });
   }
 
   // Streamer shortcuts. Ignored while typing, in a dialog, or on the other tab.
@@ -121,7 +142,6 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
       if (target?.closest("input, textarea, select") || document.querySelector("dialog[open], .drawer")) return;
       const key = e.key.toLowerCase();
       if (key === "s" && (ps.status === "idle" || ps.status === "done")) startQuiz();
-      else if (key === "h" && ps.status === "running") showHint();
       else if (key === "r" && ps.status === "running") reveal(false);
       else if (e.key === " " && ps.status === "revealed") {
         e.preventDefault();
@@ -214,6 +234,10 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
           </ol>
         )}
 
+        {nextHintIn !== null && (
+          <p className="hint-next muted small">Next hint in {nextHintIn}s</p>
+        )}
+
         {ps.status === "revealed" && current && (
           <div className="answer">
             <span className="label">{ps.timedOut ? "Time's up · Answer" : "Answer"}</span>
@@ -225,11 +249,6 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
           {(ps.status === "idle" || ps.status === "done") && (
             <button className="btn btn-primary btn-lg" type="button" onClick={startQuiz} disabled={!pool.length}>
               {ps.status === "done" ? "Play again" : "Start quiz"}
-            </button>
-          )}
-          {ps.status === "running" && hintCount > 0 && (
-            <button className="btn" type="button" onClick={showHint} disabled={ps.hintsShown >= hintCount}>
-              Show hint ({ps.hintsShown}/{hintCount})
             </button>
           )}
           {ps.status === "running" && (
@@ -247,7 +266,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
       </article>
 
       <p className="shortcuts muted small">
-        <kbd>S</kbd> start · <kbd>H</kbd> hint · <kbd>R</kbd> reveal · <kbd>Space</kbd> next
+        <kbd>S</kbd> start · <kbd>R</kbd> reveal · <kbd>Space</kbd> next
       </p>
     </div>
   );
@@ -259,6 +278,7 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
   const noun = q ? game.modes.find((m) => m.id === q.mode)?.noun ?? "answer" : "answer";
   return {
     status: ps.status === "running" ? "running" : ps.status === "revealed" ? "revealed" : ps.status === "done" ? "done" : "idle",
+    roundId: live ? ps.roundId : "",
     game: game.id,
     modeLabel: mode?.label ?? "All",
     index: ps.index,
