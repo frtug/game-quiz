@@ -1,115 +1,129 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DIFFICULTIES, type QuestionType } from "@/lib/config";
-import type { Question } from "@/lib/types";
+import { DIFFICULTIES, QUESTION_KINDS, type Game, type GameMode } from "@/lib/config";
+import type { Question, OverlayState } from "@/lib/types";
 import { shuffle } from "@/lib/utils";
 import { useToast } from "./providers";
 import type { QuizSettings } from "./filters-drawer";
 
 type Status = "idle" | "running" | "revealed" | "done";
+type PlayState = {
+  status: Status;
+  queue: Question[];
+  index: number;
+  hintsShown: number;
+  endAt: number;
+  timedOut: boolean;
+  left: number;
+};
+const INITIAL: PlayState = { status: "idle", queue: [], index: 0, hintsShown: 0, endAt: 0, timedOut: false, left: 0 };
 
 type Props = {
-  active: boolean;
-  types: QuestionType[];
+  game: Game;
+  mode: GameMode | null; // null = all modes
   bank: Question[];
   settings: QuizSettings;
-  gated: boolean;
-  onOpenAuth: () => void;
+  sendToOverlay: boolean;
+  publish: (state: OverlayState) => Promise<void>;
+  active: boolean;
   onOpenFilters: () => void;
 };
 
-const typeLabel = (types: QuestionType[], id: string) => types.find((t) => t.id === id)?.label ?? id;
-const typePrompt = (types: QuestionType[], id: string) => types.find((t) => t.id === id)?.prompt ?? "Answer the question";
-const diffLabel = (id: string) => DIFFICULTIES.find((d) => d.id === id)?.label ?? id;
-
-export function QuizPlayer({ active, types, bank, settings, gated, onOpenAuth, onOpenFilters }: Props) {
+export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish, active, onOpenFilters }: Props) {
   const toast = useToast();
-  const [status, setStatus] = useState<Status>("idle");
-  const [queue, setQueue] = useState<Question[]>([]);
-  const [index, setIndex] = useState(0);
-  const [hintsShown, setHintsShown] = useState(0);
-  const [endAt, setEndAt] = useState(0);
-  const [left, setLeft] = useState(settings.seconds);
-  const [timedOut, setTimedOut] = useState(false);
+  const [ps, setPs] = useState<PlayState>(INITIAL);
 
-  const matching = bank.filter((q) => settings.types.includes(q.type) && settings.difficulties.includes(q.difficulty));
-  const current = queue[index];
+  const pool = bank.filter(
+    (q) =>
+      (!mode || q.mode === mode.id) &&
+      settings.types.includes(q.type) &&
+      settings.difficulties.includes(q.difficulty)
+  );
+  const current = ps.queue[ps.index];
   const hintCount = current?.hints.length ?? 0;
+  const showCard = ps.status === "running" || ps.status === "revealed";
+  const isLast = ps.index + 1 >= ps.queue.length;
 
-  // Timer: counts down while running; reveals the answer at zero.
+  const patch = (p: Partial<PlayState>) => setPs((prev) => ({ ...prev, ...p }));
+
+  // Timer: counts down while running and reveals the answer at zero.
   useEffect(() => {
-    if (status !== "running") return;
+    if (ps.status !== "running") return;
     const tick = () => {
-      const remaining = Math.max(0, (endAt - Date.now()) / 1000);
-      setLeft(remaining);
+      const remaining = Math.max(0, (ps.endAt - Date.now()) / 1000);
       if (remaining <= 0) {
-        setTimedOut(true);
-        setStatus((s) => (s === "running" ? "revealed" : s));
+        setPs((p) => (p.status === "running" ? { ...p, status: "revealed", timedOut: true, left: 0 } : p));
+      } else {
+        setPs((p) => ({ ...p, left: remaining }));
       }
     };
     tick();
     const id = setInterval(tick, 200);
     return () => clearInterval(id);
-  }, [status, endAt]);
+  }, [ps.status, ps.endAt]);
 
-  function startQuiz() {
-    if (gated) return onOpenAuth();
-    if (!matching.length) {
-      toast("No questions match your filters. Add questions or widen the filters.", "warn");
-      return;
-    }
-    const list = settings.shuffle ? shuffle([...matching]) : matching;
-    beginQuestion(list, 0);
+  // Mirror the quiz to the OBS overlay whenever something discrete changes.
+  useEffect(() => {
+    if (!sendToOverlay) return;
+    publish(buildOverlayState(ps, game, mode, settings.seconds)).catch((err) =>
+      toast(err instanceof Error ? err.message : "Could not update overlay", "error")
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- publish only on discrete changes
+  }, [sendToOverlay, ps.status, ps.index, ps.hintsShown, ps.endAt, ps.timedOut]);
+
+  function begin(list: Question[], index: number) {
+    setPs({
+      status: "running",
+      queue: list,
+      index,
+      hintsShown: 0,
+      endAt: Date.now() + settings.seconds * 1000,
+      timedOut: false,
+      left: settings.seconds,
+    });
   }
 
-  function beginQuestion(list: Question[], i: number) {
-    setQueue(list);
-    setIndex(i);
-    setHintsShown(0);
-    setTimedOut(false);
-    setLeft(settings.seconds);
-    setEndAt(Date.now() + settings.seconds * 1000);
-    setStatus("running");
+  function startQuiz() {
+    if (!pool.length) {
+      toast("No questions match these filters. Add questions or widen the filters.", "warn");
+      return;
+    }
+    begin(settings.shuffle ? shuffle([...pool]) : pool, 0);
   }
 
   function reveal(auto: boolean) {
-    setTimedOut(auto);
-    setLeft(0);
-    setStatus((s) => (s === "running" ? "revealed" : s));
+    setPs((p) => (p.status === "running" ? { ...p, status: "revealed", timedOut: auto, left: 0 } : p));
   }
 
   function nextQuestion() {
-    if (index + 1 >= queue.length) {
-      setStatus("done");
+    if (ps.index + 1 >= ps.queue.length) {
+      patch({ status: "done" });
       return;
     }
-    beginQuestion(queue, index + 1);
+    begin(ps.queue, ps.index + 1);
   }
 
   function stopQuiz() {
-    setStatus("idle");
-    setQueue([]);
-    setIndex(0);
+    setPs(INITIAL);
   }
 
   function showHint() {
-    if (status !== "running" || hintsShown >= hintCount) return;
-    setHintsShown((h) => h + 1);
+    if (ps.status !== "running" || ps.hintsShown >= hintCount) return;
+    patch({ hintsShown: ps.hintsShown + 1 });
   }
 
-  // Streamer shortcuts; ignored while typing, in a dialog, or on the other tab.
+  // Streamer shortcuts. Ignored while typing, in a dialog, or on the other tab.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (!active || e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
-      if (target?.closest("input, textarea, select") || document.querySelector("dialog[open]")) return;
-      if (document.querySelector(".drawer")) return;
+      if (target?.closest("input, textarea, select") || document.querySelector("dialog[open], .drawer")) return;
       const key = e.key.toLowerCase();
-      if (key === "s" && (status === "idle" || status === "done")) startQuiz();
-      else if (key === "h" && status === "running") showHint();
-      else if (key === "r" && status === "running") reveal(false);
-      else if (e.key === " " && status === "revealed") {
+      if (key === "s" && (ps.status === "idle" || ps.status === "done")) startQuiz();
+      else if (key === "h" && ps.status === "running") showHint();
+      else if (key === "r" && ps.status === "running") reveal(false);
+      else if (e.key === " " && ps.status === "revealed") {
         e.preventDefault();
         nextQuestion();
       }
@@ -118,86 +132,80 @@ export function QuizPlayer({ active, types, bank, settings, gated, onOpenAuth, o
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  const showCard = status === "running" || status === "revealed";
-  const isLast = index + 1 >= queue.length;
+  const pct = settings.seconds ? Math.max(0, Math.min(1, ps.left / settings.seconds)) : 0;
+  const scopeName = mode ? mode.label : game.name;
 
   return (
-    <>
+    <div className="stage">
       <div className="play-toolbar">
         <span className="progress">
-          {status === "running" || status === "revealed"
-            ? `Question ${index + 1} of ${queue.length}`
-            : status === "done"
+          {ps.status === "running" || ps.status === "revealed"
+            ? `Question ${ps.index + 1} of ${ps.queue.length}`
+            : ps.status === "done"
               ? "Quiz complete"
-              : gated
-                ? "Sign in to play"
-                : "Ready when you are"}
+              : `${pool.length} question${pool.length === 1 ? "" : "s"} ready · ${scopeName}`}
         </span>
         <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenFilters}>Filters &amp; settings</button>
       </div>
 
-      {gated && (
-        <p className="notice">
-          Sign in with your Realm Explorer account to load and manage your questions.{" "}
-          <button className="btn btn-sm" type="button" onClick={onOpenAuth}>Sign in</button>
-        </p>
-      )}
-
       <article className="quiz-card">
         <div className="quiz-head">
           <div className="badges">
-            {showCard && current && <span className="badge">{typeLabel(types, current.type)}</span>}
-            {showCard && current && <span className="badge badge-soft">{diffLabel(current.difficulty)}</span>}
+            {showCard && current && <span className="badge">{QUESTION_KINDS[current.type].label}</span>}
+            {showCard && current && (
+              <span className="badge badge-soft">{DIFFICULTIES.find((d) => d.id === current.difficulty)?.label}</span>
+            )}
           </div>
           {showCard && (
             <div
-              className={`timer${left <= 10 && status === "running" ? " is-low" : ""}`}
-              style={{ ["--p" as string]: (left / settings.seconds).toFixed(4) }}
+              className={`timer${ps.left <= 10 && ps.status === "running" ? " is-low" : ""}`}
+              style={{ ["--p" as string]: pct.toFixed(4) }}
             >
               <span className="timer-ring" aria-hidden="true" />
-              <span className="timer-text">{Math.ceil(left)}s</span>
+              <span className="timer-text">{Math.ceil(ps.left)}s</span>
             </div>
           )}
         </div>
 
         <div className="quiz-body">
-          {status === "idle" && (
+          {ps.status === "idle" && (
             <>
+              <p className="eyebrow">{scopeName}</p>
               <p className="q-prompt">One question at a time</p>
               <p className="muted">
-                {matching.length
-                  ? `${matching.length} question${matching.length === 1 ? "" : "s"} match your filters.`
+                {pool.length
+                  ? `${pool.length} question${pool.length === 1 ? "" : "s"} match your filters.`
                   : "No questions match your filters yet."}{" "}
                 Press Start to begin.
               </p>
             </>
           )}
-          {status === "done" && (
+          {ps.status === "done" && (
             <>
-              <p className="q-prompt">All {queue.length} questions done.</p>
+              <p className="q-prompt">All {ps.queue.length} questions done.</p>
               <p className="muted">Press Play again to run the same filters.</p>
             </>
           )}
           {showCard && current && (
             <>
-              <p className="q-prompt">{typePrompt(types, current.type)}</p>
+              <p className="q-prompt">{QUESTION_KINDS[current.type].prompt(game.modes.find((m) => m.id === current.mode)?.noun ?? "answer")}</p>
               {current.type === "icon" &&
                 (current.imageUrl ? (
                   <div className="q-media">
                     {/* eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs */}
-                    <img src={current.imageUrl} alt="Icon to identify" />
+                    <img src={current.imageUrl} alt="Picture to identify" />
                   </div>
                 ) : (
-                  <div className="q-media q-media-empty">No icon image set for this question</div>
+                  <div className="q-media q-media-empty">No picture set for this question</div>
                 ))}
               {current.description && <blockquote className="q-desc">{current.description}</blockquote>}
             </>
           )}
         </div>
 
-        {showCard && current && hintsShown > 0 && (
+        {showCard && current && ps.hintsShown > 0 && (
           <ol className="hints">
-            {current.hints.slice(0, hintsShown).map((h, i) => (
+            {current.hints.slice(0, ps.hintsShown).map((h, i) => (
               <li key={i}>
                 <span className="hint-label">Hint {i + 1}</span>
                 {h}
@@ -206,28 +214,28 @@ export function QuizPlayer({ active, types, bank, settings, gated, onOpenAuth, o
           </ol>
         )}
 
-        {status === "revealed" && current && (
+        {ps.status === "revealed" && current && (
           <div className="answer">
-            <span className="label">{timedOut ? "Time's up · Answer" : "Answer"}</span>
+            <span className="label">{ps.timedOut ? "Time's up · Answer" : "Answer"}</span>
             <strong>{current.answer}</strong>
           </div>
         )}
 
         <div className="quiz-actions">
-          {(status === "idle" || status === "done") && (
-            <button className="btn btn-primary btn-lg" type="button" onClick={startQuiz} disabled={gated}>
-              {status === "done" ? "Play again" : "Start quiz"}
+          {(ps.status === "idle" || ps.status === "done") && (
+            <button className="btn btn-primary btn-lg" type="button" onClick={startQuiz} disabled={!pool.length}>
+              {ps.status === "done" ? "Play again" : "Start quiz"}
             </button>
           )}
-          {status === "running" && hintCount > 0 && (
-            <button className="btn" type="button" onClick={showHint} disabled={hintsShown >= hintCount}>
-              Show hint ({hintsShown}/{hintCount})
+          {ps.status === "running" && hintCount > 0 && (
+            <button className="btn" type="button" onClick={showHint} disabled={ps.hintsShown >= hintCount}>
+              Show hint ({ps.hintsShown}/{hintCount})
             </button>
           )}
-          {status === "running" && (
+          {ps.status === "running" && (
             <button className="btn" type="button" onClick={() => reveal(false)}>Reveal answer</button>
           )}
-          {status === "revealed" && (
+          {ps.status === "revealed" && (
             <button className="btn btn-primary" type="button" onClick={nextQuestion}>
               {isLast ? "Finish quiz" : "Next question"}
             </button>
@@ -239,8 +247,31 @@ export function QuizPlayer({ active, types, bank, settings, gated, onOpenAuth, o
       </article>
 
       <p className="shortcuts muted small">
-        Shortcuts: <kbd>S</kbd> start · <kbd>H</kbd> hint · <kbd>R</kbd> reveal · <kbd>Space</kbd> next
+        <kbd>S</kbd> start · <kbd>H</kbd> hint · <kbd>R</kbd> reveal · <kbd>Space</kbd> next
       </p>
-    </>
+    </div>
   );
+}
+
+function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, seconds: number): OverlayState {
+  const q = ps.queue[ps.index];
+  const live = (ps.status === "running" || ps.status === "revealed") && !!q;
+  const noun = q ? game.modes.find((m) => m.id === q.mode)?.noun ?? "answer" : "answer";
+  return {
+    status: ps.status === "running" ? "running" : ps.status === "revealed" ? "revealed" : ps.status === "done" ? "done" : "idle",
+    game: game.id,
+    modeLabel: mode?.label ?? "All",
+    index: ps.index,
+    total: ps.queue.length,
+    kind: live ? q.type : null,
+    prompt: live ? QUESTION_KINDS[q.type].prompt(noun) : "",
+    description: live ? q.description : "",
+    imageUrl: live ? q.imageUrl : "",
+    hints: live ? q.hints.slice(0, ps.hintsShown) : [],
+    seconds,
+    endAt: ps.status === "running" ? ps.endAt : 0,
+    timedOut: ps.timedOut,
+    answer: ps.status === "revealed" && q ? q.answer : null,
+    updatedAt: Date.now(),
+  };
 }

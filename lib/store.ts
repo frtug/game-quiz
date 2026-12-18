@@ -1,20 +1,23 @@
 import { getSupabase, isCloud } from "./supabase";
-import type { Question, QuestionInput } from "./types";
-import type { Difficulty } from "./config";
+import type { Question, QuestionInput, OverlayState } from "./types";
+import type { Difficulty, QuestionKind } from "./config";
 
 export { isCloud };
 const LOCAL_KEY = "gamequiz:questions";
 const TABLE = "quiz_questions";
+const OVERLAY = "quiz_overlay_state";
 
-// ---------- Auth ----------
-export async function getUser() {
+export type AuthUser = { id: string; email?: string } | null;
+
+// ---------- Auth (only needed for managing questions and sending to the overlay) ----------
+export async function getUser(): Promise<AuthUser> {
   const sb = getSupabase();
   if (!sb) return null;
   const { data } = await sb.auth.getSession();
   return data.session?.user ?? null;
 }
 
-export function onUserChange(cb: (user: { id: string; email?: string } | null) => void) {
+export function onUserChange(cb: (user: AuthUser) => void) {
   const sb = getSupabase();
   if (!sb) return () => {};
   const { data } = sb.auth.onAuthStateChange((_e, session) => cb(session?.user ?? null));
@@ -39,8 +42,10 @@ export async function signOut() {
 // ---------- Questions ----------
 type Row = {
   id: string;
+  owner_id: string | null;
   game: string;
-  type: string;
+  mode: string | null;
+  type: QuestionKind;
   answer: string;
   description: string | null;
   image_url: string | null;
@@ -50,7 +55,9 @@ type Row = {
 
 const fromRow = (r: Row): Question => ({
   id: r.id,
+  ownerId: r.owner_id ?? undefined,
   game: r.game,
+  mode: r.mode ?? "perks",
   type: r.type,
   answer: r.answer,
   description: r.description ?? "",
@@ -62,10 +69,21 @@ const fromRow = (r: Row): Question => ({
 const readLocal = (): Question[] => JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
 const writeLocal = (items: Question[]) => localStorage.setItem(LOCAL_KEY, JSON.stringify(items));
 
+// Public question bank for a game (no sign-in needed to play).
 export async function listQuestions(game: string): Promise<Question[]> {
   const sb = getSupabase();
   if (!sb) return readLocal().filter((q) => q.game === game);
   const { data, error } = await sb.from(TABLE).select("*").eq("game", game).order("created_at");
+  if (error) throw error;
+  return (data as Row[]).map(fromRow);
+}
+
+// Questions the signed-in user created (what they can edit).
+export async function listMyQuestions(game: string, user: AuthUser): Promise<Question[]> {
+  const sb = getSupabase();
+  if (!sb) return readLocal().filter((q) => q.game === game);
+  if (!user) return [];
+  const { data, error } = await sb.from(TABLE).select("*").eq("game", game).eq("owner_id", user.id).order("created_at");
   if (error) throw error;
   return (data as Row[]).map(fromRow);
 }
@@ -87,6 +105,7 @@ export async function saveQuestion(q: QuestionInput): Promise<Question> {
     ...(q.id ? { id: q.id } : {}),
     owner_id: user.id,
     game: q.game,
+    mode: q.mode,
     type: q.type,
     answer: q.answer,
     description: q.description ?? "",
@@ -107,4 +126,40 @@ export async function deleteQuestion(id: string) {
   }
   const { error } = await sb.from(TABLE).delete().eq("id", id);
   if (error) throw error;
+}
+
+// ---------- Overlay ----------
+// Writes the streamer's current quiz state; OBS overlay pages read it in real time.
+export async function publishOverlay(user: AuthUser, state: OverlayState) {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Overlays need Supabase to be configured.");
+  if (!user) throw new Error("Sign in to send to the overlay.");
+  const { error } = await sb
+    .from(OVERLAY)
+    .upsert({ owner_id: user.id, state, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export async function fetchOverlay(ownerId: string): Promise<OverlayState | null> {
+  const sb = getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb.from(OVERLAY).select("state").eq("owner_id", ownerId).maybeSingle();
+  if (error) throw error;
+  return (data?.state as OverlayState) ?? null;
+}
+
+export function subscribeOverlay(ownerId: string, cb: (state: OverlayState | null) => void) {
+  const sb = getSupabase();
+  if (!sb) return () => {};
+  const channel = sb
+    .channel(`overlay-${ownerId}`)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: OVERLAY, filter: `owner_id=eq.${ownerId}` },
+      (payload) => cb((payload.new as { state?: OverlayState })?.state ?? null)
+    )
+    .subscribe();
+  return () => {
+    sb.removeChannel(channel);
+  };
 }

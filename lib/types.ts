@@ -1,15 +1,36 @@
-import type { Difficulty } from "./config";
+import type { Difficulty, QuestionKind } from "./config";
 
 // App shape for a quiz question.
 export type Question = {
   id: string;
   game: string;
-  type: string;
+  mode: string;
+  type: QuestionKind;
   answer: string;
   description: string;
   imageUrl: string;
   hints: string[];
   difficulty: Difficulty;
+  ownerId?: string;
 };
 
-export type QuestionInput = Omit<Question, "id"> & { id?: string };
+export type QuestionInput = Omit<Question, "id" | "ownerId"> & { id?: string };
+
+// What the OBS overlay shows. `answer` is only filled in once revealed.
+export type OverlayState = {
+  status: "idle" | "running" | "revealed" | "done";
+  game: string;
+  modeLabel: string;
+  index: number;
+  total: number;
+  kind: QuestionKind | null;
+  prompt: string;
+  description: string;
+  imageUrl: string;
+  hints: string[]; // revealed hints only
+  seconds: number;
+  endAt: number; // epoch ms when the timer ends
+  timedOut: boolean;
+  answer: string | null;
+  updatedAt: number;
+};

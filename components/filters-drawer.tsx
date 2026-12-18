@@ -1,6 +1,6 @@
 "use client";
 
-import { DIFFICULTIES, QUIZ_DEFAULTS, type QuestionType } from "@/lib/config";
+import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type QuestionKind } from "@/lib/config";
 import { useToast } from "./providers";
 
 export type QuizSettings = {
@@ -13,7 +13,6 @@ export type QuizSettings = {
 type Props = {
   open: boolean;
   onClose: () => void;
-  types: QuestionType[];
   settings: QuizSettings;
   defaults: QuizSettings;
   onChange: (next: QuizSettings) => void;
@@ -25,9 +24,10 @@ function toggle(list: string[], value: string, on: boolean) {
   return [...set];
 }
 
-export function FiltersDrawer({ open, onClose, types, settings, defaults, onChange }: Props) {
+export function FiltersDrawer({ open, onClose, settings, defaults, onChange }: Props) {
   const toast = useToast();
   if (!open) return null;
+  const kinds = Object.keys(QUESTION_KINDS) as QuestionKind[];
 
   return (
     <div className="drawer">
@@ -39,16 +39,16 @@ export function FiltersDrawer({ open, onClose, types, settings, defaults, onChan
         </header>
         <div className="drawer-body">
           <fieldset className="group">
-            <legend>Question types</legend>
+            <legend>Question format</legend>
             <div className="checks">
-              {types.map((t) => (
-                <label key={t.id} className="check">
+              {kinds.map((k) => (
+                <label key={k} className="check">
                   <input
                     type="checkbox"
-                    checked={settings.types.includes(t.id)}
-                    onChange={(e) => onChange({ ...settings, types: toggle(settings.types, t.id, e.target.checked) })}
+                    checked={settings.types.includes(k)}
+                    onChange={(e) => onChange({ ...settings, types: toggle(settings.types, k, e.target.checked) })}
                   />
-                  <span>{t.label}</span>
+                  <span>{QUESTION_KINDS[k].label}</span>
                 </label>
               ))}
             </div>

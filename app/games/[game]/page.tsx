@@ -7,8 +7,15 @@ export function generateStaticParams() {
   return GAMES.filter((g) => g.status === "live").map((g) => ({ game: g.id }));
 }
 
-export default async function GamePage({ params }: { params: Promise<{ game: string }> }) {
+export default async function GamePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ game: string }>;
+  searchParams: Promise<{ mode?: string }>;
+}) {
   const { game: gameId } = await params;
+  const { mode } = await searchParams;
   const game = getLiveGame(gameId);
   if (!game) notFound();
 
@@ -23,7 +30,7 @@ export default async function GamePage({ params }: { params: Promise<{ game: str
           </nav>
         }
       />
-      <GameView game={game} />
+      <GameView game={game} initialMode={game.modes.some((m) => m.id === mode) ? mode! : "all"} />
     </>
   );
 }

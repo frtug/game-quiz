@@ -1,59 +1,71 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { DIFFICULTIES, GAME_TYPES, QUIZ_DEFAULTS, type Game } from "@/lib/config";
-import type { Question } from "@/lib/types";
-import { isCloud, listQuestions } from "@/lib/store";
+import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type Game, type GameMode } from "@/lib/config";
+import type { Question, OverlayState } from "@/lib/types";
+import { isCloud, listQuestions, publishOverlay } from "@/lib/store";
 import { useStoredState } from "@/lib/use-stored-state";
 import { useAuth, useToast } from "./providers";
 import { QuizPlayer } from "./quiz-player";
 import { QuestionManager } from "./question-manager";
 import { FiltersDrawer, type QuizSettings } from "./filters-drawer";
+import { OverlayPanel } from "./overlay-panel";
 
-export function GameView({ game }: { game: Game }) {
-  const types = useMemo(() => GAME_TYPES[game.id] ?? [], [game.id]);
+export function GameView({ game, initialMode = "all" }: { game: Game; initialMode?: string }) {
   const defaults: QuizSettings = useMemo(
     () => ({
       ...QUIZ_DEFAULTS,
-      types: types.map((t) => t.id),
+      types: Object.keys(QUESTION_KINDS),
       difficulties: DIFFICULTIES.map((d) => d.id),
     }),
-    [types]
+    []
   );
   const [settings, setSettings] = useStoredState<QuizSettings>(`gamequiz:settings:${game.id}`, defaults);
 
   const { user, ready, openAuth } = useAuth();
   const toast = useToast();
-  const gated = isCloud && !user;
 
   const [tab, setTab] = useState<"play" | "manage">("play");
+  const [modeId, setModeId] = useState<string>(initialMode);
   const [bank, setBank] = useState<Question[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [overlayOn, setOverlayOn] = useState(false);
+
+  const mode: GameMode | null = game.modes.find((m) => m.id === modeId) ?? null;
+  const modeCount = (id: string | null) => bank.filter((q) => !id || q.mode === id).length;
 
   const loadBank = useCallback(async () => {
     if (!ready) return;
-    if (gated) {
-      setBank([]);
-      return;
-    }
     try {
       setBank(await listQuestions(game.id));
     } catch (err) {
       toast(err instanceof Error ? err.message : "Could not load questions", "error");
-      setBank([]);
     }
-  }, [ready, gated, game.id, toast]);
+  }, [ready, game.id, toast]);
 
   useEffect(() => {
     loadBank();
   }, [loadBank, user?.id]);
 
+  // Overlay sending needs a signed-in streamer. Turn it off on sign-out.
+  useEffect(() => {
+    if (!user && overlayOn) setOverlayOn(false);
+  }, [user, overlayOn]);
+
+  const publish = useCallback(
+    (state: OverlayState) => publishOverlay(user, state),
+    [user]
+  );
+
+  const sendToOverlay = overlayOn && !!user && isCloud;
+
   return (
     <main className="container">
-      <section className="page-head">
-        <div>
+      <section className="hero">
+        <div className="hero-text">
+          <p className="eyebrow">{game.short} quiz</p>
           <h1>{game.name}</h1>
-          <p className="muted">Run a live quiz on stream, or manage the questions it uses.</p>
+          <p className="muted">Run a live quiz on stream, one question at a time, or manage the questions it uses.</p>
         </div>
         <div className="tabs" role="tablist" aria-label="Sections">
           <button className={`tab${tab === "play" ? " is-active" : ""}`} role="tab" aria-selected={tab === "play"} onClick={() => setTab("play")}>
@@ -66,23 +78,62 @@ export function GameView({ game }: { game: Game }) {
       </section>
 
       <div hidden={tab !== "play"}>
-        <QuizPlayer
-          active={tab === "play"}
-          types={types}
-          bank={bank}
-          settings={settings}
-          gated={gated}
-          onOpenAuth={openAuth}
-          onOpenFilters={() => setDrawerOpen(true)}
-        />
+        {game.modes.length > 0 && (
+          <div className="mode-bar" role="tablist" aria-label="Quiz mode">
+            {[{ id: "all", label: "All", noun: "" }, ...game.modes].map((m) => (
+              <button
+                key={m.id}
+                role="tab"
+                aria-selected={modeId === m.id}
+                className={`mode-chip${modeId === m.id ? " is-active" : ""}`}
+                onClick={() => setModeId(m.id)}
+              >
+                {m.label}
+                <span className="mode-count">{modeCount(m.id === "all" ? null : m.id)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="stage-grid">
+          <QuizPlayer
+            game={game}
+            mode={mode}
+            bank={bank}
+            settings={settings}
+            sendToOverlay={sendToOverlay}
+            publish={publish}
+            active={tab === "play"}
+            onOpenFilters={() => setDrawerOpen(true)}
+          />
+
+          <aside className="rail">
+            <OverlayPanel
+              enabled={overlayOn}
+              onToggle={setOverlayOn}
+              user={user}
+              onSignIn={openAuth}
+            />
+            <div className="panel">
+              <h3>This quiz</h3>
+              <dl className="stats">
+                <div><dt>In bank</dt><dd>{modeCount(mode?.id ?? null)}</dd></div>
+                <div><dt>Seconds / question</dt><dd>{settings.seconds}</dd></div>
+                <div><dt>Formats</dt><dd>{settings.types.length} of {Object.keys(QUESTION_KINDS).length}</dd></div>
+                <div><dt>Difficulty</dt><dd>{settings.difficulties.length} of {DIFFICULTIES.length}</dd></div>
+              </dl>
+              <button className="btn btn-sm btn-block" type="button" onClick={() => setDrawerOpen(true)}>Adjust filters</button>
+            </div>
+          </aside>
+        </div>
       </div>
 
       <div hidden={tab !== "manage"}>
         <QuestionManager
           game={game}
-          types={types}
           bank={bank}
-          gated={gated}
+          user={user}
+          ready={ready}
           onOpenAuth={openAuth}
           onChanged={loadBank}
         />
@@ -91,7 +142,6 @@ export function GameView({ game }: { game: Game }) {
       <FiltersDrawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        types={types}
         settings={settings}
         defaults={defaults}
         onChange={setSettings}

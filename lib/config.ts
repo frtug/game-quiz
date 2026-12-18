@@ -1,4 +1,8 @@
 export type GameStatus = "live" | "soon";
+export type Difficulty = "easy" | "medium" | "hard";
+export type QuestionKind = "icon" | "explain";
+
+export type GameMode = { id: string; label: string; noun: string };
 
 export type Game = {
   id: string;
@@ -7,24 +11,33 @@ export type Game = {
   status: GameStatus;
   accent: string;
   desc: string;
+  modes: GameMode[];
 };
 
-export type QuestionType = { id: string; label: string; prompt: string };
-export type Difficulty = "easy" | "medium" | "hard";
-
 export const GAMES: Game[] = [
-  { id: "dbd", name: "Dead by Daylight", short: "DBD", status: "live", accent: "#b91c1c", desc: "Perks, killers, survivors and maps." },
-  { id: "pubg", name: "PUBG: Battlegrounds", short: "PUBG", status: "soon", accent: "#a16207", desc: "Weapons, vehicles, maps and mechanics." },
-  { id: "re", name: "Resident Evil", short: "RE", status: "soon", accent: "#15803d", desc: "Characters, locations, items and lore." },
-  { id: "apex", name: "Apex Legends", short: "APEX", status: "soon", accent: "#c2410c", desc: "Legends, weapons, abilities and maps." },
+  {
+    id: "dbd",
+    name: "Dead by Daylight",
+    short: "DBD",
+    status: "live",
+    accent: "#b91c1c",
+    desc: "Perks, killers, survivors and maps.",
+    modes: [
+      { id: "perks", label: "Perks", noun: "perk" },
+      { id: "killers", label: "Killers", noun: "killer" },
+      { id: "survivors", label: "Survivors", noun: "survivor" },
+      { id: "maps", label: "Maps", noun: "map" },
+    ],
+  },
+  { id: "pubg", name: "PUBG: Battlegrounds", short: "PUBG", status: "soon", accent: "#a16207", desc: "Weapons, vehicles, maps and mechanics.", modes: [] },
+  { id: "re", name: "Resident Evil", short: "RE", status: "soon", accent: "#15803d", desc: "Characters, locations, items and lore.", modes: [] },
+  { id: "apex", name: "Apex Legends", short: "APEX", status: "soon", accent: "#c2410c", desc: "Legends, weapons, abilities and maps.", modes: [] },
 ];
 
-// Question types per game. `prompt` is what the player reads above the question.
-export const GAME_TYPES: Record<string, QuestionType[]> = {
-  dbd: [
-    { id: "icon", label: "Identify by icon", prompt: "Which perk is shown in this icon?" },
-    { id: "explain", label: "Guess from explanation", prompt: "Which perk matches this explanation?" },
-  ],
+// The two question formats. The prompt is built from the mode's noun, e.g. "perk" or "killer".
+export const QUESTION_KINDS: Record<QuestionKind, { label: string; prompt: (noun: string) => string }> = {
+  icon: { label: "Identify by picture", prompt: (n) => `Which ${n} is shown in this picture?` },
+  explain: { label: "Guess from description", prompt: (n) => `Which ${n} matches this description?` },
 };
 
 export const DIFFICULTIES: { id: Difficulty; label: string }[] = [

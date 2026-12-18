@@ -1,36 +1,43 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { DIFFICULTIES, type Game, type QuestionType } from "@/lib/config";
-import { deleteQuestion, saveQuestion } from "@/lib/store";
+import { DIFFICULTIES, QUESTION_KINDS, type Game, type QuestionKind, type Difficulty } from "@/lib/config";
+import { deleteQuestion, isCloud, saveQuestion, type AuthUser } from "@/lib/store";
+import { libraryEnabled, loadLibrary, type LibraryItem } from "@/lib/library";
 import type { Question } from "@/lib/types";
 import { useToast } from "./providers";
 
 type Props = {
   game: Game;
-  types: QuestionType[];
   bank: Question[];
-  gated: boolean;
+  user: AuthUser;
+  ready: boolean;
   onOpenAuth: () => void;
   onChanged: () => Promise<void>;
 };
 
-export function QuestionManager({ game, types, bank, gated, onOpenAuth, onChanged }: Props) {
+export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged }: Props) {
   const toast = useToast();
   const [search, setSearch] = useState("");
+  const [modeFilter, setModeFilter] = useState("all");
   const [editing, setEditing] = useState<Question | null | undefined>(undefined); // undefined = closed, null = new
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const typeLabel = (id: string) => types.find((t) => t.id === id)?.label ?? id;
+  const gated = isCloud && !user;
+  // In cloud mode you only manage the questions you created.
+  const mine = useMemo(() => (isCloud ? bank.filter((q) => q.ownerId === user?.id) : bank), [bank, user]);
+
+  const modeLabel = (id: string) => game.modes.find((m) => m.id === id)?.label ?? id;
   const diffLabel = (id: string) => DIFFICULTIES.find((d) => d.id === id)?.label ?? id;
 
   const rows = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return bank;
-    return bank.filter(
-      (q) => q.answer.toLowerCase().includes(term) || (q.description ?? "").toLowerCase().includes(term)
+    return mine.filter(
+      (q) =>
+        (modeFilter === "all" || q.mode === modeFilter) &&
+        (!term || q.answer.toLowerCase().includes(term) || (q.description ?? "").toLowerCase().includes(term))
     );
-  }, [bank, search]);
+  }, [mine, search, modeFilter]);
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -55,26 +62,41 @@ export function QuestionManager({ game, types, bank, gated, onOpenAuth, onChange
     }
   }
 
+  if (gated) {
+    return (
+      <section className="gate">
+        <h2>Sign in to manage questions</h2>
+        <p className="muted">Playing is open to everyone. Managing questions and sending to the overlay needs your account.</p>
+        <button className="btn btn-primary" type="button" onClick={onOpenAuth}>Sign in</button>
+      </section>
+    );
+  }
+
   return (
     <>
       <div className="toolbar">
         <input
           type="search"
-          className="input"
+          className="input search"
           placeholder="Search answers or descriptions"
           aria-label="Search questions"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
+        <select className="input select-sm" value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} aria-label="Filter by mode">
+          <option value="all">All modes</option>
+          {game.modes.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+        </select>
         <span className="spacer" />
-        <button className="btn btn-primary" type="button" onClick={() => openForm(null)}>New question</button>
+        <button className="btn btn-primary" type="button" onClick={() => openForm(null)} disabled={!ready}>New question</button>
       </div>
 
       <div className="table-wrap">
         <table className="table">
           <thead>
             <tr>
-              <th scope="col">Type</th>
+              <th scope="col">Mode</th>
+              <th scope="col">Format</th>
               <th scope="col">Answer</th>
               <th scope="col">Difficulty</th>
               <th scope="col">Hints</th>
@@ -84,21 +106,26 @@ export function QuestionManager({ game, types, bank, gated, onOpenAuth, onChange
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={5} className="empty">
-                  {gated
-                    ? "Sign in to see your questions."
-                    : bank.length
-                      ? "No matches."
-                      : "No questions yet. Click New question to add one."}
+                <td colSpan={6} className="empty">
+                  {mine.length ? "No matches." : "No questions yet. Click New question to add one."}
                 </td>
               </tr>
             ) : (
               rows.map((q) => (
                 <tr key={q.id}>
-                  <td><span className="badge">{typeLabel(q.type)}</span></td>
+                  <td><span className="badge badge-soft">{modeLabel(q.mode)}</span></td>
+                  <td>{QUESTION_KINDS[q.type].label}</td>
                   <td>
-                    <strong>{q.answer}</strong>
-                    {q.description && <div className="muted small clamp">{q.description}</div>}
+                    <div className="answer-cell">
+                      {q.type === "icon" && q.imageUrl && (
+                        // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
+                        <img className="thumb" src={q.imageUrl} alt="" />
+                      )}
+                      <div>
+                        <strong>{q.answer}</strong>
+                        {q.description && <div className="muted small clamp">{q.description}</div>}
+                      </div>
+                    </div>
                   </td>
                   <td>{diffLabel(q.difficulty)}</td>
                   <td>{q.hints.length}</td>
@@ -118,8 +145,8 @@ export function QuestionManager({ game, types, bank, gated, onOpenAuth, onChange
           <QuestionForm
             key={editing?.id ?? "new"}
             game={game}
-            types={types}
             initial={editing}
+            defaultMode={modeFilter !== "all" ? modeFilter : game.modes[0]?.id ?? "perks"}
             onCancel={() => dialogRef.current?.close()}
             onSaved={async (msg) => {
               dialogRef.current?.close();
@@ -135,25 +162,43 @@ export function QuestionManager({ game, types, bank, gated, onOpenAuth, onChange
 
 function QuestionForm({
   game,
-  types,
   initial,
+  defaultMode,
   onCancel,
   onSaved,
 }: {
   game: Game;
-  types: QuestionType[];
   initial: Question | null;
+  defaultMode: string;
   onCancel: () => void;
   onSaved: (message: string) => Promise<void>;
 }) {
-  const [type, setType] = useState(initial?.type ?? types[0]?.id ?? "");
-  const [difficulty, setDifficulty] = useState(initial?.difficulty ?? "medium");
+  const [mode, setMode] = useState(initial?.mode ?? defaultMode);
+  const [type, setType] = useState<QuestionKind>(initial?.type ?? "icon");
+  const [difficulty, setDifficulty] = useState<Difficulty>(initial?.difficulty ?? "medium");
   const [answer, setAnswer] = useState(initial?.answer ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [hints, setHints] = useState<string[]>([0, 1, 2].map((i) => initial?.hints[i] ?? ""));
+  const [library, setLibrary] = useState<LibraryItem[]>([]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const toast = useToast();
+
+  useEffect(() => {
+    if (!libraryEnabled) return;
+    loadLibrary().then(setLibrary).catch((err) => toast(err.message, "warn"));
+  }, [toast]);
+
+  const libraryForMode = library.filter((x) => x.mode === mode);
+
+  function pickFromLibrary(name: string) {
+    const item = library.find((x) => x.name === name && x.mode === mode);
+    if (!item) return;
+    setAnswer(item.name);
+    setImageUrl(item.image);
+    setType("icon");
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -163,9 +208,9 @@ function QuestionForm({
 
     let problem = "";
     if (!cleanAnswer) problem = "Answer is required.";
-    else if (type === "explain" && !cleanDesc) problem = "Add the explanation players will read.";
-    else if (type === "icon" && !cleanImage) problem = "Add an icon image URL.";
-    else if (cleanImage && !/^https?:\/\//i.test(cleanImage)) problem = "Image URL must start with http:// or https://.";
+    else if (type === "explain" && !cleanDesc) problem = "Add the description players will read.";
+    else if (type === "icon" && !cleanImage) problem = "Add a picture URL or pick one from the library.";
+    else if (cleanImage && !/^https?:\/\//i.test(cleanImage)) problem = "Picture URL must start with http:// or https://.";
     if (problem) return setError(problem);
 
     setBusy(true);
@@ -173,12 +218,13 @@ function QuestionForm({
       await saveQuestion({
         id: initial?.id,
         game: game.id,
+        mode,
         type,
         answer: cleanAnswer,
         description: cleanDesc,
         imageUrl: cleanImage,
         hints: hints.map((h) => h.trim()).filter(Boolean),
-        difficulty: difficulty as Question["difficulty"],
+        difficulty,
       });
       await onSaved(initial ? "Question updated" : "Question added");
     } catch (err) {
@@ -187,6 +233,8 @@ function QuestionForm({
       setBusy(false);
     }
   }
+
+  const noun = game.modes.find((m) => m.id === mode)?.noun ?? "answer";
 
   return (
     <form className="dialog-body" onSubmit={submit} noValidate>
@@ -197,37 +245,60 @@ function QuestionForm({
 
       <div className="form-grid">
         <label className="field">
-          <span>Type</span>
-          <select className="input" value={type} onChange={(e) => setType(e.target.value)}>
-            {types.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+          <span>Mode</span>
+          <select className="input" value={mode} onChange={(e) => setMode(e.target.value)}>
+            {game.modes.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
           </select>
         </label>
         <label className="field">
-          <span>Difficulty</span>
-          <select className="input" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Question["difficulty"])}>
-            {DIFFICULTIES.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
+          <span>Format</span>
+          <select className="input" value={type} onChange={(e) => setType(e.target.value as QuestionKind)}>
+            {(Object.keys(QUESTION_KINDS) as QuestionKind[]).map((k) => (
+              <option key={k} value={k}>{QUESTION_KINDS[k].label}</option>
+            ))}
           </select>
         </label>
       </div>
 
+      {libraryEnabled && libraryForMode.length > 0 && (
+        <label className="field">
+          <span>Pick from picture library</span>
+          <select className="input" value="" onChange={(e) => pickFromLibrary(e.target.value)}>
+            <option value="">Choose a {noun}…</option>
+            {libraryForMode.map((x) => <option key={`${x.mode}-${x.name}`} value={x.name}>{x.name}</option>)}
+          </select>
+        </label>
+      )}
+
       <label className="field">
-        <span>Answer</span>
-        <input className="input" maxLength={80} required value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="e.g. Dead Hard" />
+        <span>Answer ({noun} name)</span>
+        <input className="input" maxLength={80} required value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder={`e.g. ${noun === "perk" ? "Dead Hard" : "The " + noun}`} />
       </label>
 
       {type === "explain" && (
         <label className="field">
-          <span>Explanation shown to players</span>
-          <textarea className="input" rows={3} maxLength={400} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Describe the perk without naming it" />
+          <span>Description shown to players</span>
+          <textarea className="input" rows={3} maxLength={400} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={`Describe the ${noun} without naming it`} />
         </label>
       )}
 
       {type === "icon" && (
         <label className="field">
-          <span>Icon image URL</span>
+          <span>Picture URL</span>
           <input className="input" type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://…" />
+          {imageUrl && /^https?:\/\//i.test(imageUrl) && (
+            // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
+            <img className="preview" src={imageUrl} alt="Preview" />
+          )}
         </label>
       )}
+
+      <label className="field">
+        <span>Difficulty</span>
+        <select className="input" value={difficulty} onChange={(e) => setDifficulty(e.target.value as Difficulty)}>
+          {DIFFICULTIES.map((d) => <option key={d.id} value={d.id}>{d.label}</option>)}
+        </select>
+      </label>
 
       <fieldset className="group">
         <legend>Hints <span className="muted small">(optional, revealed one at a time)</span></legend>
