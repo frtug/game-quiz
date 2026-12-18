@@ -35,6 +35,15 @@ export async function signUp(email: string, password: string) {
   return data.session !== null; // false => email confirmation required
 }
 
+// Redirects to Google, then back to this page. Supabase picks up the session from the URL.
+export async function signInWithGoogle() {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Supabase is not configured.");
+  const redirectTo = `${window.location.origin}${window.location.pathname}`;
+  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+  if (error) throw error;
+}
+
 export async function signOut() {
   await getSupabase()?.auth.signOut();
 }
