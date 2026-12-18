@@ -22,12 +22,26 @@ hosted on GitHub Pages or any static host.
 ### 1. Connect the shared Supabase project (SSO with Realm Explorer)
 
 1. Open the Realm Explorer Supabase project → **Project Settings → API**.
-2. Copy the **Project URL** and the **anon public** key into `assets/js/config.js`:
+2. Create your local `.env` from the template and fill in the values:
 
-   ```js
-   export const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
-   export const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+   ```bash
+   cp .env.example .env
    ```
+
+   ```env
+   SUPABASE_URL=https://YOUR-PROJECT.supabase.co
+   SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
+   ```
+
+   Then generate the browser config (this writes the git-ignored `assets/js/env.js`):
+
+   ```bash
+   node scripts/build-env.mjs
+   ```
+
+   Run it again whenever `.env` changes. `.env` and `assets/js/env.js` are git-ignored, so they are never committed.
+   Note that the anon key still ends up in the page the browser loads. Only the `service_role` key
+   must stay out of the frontend, and this app never uses it.
 
 3. In the same project, open **SQL Editor**, paste `supabase/schema.sql`, and run it.
    This creates the `quiz_questions` table with Row Level Security, so each user only

@@ -1,11 +1,5 @@
-// ---------------------------------------------------------------------------
-// Supabase: use the SAME project as Realm Explorer so accounts are shared (SSO).
-// Copy both values from Supabase Dashboard > Project Settings > API.
-// The anon key is designed to be public; Row Level Security protects the data.
-// Leave both empty to run in demo mode (questions saved in this browser only).
-// ---------------------------------------------------------------------------
-export const SUPABASE_URL = "https://ujcqlhkoicehswnocbdx.supabase.co";
-export const SUPABASE_ANON_KEY = "";
+// Supabase URL and anon key live in .env (see .env.example), not here.
+// Run `node scripts/build-env.mjs` to generate assets/js/env.js.
 
 export const GAMES = [
   {

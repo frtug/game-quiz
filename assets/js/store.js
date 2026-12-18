@@ -1,4 +1,4 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./env.js";
 
 export const isCloud = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 const LOCAL_KEY = "gamequiz:questions";
