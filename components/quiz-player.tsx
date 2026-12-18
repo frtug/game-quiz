@@ -167,7 +167,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
           )}
         </div>
 
-        <div className="quiz-body">
+        <div className="quiz-body" key={`${ps.index}-${ps.queue.length}`}>
           {ps.status === "idle" && (
             <>
               <p className="eyebrow">{scopeName}</p>

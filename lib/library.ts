@@ -25,11 +25,12 @@ export function loadLibrary(): Promise<LibraryItem[]> {
       if (!r.ok) throw new Error(`Library manifest returned ${r.status}`);
       return r.json();
     })
-    .then((data: LibraryItem[]) =>
-      data
+    .then((raw: unknown) => {
+      const data = (Array.isArray(raw) ? raw : (raw as { entries?: LibraryItem[] })?.entries ?? []) as LibraryItem[];
+      return data
         .filter((x) => x && x.name && x.mode && x.image)
-        .map((x) => ({ ...x, image: resolveAsset(x.image) }))
-    )
+        .map((x) => ({ ...x, image: resolveAsset(x.image) }));
+    })
     .catch((err) => {
       cache = null;
       throw err;

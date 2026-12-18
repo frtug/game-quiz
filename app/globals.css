@@ -355,7 +355,7 @@ html.is-overlay body { overflow: hidden; }
 .rail-section { margin-bottom: 36px; }
 .rail-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
 .rail-head h2 { font-size: 1.2rem; }
-.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
+.card-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 16px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory; }
 .featured {
   scroll-snap-align: start; display: grid; gap: 6px; align-content: end; min-height: 200px; padding: 22px; border-radius: 18px; color: #fff;
   background: radial-gradient(circle at 85% 15%, var(--accent), #0b1020 70%);
@@ -376,4 +376,38 @@ html.is-overlay body { overflow: hidden; }
 .game-art span { font-size: 30px; }
 .game-body h2 { font-size: 1.15rem; }
 .home .grid { grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); }
-@media (max-width: 640px) { .home-hero h1 { font-size: 1.8rem; } .rail { grid-auto-columns: 82%; } }
+@media (max-width: 640px) { .home-hero h1 { font-size: 1.8rem; } .card-row { grid-auto-columns: 82%; } }
+
+/* ---------- Polish pass ---------- */
+.hero {
+  position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 18px;
+  padding: 26px 28px; margin-bottom: 22px;
+  background:
+    radial-gradient(900px 260px at 0% 0%, color-mix(in srgb, var(--accent, #6d8dff) 38%, transparent), transparent 70%),
+    var(--surface);
+}
+.hero h1 { font-size: 2.1rem; }
+.hero .tabs { align-self: flex-start; }
+.hero .eyebrow { color: color-mix(in srgb, var(--accent, #6d8dff) 60%, #fff); }
+
+.mode-chip { gap: 10px; }
+.mode-chip .mode-count { min-width: 22px; text-align: center; }
+
+.quiz-body { animation: card-in 0.35s ease-out; }
+@keyframes card-in { from { opacity: 0; transform: translateY(10px) scale(0.99); } to { opacity: 1; transform: none; } }
+.answer { animation: pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+@keyframes pop { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: none; } }
+.hints li { animation: card-in 0.25s ease-out; }
+.q-prompt { letter-spacing: -0.01em; }
+
+.quiz-card { background: radial-gradient(700px 300px at 50% 0%, color-mix(in srgb, var(--accent, #6d8dff) 14%, transparent), transparent 70%), linear-gradient(180deg, var(--surface), #0f1629); }
+.quiz-actions .btn-primary { box-shadow: 0 8px 22px rgba(79, 111, 230, 0.35); }
+
+.panel { transition: border-color 0.2s; }
+.panel:hover { border-color: #2f3e66; }
+.panel h3 { text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; color: var(--muted); }
+.stats div { padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
+.stats div:last-child { border-bottom: 0; padding-bottom: 0; }
+.overlay-panel .switch { font-size: 13px; font-weight: 700; }
+.toast { backdrop-filter: blur(8px); }
+.toasts { z-index: 200; }

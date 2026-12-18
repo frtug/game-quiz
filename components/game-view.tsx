@@ -61,7 +61,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
 
   return (
     <main className="container">
-      <section className="hero">
+      <section className="hero" style={{ ["--accent" as string]: game.accent }}>
         <div className="hero-text">
           <p className="eyebrow">{game.short} quiz</p>
           <h1>{game.name}</h1>

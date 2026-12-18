@@ -69,7 +69,7 @@ export function HomeView() {
             <h2>Trending now</h2>
             <span className="muted small">{live.length} playable</span>
           </div>
-          <div className="rail">
+          <div className="card-row">
             {live.map((g) => (
               <FeaturedCard key={g.id} game={g} />
             ))}
