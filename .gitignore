@@ -1,2 +1,13 @@
+# dependencies and build output
+node_modules/
+.next/
+out/
+
+# secrets: keep local config out of git
 .env
-assets/js/env.js
+.env.*
+!.env.example
+
+# misc
+*.log
+.DS_Store

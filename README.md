@@ -1,89 +1,86 @@
 # Game Quiz
 
-A stream-ready quiz hub. Pick a game, then either run a live quiz (one question at a time)
-or manage the question bank for your stream. Plain HTML/CSS/JS, no build step, so it can be
-hosted on GitHub Pages or any static host.
+A stream-ready quiz hub built with Next.js (App Router). Pick a game, then either run a live
+quiz (one question at a time) or manage the question bank for your stream.
 
 ## Current scope
 
-- **Games:** Dead by Daylight is live. PUBG, Resident Evil and Apex Legends are listed as "Coming soon"
-  (add them in `assets/js/config.js`).
-- **Question types (DBD):**
-  - *Identify by icon*: show a perk icon, players name the perk.
-  - *Guess from explanation*: show the perk's description, players name the perk.
-- **Hints:** up to 3 per question, revealed one at a time with **Show hint**.
-- **Timer:** 100 seconds by default. When it runs out the answer is revealed automatically.
-  Change it under **Filters & settings**.
-- **Filters & settings** (drawer): question types, difficulty, seconds per question, shuffle.
+- **Games:** Dead by Daylight is live. PUBG, Resident Evil and Apex Legends are listed as "Coming soon".
+- **Question types (DBD):** *Identify by icon* (shows an image) and *Guess from explanation* (shows a description).
+- **Hints:** up to 3 per question, revealed one at a time.
+- **Timer:** 100 seconds by default; the answer is revealed automatically when it runs out.
+- **Filters & settings:** question types, difficulty, seconds per question, shuffle.
 - **Shortcuts:** `S` start, `H` hint, `R` reveal, `Space` next.
 
 ## Setup
 
-### 1. Connect the shared Supabase project (SSO with Realm Explorer)
-
-1. Open the Realm Explorer Supabase project → **Project Settings → API**.
-2. Create your local `.env` from the template and fill in the values:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-   ```env
-   SUPABASE_URL=https://YOUR-PROJECT.supabase.co
-   SUPABASE_ANON_KEY=YOUR-ANON-PUBLIC-KEY
-   ```
-
-   Then generate the browser config (this writes the git-ignored `assets/js/env.js`):
-
-   ```bash
-   node scripts/build-env.mjs
-   ```
-
-   Run it again whenever `.env` changes. `.env` and `assets/js/env.js` are git-ignored, so they are never committed.
-   Note that the anon key still ends up in the page the browser loads. Only the `service_role` key
-   must stay out of the frontend, and this app never uses it.
-
-3. In the same project, open **SQL Editor**, paste `supabase/schema.sql`, and run it.
-   This creates the `quiz_questions` table with Row Level Security, so each user only
-   sees and edits their own questions.
-
-Users sign in with their existing Realm Explorer email and password, since they share the
-same Supabase auth users.
-
-If `SUPABASE_URL` and `SUPABASE_ANON_KEY` are left empty, the app runs in **demo mode**:
-questions are stored in the browser's localStorage and no sign-in is needed.
-
-### 2. Run locally
+Requires Node.js 20.9 or newer.
 
 ```bash
-python3 -m http.server 8000
+npm install
+cp .env.example .env.local
+# edit .env.local and fill in NEXT_PUBLIC_SUPABASE_ANON_KEY
+npm run dev
 ```
 
-Then open <http://localhost:8000>.
+Open <http://localhost:3000>.
 
-### 3. Deploy
+### Supabase (shared with Realm Explorer, SSO)
 
-Push to GitHub and enable **Settings → Pages** on the branch you want to publish.
-Add your site's URL to Supabase **Authentication → URL Configuration** if you use
-email confirmation links.
+1. In the Supabase project, open **Project Settings → API** and copy the anon public key into
+   `.env.local` as `NEXT_PUBLIC_SUPABASE_ANON_KEY`. The URL is already set.
+2. In **SQL Editor**, run `supabase/schema.sql`. This creates `quiz_questions` with Row Level
+   Security, so each user sees and edits only their own questions.
+
+Users sign in with their existing Realm Explorer account.
+
+If the Supabase values are empty, the app runs in **demo mode**: questions are stored in the
+browser's localStorage and no sign-in is needed.
+
+### Secrets
+
+- `.env.local` and `.env` are git-ignored, so they are never committed.
+- `NEXT_PUBLIC_*` values are bundled into the page the browser loads. Only the anon public key
+  belongs there. Never put the `service_role` key in this project.
+
+### Build and deploy
+
+```bash
+npm run build
+npm start
+```
+
+Deploying to Vercel or another Next.js host: add `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` as environment variables in the host's settings. Do not commit them.
 
 ## Project layout
 
 ```
-index.html               Game selection (home)
-game.html                Game page: Play tab + Questions tab + Filters drawer
-assets/css/styles.css    Theme and layout
-assets/js/config.js      Supabase keys, game list, question types, quiz defaults
-assets/js/store.js       Auth + question storage (Supabase, or localStorage in demo mode)
-assets/js/common.js      Shared UI: sign-in dialog, account button, toasts
-assets/js/index.js       Home page rendering
-assets/js/game.js        Quiz engine (one question at a time, timer, hints) + question manager
-supabase/schema.sql      Table and RLS policies
+app/
+  layout.tsx                 Root layout and global providers
+  page.tsx                   Game selection (home)
+  games/[game]/page.tsx      Game page (static, one per live game)
+  globals.css                Theme and layout
+components/
+  providers.tsx              Auth state, sign-in dialog, toasts
+  account-button.tsx         Header sign-in / sign-out button
+  site-header.tsx            Shared header
+  game-view.tsx              Game page: tabs, question bank loading
+  quiz-player.tsx            Quiz engine (one question at a time, timer, hints, shortcuts)
+  question-manager.tsx       Question table and add/edit form
+  filters-drawer.tsx         Filters & settings drawer
+lib/
+  config.ts                  Games, question types, difficulties, quiz defaults
+  supabase.ts                Supabase client (null in demo mode)
+  store.ts                   Auth and question storage (Supabase or localStorage)
+  use-stored-state.ts        localStorage-backed state for settings
+  types.ts, utils.ts
+supabase/schema.sql          Table and RLS policies
 ```
 
 ## Adding a game or question type
 
-1. Add the game to `GAMES` in `assets/js/config.js` and set `status: "live"`.
+1. Add the game to `GAMES` in `lib/config.ts` and set `status: "live"`. A live game gets a page at `/games/<id>` automatically.
 2. Add its question types to `GAME_TYPES` (`id`, `label`, `prompt`).
-3. Adjust the `renderBody` and form field logic in `assets/js/game.js` if the new type needs
-   different inputs (for example, a different media field).
+3. If a new type needs different inputs, update the form in `components/question-manager.tsx`
+   and the display in `components/quiz-player.tsx`.
