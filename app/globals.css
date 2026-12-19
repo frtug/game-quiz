@@ -470,3 +470,42 @@ html.is-overlay body { overflow: hidden; }
 .overlay-img { background: rgba(0, 0, 0, 0.25); }
 .overlay-hints li { background: rgba(245, 158, 11, 0.18); }
 .overlay-answer { background: rgba(34, 197, 94, 0.22); }
+
+/* ---------- No layout shift: fixed slots for hints, answer and result ---------- */
+.quiz-body { min-height: 190px; }
+.hints {
+  min-height: calc(3 * 46px + 16px);
+  display: grid; gap: 8px; max-width: 680px; width: 100%; margin-inline: auto;
+}
+.hint-slot {
+  display: flex; gap: 12px; align-items: center; min-height: 44px; padding: 10px 14px; border-radius: 10px;
+  border: 1px dashed rgba(255, 255, 255, 0.1); color: var(--muted); text-align: left;
+  transition: background 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s;
+}
+.hint-slot .hint-label { color: var(--muted); }
+.hint-slot.is-locked .hint-text { font-style: italic; }
+.hint-slot.is-empty { opacity: 0.25; }
+.hint-slot.is-shown { background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--text); animation: card-in 0.3s ease-out; }
+.hint-slot.is-shown .hint-label { color: #fcd34d; }
+.hint-next { min-height: 1.5em; text-align: center; margin: 0; }
+.answer {
+  min-height: 92px; box-sizing: border-box; justify-content: center;
+  visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0.3s;
+}
+.answer.is-visible { visibility: visible; opacity: 1; }
+.answer strong { min-height: 1.2em; }
+
+.overlay-card { min-height: 560px; }
+.overlay-hints { min-height: calc(3 * 46px + 16px); }
+.overlay-hint {
+  font-size: 18px; padding: 8px 12px; border-radius: 10px; border: 1px dashed rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.55); min-height: 44px; box-sizing: border-box; transition: background 0.3s, border-color 0.3s;
+}
+.overlay-hint span { display: inline-block; min-width: 72px; }
+.overlay-hint.is-shown { border: 1px solid rgba(245, 158, 11, 0.45); background: rgba(245, 158, 11, 0.18); color: #fff; }
+.overlay-hint.is-shown span { color: #fcd34d; }
+.overlay-hint.is-locked { font-style: italic; }
+.overlay-result { display: grid; gap: 10px; min-height: 92px; align-content: start; }
+.overlay-winner, .overlay-answer { visibility: hidden; opacity: 0; transition: opacity 0.3s, visibility 0.3s; }
+.overlay-winner.is-visible, .overlay-answer.is-visible { visibility: visible; opacity: 1; }
+.overlay-answer { min-height: 92px; box-sizing: border-box; }

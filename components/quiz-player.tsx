@@ -32,6 +32,8 @@ type Props = {
   onOpenFilters: () => void;
 };
 
+const HINT_SLOTS = [0, 1, 2];
+
 // How many hints should be showing after `elapsed` seconds.
 function hintsDue(elapsed: number, total: number) {
   let due = 0;
@@ -223,27 +225,29 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
           )}
         </div>
 
-        {showCard && current && ps.hintsShown > 0 && (
-          <ol className="hints">
-            {current.hints.slice(0, ps.hintsShown).map((h, i) => (
-              <li key={i}>
+        <ol className="hints" aria-live="polite">
+          {HINT_SLOTS.map((i) => {
+            const text = showCard ? current?.hints[i] : undefined;
+            const shown = !!text && i < ps.hintsShown;
+            const locked = !!text && !shown;
+            const unlockAt = HINT_SCHEDULE.firstAt + i * HINT_SCHEDULE.every;
+            return (
+              <li key={i} className={`hint-slot${shown ? " is-shown" : ""}${locked ? " is-locked" : ""}${!text ? " is-empty" : ""}`}>
                 <span className="hint-label">Hint {i + 1}</span>
-                {h}
+                <span className="hint-text">{shown ? text : locked ? `Unlocks at ${unlockAt}s` : ""}</span>
               </li>
-            ))}
-          </ol>
-        )}
+            );
+          })}
+        </ol>
 
-        {nextHintIn !== null && (
-          <p className="hint-next muted small">Next hint in {nextHintIn}s</p>
-        )}
+        <p className="hint-next muted small">
+          {nextHintIn !== null ? `Next hint in ${nextHintIn}s` : "\u00a0"}
+        </p>
 
-        {ps.status === "revealed" && current && (
-          <div className="answer">
-            <span className="label">{ps.timedOut ? "Time's up · Answer" : "Answer"}</span>
-            <strong>{current.answer}</strong>
-          </div>
-        )}
+        <div className={`answer${ps.status === "revealed" && current ? " is-visible" : ""}`} aria-live="polite">
+          <span className="label">{ps.timedOut ? "Time's up · Answer" : "Answer"}</span>
+          <strong>{ps.status === "revealed" && current ? current.answer : "\u00a0"}</strong>
+        </div>
 
         <div className="quiz-actions">
           {(ps.status === "idle" || ps.status === "done") && (

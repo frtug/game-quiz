@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { QUESTION_KINDS } from "@/lib/config";
+import { HINT_SCHEDULE, QUESTION_KINDS } from "@/lib/config";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
 
@@ -102,26 +102,25 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
         )}
         {state.description && <p className="overlay-desc">{state.description}</p>}
 
-        {state.hints.length > 0 && (
-          <ol className="overlay-hints">
-            {state.hints.map((h, i) => (
-              <li key={i}>
-                <span>Hint {i + 1}</span> {h}
+        <ol className="overlay-hints">
+          {[0, 1, 2].map((i) => {
+            const shown = i < state.hints.length;
+            return (
+              <li key={i} className={`overlay-hint${shown ? " is-shown" : " is-locked"}`}>
+                <span>Hint {i + 1}</span>
+                {shown ? state.hints[i] : `Unlocks at ${HINT_SCHEDULE.firstAt + i * HINT_SCHEDULE.every}s`}
               </li>
-            ))}
-          </ol>
-        )}
+            );
+          })}
+        </ol>
 
-        {winner && (
-          <div className="overlay-winner">✓ {winner.name} got it</div>
-        )}
-
-        {state.status === "revealed" && state.answer && (
-          <div className="overlay-answer">
+        <div className="overlay-result">
+          <div className={`overlay-winner${winner ? " is-visible" : ""}`}>{winner ? `✓ ${winner.name} got it` : "\u00a0"}</div>
+          <div className={`overlay-answer${state.status === "revealed" && state.answer ? " is-visible" : ""}`}>
             <span>{state.timedOut ? "Time's up" : "Answer"}</span>
-            <strong>{state.answer}</strong>
+            <strong>{state.status === "revealed" && state.answer ? state.answer : "\u00a0"}</strong>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );
