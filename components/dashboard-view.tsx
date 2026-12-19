@@ -3,19 +3,16 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GAMES, type Game } from "@/lib/config";
-import { isCloud, listQuestions } from "@/lib/store";
+import { listQuestions } from "@/lib/store";
 import { modeArt, useLibrary } from "@/lib/use-library";
-import { useAuth, useToast } from "./providers";
+import { useAuth } from "./providers";
 
-// Streamer dashboard: pick a game to go live, see its question bank, and copy the overlay link.
+// Streamer dashboard: pick a game to go live and see how many questions each game has.
+// The OBS link lives in the top bar (copy icon), so it is not repeated here.
 export function DashboardView() {
-  const { user, ready, openAuth } = useAuth();
-  const toast = useToast();
+  const { user, ready } = useAuth();
   const library = useLibrary();
-  const [origin, setOrigin] = useState("");
   const [counts, setCounts] = useState<Record<string, number>>({});
-
-  useEffect(() => setOrigin(window.location.origin), []);
 
   useEffect(() => {
     if (!ready) return;
@@ -30,8 +27,6 @@ export function DashboardView() {
     };
   }, [ready, user?.id]);
 
-  const overlayUrl = user ? `${origin}/overlay/${user.id}` : "";
-
   return (
     <main className="container dash">
       <section className="home-top">
@@ -44,47 +39,12 @@ export function DashboardView() {
       <section className="home-section">
         <div className="rail-head">
           <h2>Games</h2>
-          <span className="muted small">Starting a quiz sends it to your overlay when you are signed in</span>
+          <span className="muted small">Your OBS link is the copy icon at the top</span>
         </div>
         <div className="dash-grid">
           {GAMES.map((g) => (
             <DashGame key={g.id} game={g} library={library} count={counts[g.id]} />
           ))}
-        </div>
-      </section>
-
-      <section className="home-section">
-        <div className="rail-head">
-          <h2>OBS overlay</h2>
-        </div>
-        <div className="panel dash-overlay">
-          {!isCloud && <p className="muted small">The overlay needs Supabase configured. Players can still run the quiz here.</p>}
-          {isCloud && !user && (
-            <>
-              <p className="muted small">Sign in to get your overlay link. Playing does not need an account.</p>
-              <button className="btn btn-primary btn-sm" type="button" onClick={openAuth}>Sign in</button>
-            </>
-          )}
-          {isCloud && user && (
-            <>
-              <p className="muted small">
-                Add this link to OBS as a Browser Source (1920 × 1080). It goes live as soon as you start a quiz.
-              </p>
-              <div className="copy-row">
-                <input className="input small" readOnly value={overlayUrl} aria-label="Overlay URL" onFocus={(e) => e.currentTarget.select()} />
-                <button
-                  className="btn btn-sm"
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(overlayUrl);
-                    toast("Overlay URL copied", "success");
-                  }}
-                >
-                  Copy
-                </button>
-              </div>
-            </>
-          )}
         </div>
       </section>
     </main>

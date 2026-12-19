@@ -677,3 +677,8 @@ html.is-overlay body { overflow: hidden; }
 .cta-card:hover { text-decoration: none; border-color: var(--brand); }
 .cta-title { font-size: 1.1rem; font-weight: 800; }
 .cta-btn { align-self: flex-start; margin-top: 4px; }
+
+/* Top-bar OBS copy icon */
+.obs-copy { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); }
+.obs-copy:hover { border-color: var(--brand); }
+@media (max-width: 640px) { .obs-copy-label { display: none; } }

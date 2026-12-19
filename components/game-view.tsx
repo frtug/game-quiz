@@ -10,7 +10,6 @@ import { useAuth, useToast } from "./providers";
 import { QuizPlayer } from "./quiz-player";
 import { QuestionManager } from "./question-manager";
 import { FiltersDrawer, type QuizSettings } from "./filters-drawer";
-import { OverlayPanel } from "./overlay-panel";
 import { GuessFeed } from "./guess-feed";
 
 export function GameView({ game, initialMode = "all" }: { game: Game; initialMode?: string }) {
@@ -118,12 +117,6 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
           />
 
           <aside className="rail">
-            <OverlayPanel
-              enabled={overlayOn}
-              onToggle={setOverlayOn}
-              user={user}
-              onSignIn={openAuth}
-            />
             <GuessFeed enabled={overlayOn && !!user && isCloud} ownerId={user?.id ?? null} roundId={round.roundId} answer={round.answer} />
             <div className="panel">
               <h3>This quiz</h3>

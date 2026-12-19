@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { AccountButton } from "./account-button";
 import { SiteMenu } from "./site-menu";
+import { ObsCopy } from "./obs-copy";
 
 export function SiteHeader({ crumbs }: { crumbs?: ReactNode }) {
   return (
@@ -13,6 +14,7 @@ export function SiteHeader({ crumbs }: { crumbs?: ReactNode }) {
       </Link>
       {crumbs}
       <div className="topbar-actions">
+        <ObsCopy />
         <AccountButton />
       </div>
     </header>
