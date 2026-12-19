@@ -32,6 +32,7 @@ export type OverlayState = {
   seconds: number;
   endAt: number; // epoch ms when the timer ends
   timedOut: boolean;
+  // Sent from the start of the round, but only shown once revealed (or when the overlay's own timer ends).
   answer: string | null;
   answerImage?: string; // official picture of the answer, shown once revealed
   updatedAt: number;

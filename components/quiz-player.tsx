@@ -58,6 +58,8 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   const library = useLibrary();
   // Official picture of the answer, shown only once it is revealed.
   const answerArt = ps.status === "revealed" && current ? findArt(library, current.answer) : "";
+  // The overlay gets the answer from the start of the round so it can reveal it when time runs out.
+  const overlayArt = (ps.status === "running" || ps.status === "revealed") && current ? findArt(library, current.answer) : "";
   const hintCount = current?.hints.length ?? 0;
   const showCard = ps.status === "running" || ps.status === "revealed";
   const isLast = ps.index + 1 >= ps.queue.length;
@@ -97,7 +99,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   // Mirror the quiz to the OBS overlay whenever something discrete changes.
   useEffect(() => {
     if (!sendToOverlay) return;
-    publish(buildOverlayState(ps, game, mode, settings.seconds, answerArt)).catch((err) =>
+    publish(buildOverlayState(ps, game, mode, settings.seconds, overlayArt)).catch((err) =>
       toast(err instanceof Error ? err.message : "Could not update overlay", "error")
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- publish only on discrete changes
@@ -303,8 +305,8 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
     seconds,
     endAt: ps.status === "running" ? ps.endAt : 0,
     timedOut: ps.timedOut,
-    answer: ps.status === "revealed" && q ? q.answer : null,
-    answerImage: ps.status === "revealed" ? answerImage : "",
+    answer: (ps.status === "running" || ps.status === "revealed") && q ? q.answer : null,
+    answerImage,
     updatedAt: Date.now(),
   };
 }

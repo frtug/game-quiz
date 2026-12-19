@@ -42,16 +42,23 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   const [revealedAt, setRevealedAt] = useState(0);
   const poppedRound = useRef<string | null>(null);
 
-  // Remember when this viewer saw the answer, so it can pop out after a few seconds.
+  // The overlay reveals on its own when the timer runs out, so it does not depend on the
+  // quiz page being open or in the foreground (browsers slow timers in background tabs).
+  const timeUp = !!state && state.status === "running" && state.endAt > 0 && now >= state.endAt;
+  const shownRevealed = !!state && (state.status === "revealed" || timeUp);
+
+  // Remember when the answer appeared, so it can pop out a few seconds later.
   useEffect(() => {
-    if (state?.status === "revealed") {
-      setRevealedAt((t) => t || Date.now());
-      if (state.roundId && poppedRound.current !== state.roundId) {
-        poppedRound.current = state.roundId;
-        playPop();
-      }
-    } else setRevealedAt(0);
-  }, [state?.status, state?.roundId]);
+    if (!shownRevealed) {
+      setRevealedAt(0);
+      return;
+    }
+    setRevealedAt((t) => t || (state?.status === "revealed" ? Date.now() : state?.endAt ?? Date.now()));
+    if (state?.roundId && poppedRound.current !== state.roundId) {
+      poppedRound.current = state.roundId;
+      playPop();
+    }
+  }, [shownRevealed, state?.status, state?.roundId, state?.endAt]);
 
   useEffect(() => {
     document.documentElement.classList.add("is-overlay");
@@ -94,7 +101,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   }
   if (!state || state.status === "idle") return <div className="overlay-empty" />;
-  const sinceReveal = state.status === "revealed" && revealedAt > 0 ? now - revealedAt : 0;
+  const sinceReveal = shownRevealed && revealedAt > 0 ? now - revealedAt : 0;
   const leaving = sinceReveal > ANSWER_VISIBLE_MS;
   if (sinceReveal > ANSWER_VISIBLE_MS + LEAVE_MS) return <div className="overlay-empty" />;
 
@@ -115,7 +122,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   return (
     <div className="overlay-stage">
       <div className={`overlay-card${leaving ? " is-leaving" : ""}`}>
-        {state.status === "revealed" && state.answerImage && (
+        {shownRevealed && state.answerImage && (
           // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
           <img className="overlay-art" src={state.answerImage} alt="" />
         )}
@@ -153,9 +160,9 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
 
         <div className="overlay-result">
           <div className={`overlay-winner${winner ? " is-visible" : ""}`}>{winner ? `✓ ${winner.name} got it` : "\u00a0"}</div>
-          <div className={`overlay-answer${state.status === "revealed" && state.answer ? " is-visible" : ""}`}>
-            <span>{state.timedOut ? "Time's up" : "Answer"}</span>
-            <strong>{state.status === "revealed" && state.answer ? state.answer : "\u00a0"}</strong>
+          <div className={`overlay-answer${shownRevealed && state.answer ? " is-visible" : ""}`}>
+            <span>{state.timedOut || timeUp ? "Time's up" : "Answer"}</span>
+            <strong>{shownRevealed && state.answer ? state.answer : "\u00a0"}</strong>
           </div>
         </div>
       </div>
