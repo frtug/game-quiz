@@ -6,10 +6,20 @@ import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay 
 import type { Guess, OverlayState } from "@/lib/types";
 
 // Transparent page for an OBS Browser Source. Shows nothing while the quiz is idle.
+// How long the revealed answer stays on screen before the overlay clears.
+const ANSWER_VISIBLE_MS = 6000;
+
 export function OverlayView({ ownerId }: { ownerId: string }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [winner, setWinner] = useState<Guess | null>(null);
+  const [revealedAt, setRevealedAt] = useState(0);
+
+  // Remember when this viewer saw the answer, so it can clear after a few seconds.
+  useEffect(() => {
+    if (state?.status === "revealed") setRevealedAt((t) => t || Date.now());
+    else setRevealedAt(0);
+  }, [state?.status, state?.roundId]);
 
   useEffect(() => {
     document.documentElement.classList.add("is-overlay");
@@ -52,6 +62,8 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   }
   if (!state || state.status === "idle") return <div className="overlay-empty" />;
+  const answerExpired = state.status === "revealed" && revealedAt > 0 && now - revealedAt > ANSWER_VISIBLE_MS;
+  if (answerExpired) return <div className="overlay-empty" />;
 
   if (state.status === "done") {
     return (
