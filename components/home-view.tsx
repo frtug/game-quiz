@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { GAMES, type Game } from "@/lib/config";
 import { modeArt, useLibrary } from "@/lib/use-library";
 
@@ -10,44 +10,38 @@ type Filter = "all" | "live" | "soon";
 export function HomeView() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const library = useLibrary();
 
-  const games = useMemo(() => {
-    const term = query.trim().toLowerCase();
-    return GAMES.filter(
-      (g) =>
-        (filter === "all" || (filter === "live" ? g.status === "live" : g.status === "soon")) &&
-        (!term || g.name.toLowerCase().includes(term) || g.desc.toLowerCase().includes(term))
-    );
-  }, [query, filter]);
+  const term = query.trim().toLowerCase();
+  const matches = (g: Game) => !term || g.name.toLowerCase().includes(term) || g.desc.toLowerCase().includes(term);
+  const live = GAMES.filter((g) => g.status === "live" && matches(g));
+  const soon = GAMES.filter((g) => g.status === "soon" && matches(g));
 
-  const live = GAMES.filter((g) => g.status === "live");
+  const showLive = filter !== "soon";
+  const showSoon = filter !== "live";
+  const nothing = (showLive ? live.length : 0) + (showSoon ? soon.length : 0) === 0;
 
   return (
     <main className="container home">
-      <section className="home-hero">
-        <div>
+      <section className="home-top">
+        <div className="home-title">
           <p className="eyebrow">Live quiz arcade</p>
-          <h1>Play a quiz. Run it on stream.</h1>
-          <p className="muted">
-            Pick a game and a mode, then go. Players guess along in one question at a time. Streamers can send the quiz straight to their OBS overlay.
-          </p>
+          <h1>Pick a game. Go live.</h1>
         </div>
-        <div className="home-search">
-          <input
-            type="search"
-            className="input"
-            placeholder="Search games"
-            aria-label="Search games"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
+        <input
+          type="search"
+          className="input home-search"
+          placeholder="Search games"
+          aria-label="Search games"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </section>
 
       <div className="chip-row" role="tablist" aria-label="Filter games">
         {(
           [
-            ["all", "All games"],
+            ["all", "All"],
             ["live", "Playable now"],
             ["soon", "Coming soon"],
           ] as [Filter, string][]
@@ -64,83 +58,73 @@ export function HomeView() {
         ))}
       </div>
 
-      {filter !== "soon" && !query && (
-        <section className="rail-section">
+      {showLive && live.length > 0 && (
+        <section className="home-section">
           <div className="rail-head">
-            <h2>Trending now</h2>
-            <span className="muted small">{live.length} playable</span>
+            <h2>Playable now</h2>
+            <span className="muted small">{live.length} game{live.length === 1 ? "" : "s"}</span>
           </div>
-          <div className="card-row">
+          <div className="home-grid">
             {live.map((g) => (
-              <FeaturedCard key={g.id} game={g} />
+              <LiveCard key={g.id} game={g} library={library} />
             ))}
+            <Link href="/dashboard" className="live-card cta-card">
+              <span className="cta-title">Going live?</span>
+              <span className="muted small">Pick a game from the streamer dashboard and copy your OBS overlay link.</span>
+              <span className="btn btn-sm cta-btn">Open dashboard →</span>
+            </Link>
           </div>
         </section>
       )}
 
-      <section className="rail-section">
-        <div className="rail-head">
-          <h2>{filter === "soon" ? "Coming soon" : "All games"}</h2>
-          <span className="muted small">{games.length} shown</span>
-        </div>
-        {games.length === 0 ? (
-          <p className="muted empty-note">No games match “{query}”.</p>
-        ) : (
-          <div className="grid">
-            {games.map((g) => (
-              <GameCard key={g.id} game={g} />
-            ))}
+      {showSoon && soon.length > 0 && (
+        <section className="home-section">
+          <div className="rail-head">
+            <h2>Coming soon</h2>
+            <span className="muted small">{soon.length} game{soon.length === 1 ? "" : "s"}</span>
           </div>
-        )}
-      </section>
+          <ul className="soon-list">
+            {soon.map((g) => (
+              <li key={g.id} className="soon-item">
+                <span className="soon-name">{g.name}</span>
+                <span className="muted small">{g.desc}</span>
+                <span className="badge">Soon</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {nothing && <p className="muted empty-note">No games match “{query}”.</p>}
     </main>
   );
 }
 
-function FeaturedCard({ game }: { game: Game }) {
-  return (
-    <Link href={`/games/${game.id}`} className="featured" style={{ ["--accent" as string]: game.accent }}>
-      <span className="featured-tag">{game.short}</span>
-      <span className="featured-name">{game.name}</span>
-      <span className="featured-desc">{game.desc}</span>
-      <span className="featured-cta">Play now →</span>
-    </Link>
-  );
-}
-
-function GameCard({ game }: { game: Game }) {
-  const live = game.status === "live";
-  const library = useLibrary();
+function LiveCard({ game, library }: { game: Game; library: ReturnType<typeof useLibrary> }) {
   const art = game.modes.map((m) => modeArt(library, m.id)).filter(Boolean).slice(0, 3);
   return (
-    <article className={`game-card${live ? "" : " is-disabled"}`} style={{ ["--accent" as string]: game.accent }}>
-      <div className="game-art">
+    <article className="live-card" style={{ ["--accent" as string]: game.accent }}>
+      <Link href={`/games/${game.id}`} className="live-art" aria-label={`Play ${game.name}`}>
         {art.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
           <img key={src} src={src} alt="" className={`art-${i}`} />
         ))}
-        <span>{game.short}</span>
+        <span className="live-short">{game.short}</span>
+      </Link>
+      <div className="live-body">
+        <h3>{game.name}</h3>
+        <p className="muted small">{game.desc}</p>
+        <div className="quick-modes">
+          {game.modes.map((m) => (
+            <Link key={m.id} href={`/games/${game.id}?mode=${m.id}`} className="quick-pill">
+              {m.label}
+            </Link>
+          ))}
+        </div>
       </div>
-      <div className="game-body">
-        <h2>{game.name}</h2>
-        <p className="muted">{game.desc}</p>
-        {live && game.modes.length > 0 && (
-          <div className="quick-modes">
-            {game.modes.map((m) => (
-              <Link key={m.id} href={`/games/${game.id}?mode=${m.id}`} className="quick-pill">
-                {m.label}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-      <footer className="game-foot">
-        {live ? (
-          <Link className="btn btn-primary btn-sm" href={`/games/${game.id}`}>Play</Link>
-        ) : (
-          <span className="badge">Coming soon</span>
-        )}
-      </footer>
+      <Link className="btn btn-primary btn-sm live-play" href={`/games/${game.id}`}>
+        Play
+      </Link>
     </article>
   );
 }
