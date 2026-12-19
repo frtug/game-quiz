@@ -26,7 +26,7 @@ export function HomeView() {
       <section className="home-top">
         <div className="home-title">
           <p className="eyebrow">Live quiz arcade</p>
-          <h1>Pick a game. Go live.</h1>
+          <h1>Quiz your chat, live.</h1>
         </div>
         <input
           type="search"

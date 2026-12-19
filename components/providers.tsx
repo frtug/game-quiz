@@ -56,7 +56,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const signOut = useCallback(async () => {
-    if (!confirm("Sign out of Game Quiz?")) return;
+    if (!confirm("Sign out of QuizCast?")) return;
     await doSignOut();
     toast("Signed out");
   }, [toast]);

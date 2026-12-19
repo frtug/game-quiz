@@ -9,8 +9,8 @@ export function SiteHeader({ crumbs }: { crumbs?: ReactNode }) {
     <header className="topbar">
       <SiteMenu />
       <Link className="brand" href="/">
-        <span className="brand-mark">GQ</span>
-        <span>Game Quiz</span>
+        <span className="brand-mark">QC</span>
+        <span>QuizCast</span>
       </Link>
       {crumbs}
       <div className="topbar-actions">

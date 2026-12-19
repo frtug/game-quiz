@@ -143,7 +143,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <main className="guess-shell">
       <header className="guess-head">
         <span className="brand-mark">GQ</span>
-        <span>Game Quiz · Chat guess</span>
+        <span>QuizCast · Chat guess</span>
       </header>
       {children}
     </main>

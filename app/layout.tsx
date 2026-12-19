@@ -3,8 +3,8 @@ import "./globals.css";
 import { Providers } from "@/components/providers";
 
 export const metadata: Metadata = {
-  title: "Game Quiz",
-  description: "Live quiz hub for game streams.",
+  title: "QuizCast",
+  description: "Live trivia for game streams. Players guess in chat, the overlay shows the answer.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
