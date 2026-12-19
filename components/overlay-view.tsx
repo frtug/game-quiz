@@ -1,24 +1,56 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { HINT_SCHEDULE, QUESTION_KINDS } from "@/lib/config";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
 
 // Transparent page for an OBS Browser Source. Shows nothing while the quiz is idle.
-// How long the revealed answer stays on screen before the overlay clears.
-const ANSWER_VISIBLE_MS = 6000;
+// How long the revealed answer stays on screen before the overlay pops out.
+const ANSWER_VISIBLE_MS = 3000;
+// Length of the pop-out animation before the overlay is cleared (matches CSS).
+const LEAVE_MS = 400;
+
+// A short two-tone "pop" played when the answer appears. Generated with Web Audio, no file needed.
+function playPop() {
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return;
+    const ctx = new Ctx();
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(620, t);
+    osc.frequency.exponentialRampToValueAtTime(1240, t + 0.12);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.28);
+    osc.onended = () => void ctx.close();
+  } catch {
+    // Audio is optional; ignore if the browser blocks it.
+  }
+}
 
 export function OverlayView({ ownerId }: { ownerId: string }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [winner, setWinner] = useState<Guess | null>(null);
   const [revealedAt, setRevealedAt] = useState(0);
+  const poppedRound = useRef<string | null>(null);
 
-  // Remember when this viewer saw the answer, so it can clear after a few seconds.
+  // Remember when this viewer saw the answer, so it can pop out after a few seconds.
   useEffect(() => {
-    if (state?.status === "revealed") setRevealedAt((t) => t || Date.now());
-    else setRevealedAt(0);
+    if (state?.status === "revealed") {
+      setRevealedAt((t) => t || Date.now());
+      if (state.roundId && poppedRound.current !== state.roundId) {
+        poppedRound.current = state.roundId;
+        playPop();
+      }
+    } else setRevealedAt(0);
   }, [state?.status, state?.roundId]);
 
   useEffect(() => {
@@ -62,8 +94,9 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   }
   if (!state || state.status === "idle") return <div className="overlay-empty" />;
-  const answerExpired = state.status === "revealed" && revealedAt > 0 && now - revealedAt > ANSWER_VISIBLE_MS;
-  if (answerExpired) return <div className="overlay-empty" />;
+  const sinceReveal = state.status === "revealed" && revealedAt > 0 ? now - revealedAt : 0;
+  const leaving = sinceReveal > ANSWER_VISIBLE_MS;
+  if (sinceReveal > ANSWER_VISIBLE_MS + LEAVE_MS) return <div className="overlay-empty" />;
 
   if (state.status === "done") {
     return (
@@ -81,7 +114,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
 
   return (
     <div className="overlay-stage">
-      <div className="overlay-card">
+      <div className={`overlay-card${leaving ? " is-leaving" : ""}`}>
         <div className="overlay-top">
           <span className="overlay-eyebrow">
             {state.modeLabel} · {state.index + 1} / {state.total}
