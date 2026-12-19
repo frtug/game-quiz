@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { DIFFICULTIES, HINT_SCHEDULE, QUESTION_KINDS, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
 import { shuffle } from "@/lib/utils";
+import { findArt, useLibrary } from "@/lib/use-library";
 import { useToast } from "./providers";
 import type { QuizSettings } from "./filters-drawer";
 
@@ -54,6 +55,9 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
       settings.difficulties.includes(q.difficulty)
   );
   const current = ps.queue[ps.index];
+  const library = useLibrary();
+  // Official picture of the answer, shown only once it is revealed.
+  const answerArt = ps.status === "revealed" && current ? findArt(library, current.answer) : "";
   const hintCount = current?.hints.length ?? 0;
   const showCard = ps.status === "running" || ps.status === "revealed";
   const isLast = ps.index + 1 >= ps.queue.length;
@@ -93,7 +97,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   // Mirror the quiz to the OBS overlay whenever something discrete changes.
   useEffect(() => {
     if (!sendToOverlay) return;
-    publish(buildOverlayState(ps, game, mode, settings.seconds)).catch((err) =>
+    publish(buildOverlayState(ps, game, mode, settings.seconds, answerArt)).catch((err) =>
       toast(err instanceof Error ? err.message : "Could not update overlay", "error")
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- publish only on discrete changes
@@ -245,6 +249,10 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
         </p>
 
         <div className={`answer${ps.status === "revealed" && current ? " is-visible" : ""}`} aria-live="polite">
+          {answerArt && (
+            // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
+            <img className="answer-art" src={answerArt} alt="" />
+          )}
           <span className="label">{ps.timedOut ? "Time's up · Answer" : "Answer"}</span>
           <strong>{ps.status === "revealed" && current ? current.answer : "\u00a0"}</strong>
         </div>
@@ -276,7 +284,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   );
 }
 
-function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, seconds: number): OverlayState {
+function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, seconds: number, answerImage: string): OverlayState {
   const q = ps.queue[ps.index];
   const live = (ps.status === "running" || ps.status === "revealed") && !!q;
   const noun = q ? game.modes.find((m) => m.id === q.mode)?.noun ?? "answer" : "answer";
@@ -296,6 +304,7 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
     endAt: ps.status === "running" ? ps.endAt : 0,
     timedOut: ps.timedOut,
     answer: ps.status === "revealed" && q ? q.answer : null,
+    answerImage: ps.status === "revealed" ? answerImage : "",
     updatedAt: Date.now(),
   };
 }

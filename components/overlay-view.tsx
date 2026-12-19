@@ -115,6 +115,10 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   return (
     <div className="overlay-stage">
       <div className={`overlay-card${leaving ? " is-leaving" : ""}`}>
+        {state.status === "revealed" && state.answerImage && (
+          // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
+          <img className="overlay-art" src={state.answerImage} alt="" />
+        )}
         <div className="overlay-top">
           <span className="overlay-eyebrow">
             {state.modeLabel} · {state.index + 1} / {state.total}

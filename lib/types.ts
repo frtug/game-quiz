@@ -33,6 +33,7 @@ export type OverlayState = {
   endAt: number; // epoch ms when the timer ends
   timedOut: boolean;
   answer: string | null;
+  answerImage?: string; // official picture of the answer, shown once revealed
   updatedAt: number;
 };
 

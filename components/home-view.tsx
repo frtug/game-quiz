@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GAMES, type Game } from "@/lib/config";
+import { modeArt, useLibrary } from "@/lib/use-library";
 
 type Filter = "all" | "live" | "soon";
 
@@ -109,9 +110,15 @@ function FeaturedCard({ game }: { game: Game }) {
 
 function GameCard({ game }: { game: Game }) {
   const live = game.status === "live";
+  const library = useLibrary();
+  const art = game.modes.map((m) => modeArt(library, m.id)).filter(Boolean).slice(0, 3);
   return (
     <article className={`game-card${live ? "" : " is-disabled"}`} style={{ ["--accent" as string]: game.accent }}>
       <div className="game-art">
+        {art.map((src, i) => (
+          // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
+          <img key={src} src={src} alt="" className={`art-${i}`} />
+        ))}
         <span>{game.short}</span>
       </div>
       <div className="game-body">

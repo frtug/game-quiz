@@ -5,6 +5,7 @@ import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type Game, type GameMode }
 import type { Question, OverlayState } from "@/lib/types";
 import { isCloud, listQuestions, publishOverlay } from "@/lib/store";
 import { useStoredState } from "@/lib/use-stored-state";
+import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth, useToast } from "./providers";
 import { QuizPlayer } from "./quiz-player";
 import { QuestionManager } from "./question-manager";
@@ -31,6 +32,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const [bank, setBank] = useState<Question[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [overlayOn, setOverlayOn] = useState(false);
+  const library = useLibrary();
   const [round, setRound] = useState<{ roundId: string; answer: string | null }>({ roundId: "", answer: null });
 
   const mode: GameMode | null = game.modes.find((m) => m.id === modeId) ?? null;
@@ -49,10 +51,11 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
     loadBank();
   }, [loadBank, user?.id]);
 
-  // Overlay sending needs a signed-in streamer. Turn it off on sign-out.
+  // Overlay goes live automatically for a signed-in streamer, so starting a quiz sends it to OBS.
+  // It turns off on sign-out and comes back on for the next sign-in.
   useEffect(() => {
-    if (!user && overlayOn) setOverlayOn(false);
-  }, [user, overlayOn]);
+    setOverlayOn(!!user && isCloud);
+  }, [user?.id]);
 
   const publish = useCallback(
     (state: OverlayState) => publishOverlay(user, state),
@@ -90,6 +93,10 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
                 className={`mode-chip${modeId === m.id ? " is-active" : ""}`}
                 onClick={() => setModeId(m.id)}
               >
+                {modeArt(library, m.id) && (
+                  // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
+                  <img className="chip-art" src={modeArt(library, m.id)} alt="" />
+                )}
                 {m.label}
                 <span className="mode-count">{modeCount(m.id === "all" ? null : m.id)}</span>
               </button>
