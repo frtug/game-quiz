@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { HINT_SCHEDULE, QUESTION_KINDS } from "@/lib/config";
+import { QUESTION_KINDS, hintUnlockAt } from "@/lib/config";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
 
@@ -152,7 +152,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
             return (
               <li key={i} className={`overlay-hint${shown ? " is-shown" : " is-locked"}`}>
                 <span>Hint {i + 1}</span>
-                {shown ? state.hints[i] : `Unlocks at ${HINT_SCHEDULE.firstAt + i * HINT_SCHEDULE.every}s`}
+                {shown ? state.hints[i] : `Unlocks at ${Math.round(hintUnlockAt(i, state.seconds))}s`}
               </li>
             );
           })}

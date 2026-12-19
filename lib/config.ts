@@ -46,8 +46,14 @@ export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: "hard", label: "Hard" },
 ];
 
-// Hints unlock automatically: the first at 40s, then one every 20s (40s, 60s, 80s).
-export const HINT_SCHEDULE = { firstAt: 40, every: 20 };
+// Hints unlock automatically at a share of the question time. With the defaults (40%, then every 20%)
+// a 100s question unlocks at 40s, 60s and 80s; a 60s question at 24s, 36s and 48s.
+export const HINT_SCHEDULE = { firstPct: 0.4, everyPct: 0.2 };
+
+// When hint `index` (0-based) unlocks, in seconds, for a question of `seconds` length.
+export function hintUnlockAt(index: number, seconds: number): number {
+  return seconds * (HINT_SCHEDULE.firstPct + index * HINT_SCHEDULE.everyPct);
+}
 
 export const QUIZ_DEFAULTS = {
   seconds: 100, // time before the answer is auto-revealed

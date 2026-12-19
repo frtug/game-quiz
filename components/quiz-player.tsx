@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DIFFICULTIES, HINT_SCHEDULE, QUESTION_KINDS, type Game, type GameMode } from "@/lib/config";
+import { DIFFICULTIES, QUESTION_KINDS, hintUnlockAt, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
 import { shuffle } from "@/lib/utils";
 import { findArt, useLibrary } from "@/lib/use-library";
@@ -35,11 +35,11 @@ type Props = {
 
 const HINT_SLOTS = [0, 1, 2];
 
-// How many hints should be showing after `elapsed` seconds.
-function hintsDue(elapsed: number, total: number) {
+// How many hints should be showing after `elapsed` seconds of a `seconds`-long question.
+function hintsDue(elapsed: number, total: number, seconds: number) {
   let due = 0;
   for (let i = 0; i < total; i++) {
-    if (elapsed >= HINT_SCHEDULE.firstAt + i * HINT_SCHEDULE.every) due++;
+    if (elapsed >= hintUnlockAt(i, seconds)) due++;
   }
   return due;
 }
@@ -66,7 +66,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   const elapsed = ps.status === "running" ? settings.seconds - ps.left : 0;
   const nextHintIn =
     ps.status === "running" && ps.hintsShown < hintCount
-      ? Math.max(0, Math.ceil(HINT_SCHEDULE.firstAt + ps.hintsShown * HINT_SCHEDULE.every - elapsed))
+      ? Math.max(0, Math.ceil(hintUnlockAt(ps.hintsShown, settings.seconds) - elapsed))
       : null;
 
   // Timer: counts down, unlocks hints on schedule, and reveals the answer at zero.
@@ -75,7 +75,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
     const total = ps.queue[ps.index]?.hints.length ?? 0;
     const tick = () => {
       const remaining = Math.max(0, (ps.endAt - Date.now()) / 1000);
-      const due = hintsDue(settings.seconds - remaining, total);
+      const due = hintsDue(settings.seconds - remaining, total, settings.seconds);
       if (remaining <= 0) {
         setPs((p) => (p.status === "running" ? { ...p, status: "revealed", timedOut: true, left: 0, hintsShown: Math.max(p.hintsShown, due) } : p));
       } else {
@@ -236,7 +236,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
             const text = showCard ? current?.hints[i] : undefined;
             const shown = !!text && i < ps.hintsShown;
             const locked = !!text && !shown;
-            const unlockAt = HINT_SCHEDULE.firstAt + i * HINT_SCHEDULE.every;
+            const unlockAt = Math.round(hintUnlockAt(i, settings.seconds));
             return (
               <li key={i} className={`hint-slot${shown ? " is-shown" : ""}${locked ? " is-locked" : ""}${!text ? " is-empty" : ""}`}>
                 <span className="hint-label">Hint {i + 1}</span>
