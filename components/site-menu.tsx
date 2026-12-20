@@ -51,6 +51,9 @@ export function SiteMenu() {
               <Link href="/dashboard" className="menu-link" onClick={() => setOpen(false)}>
                 Streamer dashboard
               </Link>
+              <Link href="/donate" className="menu-link" onClick={() => setOpen(false)}>
+                Support QuizCast
+              </Link>
 
               <p className="eyebrow menu-sub">Games</p>
               {GAMES.map((g) =>

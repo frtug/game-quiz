@@ -850,3 +850,17 @@ h1 {
 .btn-twitch:hover:not(:disabled) { background: #7d2ff7; border-color: #7d2ff7; }
 .realm-link { margin-top: 6px; }
 .realm-link a { font-weight: 700; }
+
+/* Donate page */
+.donate-page { max-width: 1040px; }
+.donate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; align-items: start; }
+.donate-option header { display: flex; align-items: center; gap: 12px; }
+.donate-option h3 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--text, inherit); }
+.donate-option p { margin: 2px 0 0; }
+.donate-flag { font-size: 1.6rem; line-height: 1; }
+.donate-qr { width: 100%; max-width: 220px; height: auto; align-self: center; border-radius: 10px; background: #fff; padding: 8px; }
+.donate-id { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--line); background: rgba(255, 255, 255, 0.03); color: inherit; font: inherit; cursor: pointer; }
+.donate-id:hover { border-color: var(--brand); }
+.donate-copy { color: var(--brand); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.donate-mobile { display: none; }
+@media (max-width: 640px) { .donate-mobile { display: inline-flex; } }
