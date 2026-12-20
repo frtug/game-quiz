@@ -864,3 +864,7 @@ h1 {
 .donate-copy { color: var(--brand); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
 .donate-mobile { display: none; }
 @media (max-width: 640px) { .donate-mobile { display: inline-flex; } }
+
+/* Sign-in dialog: space the OAuth buttons apart from each other */
+.oauth-stack { display: grid; gap: 12px; }
+.oauth-stack .btn { min-height: 46px; }
