@@ -31,10 +31,19 @@ const SAMPLE_REVEALED: OverlayValues = { ...SAMPLE, answer: "Dead Hard" };
 const SECTIONS = ["Layout", "Background", "Text", "Hints", "Timer & answer", "Custom template"] as const;
 type Section = (typeof SECTIONS)[number];
 
+const LOGICAL_W = 1920;
+const LOGICAL_H = 1080;
+const ZOOM_MIN = 50;
+const ZOOM_MAX = 200;
+const ZOOM_STEP = 10;
+
 export function DesignEditor() {
   const { user, ready, openAuth } = useAuth();
   const toast = useToast();
   const [draft, setDraft] = useState<OverlayDesign>(DEFAULT_DESIGN);
+  const [surfaceEl, setSurfaceEl] = useState<HTMLDivElement | null>(null);
+  const [surfaceW, setSurfaceW] = useState(0);
+  const [zoom, setZoom] = useState(100);
   const [saved, setSaved] = useState<OverlayDesign>(DEFAULT_DESIGN);
   const [open, setOpen] = useState<Section | null>("Layout");
   const [revealed, setRevealed] = useState(false);
@@ -54,6 +63,15 @@ export function DesignEditor() {
       })
       .catch((err) => toast(err instanceof Error ? err.message : "Could not load your design", "error"));
   }, [ready, user, toast]);
+
+  // Track the canvas width so the preview always fits it.
+  useEffect(() => {
+    if (!surfaceEl) return;
+    const ro = new ResizeObserver(() => setSurfaceW(surfaceEl.clientWidth));
+    ro.observe(surfaceEl);
+    setSurfaceW(surfaceEl.clientWidth);
+    return () => ro.disconnect();
+  }, [surfaceEl]);
 
   // Warn before leaving with unsaved changes.
   useEffect(() => {
@@ -127,6 +145,9 @@ export function DesignEditor() {
   }
 
   const toggle = (s: Section) => setOpen((cur) => (cur === s ? null : s));
+  // Preview scale: the 1920x1080 stage fits the canvas width at 100%, then zoom multiplies it.
+  const innerW = Math.max(200, (surfaceW || LOGICAL_W) - 58);
+  const scale = (innerW / LOGICAL_W) * (zoom / 100);
 
   return (
     <main className="design-page">
@@ -223,10 +244,10 @@ export function DesignEditor() {
         </aside>
 
         <section className="design-canvas">
-          <div className="design-canvas-surface">
-            <div className="design-preview">
+          <div className="design-canvas-surface" ref={setSurfaceEl}>
+            <div className="design-preview" style={{ width: LOGICAL_W * scale, height: LOGICAL_H * scale }}>
               <div className="design-preview-stream" />
-              <div className="design-preview-stage">
+              <div className="design-preview-stage" style={{ width: LOGICAL_W, height: LOGICAL_H, transform: `scale(${scale})` }}>
                 <OverlayScene design={draft} values={revealed ? SAMPLE_REVEALED : SAMPLE} />
               </div>
             </div>
@@ -234,6 +255,11 @@ export function DesignEditor() {
           <div className="design-canvas-bar">
             <span className="muted small">Preview · sample quiz</span>
             <div className="design-canvas-tools">
+              <div className="design-zoom" role="group" aria-label="Preview zoom">
+                <button className="btn btn-sm" type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))} disabled={zoom <= ZOOM_MIN}>−</button>
+                <button className="btn btn-sm design-zoom-level" type="button" onClick={() => setZoom(100)} title="Fit to window">{zoom}%</button>
+                <button className="btn btn-sm" type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX}>+</button>
+              </div>
               <button className="btn btn-sm" type="button" aria-pressed={revealed} onClick={() => setRevealed((v) => !v)}>
                 {revealed ? "Hide answer" : "Show answer"}
               </button>
