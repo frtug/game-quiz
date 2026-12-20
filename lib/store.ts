@@ -26,10 +26,60 @@ export async function getUser(): Promise<AuthUser> {
   return toAuthUser(data.session?.user);
 }
 
+// ---------- Login sources: which site a sign-up or login happened on ----------
+// The sign-in action sets a marker in localStorage. Once the session exists (immediately for email,
+// or after the OAuth redirect back), one row is written to auth_login_events and the marker is cleared.
+// Page loads with an existing session do not write rows.
+const AUTH_EVENT_KEY = "ql:auth-event";
+type AuthEventKind = "signup" | "login";
+
+function markAuthEvent(kind: AuthEventKind) {
+  try {
+    localStorage.setItem(AUTH_EVENT_KEY, kind);
+  } catch {
+    // Private mode or blocked storage: the login still works, it just is not logged.
+  }
+}
+
+function clearAuthEvent() {
+  try {
+    localStorage.removeItem(AUTH_EVENT_KEY);
+  } catch {
+    // Nothing to clear if storage is blocked.
+  }
+}
+
+async function recordPendingAuthEvent(user: { id: string }, createdAt?: string) {
+  let kind: string | null = null;
+  try {
+    kind = localStorage.getItem(AUTH_EVENT_KEY);
+    if (kind) localStorage.removeItem(AUTH_EVENT_KEY);
+  } catch {
+    return;
+  }
+  if (kind !== "signup" && kind !== "login") return;
+  // An OAuth account created in the last two minutes counts as a sign-up, even if the marker says login.
+  const fresh = createdAt ? Date.now() - new Date(createdAt).getTime() < 120_000 : false;
+  const event: AuthEventKind = kind === "login" && fresh ? "signup" : kind;
+  const sb = getSupabase();
+  if (!sb) return;
+  const { error } = await sb.from("auth_login_events").insert({
+    user_id: user.id,
+    event,
+    app_host: window.location.host,
+    app_url: `${window.location.origin}${window.location.pathname}`,
+    referrer: document.referrer ? document.referrer.slice(0, 500) : null,
+  });
+  if (error) console.warn("Could not record the login source:", error.message);
+}
+
 export function onUserChange(cb: (user: AuthUser) => void) {
   const sb = getSupabase();
   if (!sb) return () => {};
-  const { data } = sb.auth.onAuthStateChange((_e, session) => cb(toAuthUser(session?.user)));
+  const { data } = sb.auth.onAuthStateChange((_e, session) => {
+    if (session?.user) void recordPendingAuthEvent(session.user, session.user.created_at);
+    cb(toAuthUser(session?.user));
+  });
   return () => data.subscription.unsubscribe();
 }
 
@@ -56,13 +106,21 @@ export async function signOutEverywhere() {
 }
 
 export async function signIn(email: string, password: string) {
+  markAuthEvent("login");
   const { error } = await getSupabase()!.auth.signInWithPassword({ email, password });
-  if (error) throw error;
+  if (error) {
+    clearAuthEvent();
+    throw error;
+  }
 }
 
 export async function signUp(email: string, password: string) {
+  markAuthEvent("signup");
   const { data, error } = await getSupabase()!.auth.signUp({ email, password });
-  if (error) throw error;
+  if (error) {
+    clearAuthEvent();
+    throw error;
+  }
   return data.session !== null; // false => email confirmation required
 }
 
@@ -71,6 +129,7 @@ async function signInWithProvider(provider: "google" | "twitch", scopes?: string
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase is not configured.");
   const redirectTo = `${window.location.origin}${window.location.pathname}`;
+  markAuthEvent("login");
   const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, ...(scopes ? { scopes } : {}) } });
   if (error) throw error;
 }

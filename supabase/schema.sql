@@ -226,3 +226,54 @@ begin
     alter publication supabase_realtime add table public.quiz_overlay_designs;
   end if;
 end $$;
+
+-- ============================================================================
+-- 6. Login sources: which site each sign-up or login happened on
+-- ============================================================================
+-- One row per sign-up or login, recorded by the site where the user signed in
+-- (for example dbd.cabon.in for Realm Explorer, or the QuizCast domain).
+-- Shared logins on .cabon.in do not add a row by themselves; only the action of signing in does.
+create table if not exists public.auth_login_events (
+  id          bigint generated always as identity primary key,
+  user_id     uuid not null references auth.users (id) on delete cascade,
+  event       text not null check (event in ('signup', 'login')),
+  app_host    text not null,        -- e.g. dbd.cabon.in (no path, no query)
+  app_url     text,                 -- origin + path where sign-in started (no query or hash)
+  referrer    text,
+  created_at  timestamptz not null default now()
+);
+
+create index if not exists auth_login_events_user_idx on public.auth_login_events (user_id, created_at desc);
+create index if not exists auth_login_events_host_idx on public.auth_login_events (app_host, created_at desc);
+
+alter table public.auth_login_events enable row level security;
+
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.quiz_roles where user_id = auth.uid() and role = 'admin');
+$$;
+
+drop policy if exists "login_events_insert_own" on public.auth_login_events;
+create policy "login_events_insert_own" on public.auth_login_events
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists "login_events_select_own_or_admin" on public.auth_login_events;
+create policy "login_events_select_own_or_admin" on public.auth_login_events
+  for select using (auth.uid() = user_id or public.is_admin());
+
+-- No update or delete policies: the history is append-only for everyone.
+-- Filter examples for the SQL Editor (run as an admin):
+--   -- every sign-up from one site
+--   select u.email, e.app_host, e.created_at
+--   from public.auth_login_events e join auth.users u on u.id = e.user_id
+--   where e.event = 'signup' and e.app_host = 'dbd.cabon.in' order by e.created_at desc;
+--   -- every site one user has logged in from
+--   select app_host, event, created_at from public.auth_login_events
+--   where user_id = '<user uuid>' order by created_at desc;
+--   -- count of logins per site
+--   select app_host, event, count(*) from public.auth_login_events group by 1, 2 order by 3 desc;
