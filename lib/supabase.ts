@@ -11,8 +11,24 @@ export const isCloud = Boolean(url && anonKey);
 export const sharedLogin = Boolean(cookieDomain);
 
 // Cookies hold about 4 KB each, and a Supabase session is bigger, so values are split into pieces.
-const PIECE = 500;
+const PIECE = 3000; // URL-encoded characters per cookie
 const MAX_AGE = 60 * 60 * 24 * 400; // about 400 days; Supabase refreshes the token itself
+
+// Splits by whole characters: cutting an emoji in half makes encodeURIComponent throw.
+function encodePieces(value: string): string[] {
+  const pieces: string[] = [];
+  let piece = "";
+  for (const char of Array.from(value)) {
+    const encoded = encodeURIComponent(char);
+    if (piece.length + encoded.length > PIECE) {
+      pieces.push(piece);
+      piece = "";
+    }
+    piece += encoded;
+  }
+  pieces.push(piece);
+  return pieces;
+}
 
 function readCookies(): Record<string, string> {
   const out: Record<string, string> = {};
@@ -42,16 +58,9 @@ const cookieStorage = {
   },
   setItem(key: string, value: string) {
     if (typeof document === "undefined") return;
+    const pieces = encodePieces(value);
     this.removeItem(key);
-    const encoded = encodeURIComponent(value);
-    const raw = value.length;
-    if (raw <= PIECE) {
-      writeCookie(key, encoded, MAX_AGE);
-      return;
-    }
-    for (let i = 0, n = 0; i < raw; i += PIECE, n++) {
-      writeCookie(`${key}.${n}`, encodeURIComponent(value.slice(i, i + PIECE)), MAX_AGE);
-    }
+    pieces.forEach((piece, n) => writeCookie(pieces.length === 1 ? key : `${key}.${n}`, piece, MAX_AGE));
   },
   removeItem(key: string) {
     if (typeof document === "undefined") return;
