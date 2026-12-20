@@ -1156,3 +1156,18 @@ h1 {
 .faq-item[open] summary::after { content: "−"; }
 .faq-item p { padding: 0 0 16px; }
 @media (max-width: 640px) { .home-faq { padding: 0 14px 40px; } }
+
+/* ---------- Site footer, sign-up banner, coming-soon feature ---------- */
+.site-footer { border-top: 1px solid var(--line); background: rgba(11, 16, 32, 0.92); margin-top: 24px; }
+.site-footer-inner { max-width: 1180px; margin: 0 auto; padding: 20px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px 28px; flex-wrap: wrap; }
+.site-footer-brand { display: grid; gap: 2px; }
+.site-footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+.site-footer-links a { color: var(--muted); font-size: 14px; }
+.site-footer-links a:hover { color: var(--text); text-decoration: none; }
+.site-footer-cta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.signup-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin: 4px 0 18px; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(167, 139, 250, 0.4); background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(236, 72, 153, 0.08)); }
+.signup-banner p { margin: 2px 0 0; }
+.home-soon { max-width: 1180px; margin: 32px auto 0; padding: 0 24px; display: grid; gap: 8px; justify-items: start; }
+.home-soon h2 { font-size: 1.25rem; }
+.home-soon p { max-width: 64ch; }
+@media (max-width: 640px) { .site-footer-inner { padding: 18px 14px; } .home-soon { padding: 0 14px; } }

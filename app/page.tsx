@@ -39,6 +39,11 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([app, faq]) }} />
       <SiteHeader />
       <HomeView />
+      <section className="home-soon" aria-labelledby="soon-title">
+        <span className="badge">Coming soon</span>
+        <h2 id="soon-title">Winners picked automatically from YouTube and Twitch chat</h2>
+        <p className="muted">QuizCast will read your YouTube and Twitch chat, find the first correct guess and name the winner on your overlay. This feature is not available yet.</p>
+      </section>
       <section className="home-faq" aria-labelledby="faq-title">
         <p className="eyebrow">Questions and answers</p>
         <h2 id="faq-title">About QuizCast</h2>

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useState } from "react";
 import { GAMES, type Game } from "@/lib/config";
 import { modeArt, useLibrary } from "@/lib/use-library";
+import { useAuth } from "./providers";
+import { isCloud } from "@/lib/store";
 
 type Filter = "all" | "live" | "soon";
 
@@ -11,6 +13,7 @@ export function HomeView() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
   const library = useLibrary();
+  const { user, ready, openAuth } = useAuth();
 
   const term = query.trim().toLowerCase();
   const matches = (g: Game) => !term || g.name.toLowerCase().includes(term) || g.desc.toLowerCase().includes(term);
@@ -39,6 +42,16 @@ export function HomeView() {
           onChange={(e) => setQuery(e.target.value)}
         />
       </section>
+
+      {isCloud && ready && !user && (
+        <section className="signup-banner" aria-label="Create an account">
+          <div>
+            <strong>Start your own quiz tonight.</strong>
+            <p className="muted small">Create a free account to go live, save your questions and get your OBS overlay link.</p>
+          </div>
+          <button type="button" className="btn btn-primary btn-sm" onClick={openAuth}>Create a free account</button>
+        </section>
+      )}
 
       <div className="chip-row" role="tablist" aria-label="Filter games">
         {(
