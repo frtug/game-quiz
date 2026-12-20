@@ -54,6 +54,9 @@ export function SiteMenu() {
               <Link href="/questions" className="menu-link" onClick={() => setOpen(false)}>
                 Question dashboard
               </Link>
+              <Link href="/design" className="menu-link" onClick={() => setOpen(false)}>
+                Overlay designer
+              </Link>
               <Link href="/donate" className="menu-link" onClick={() => setOpen(false)}>
                 Support QuizCast
               </Link>

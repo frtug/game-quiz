@@ -195,3 +195,34 @@ create policy "quiz_questions_update_own" on public.quiz_questions
 drop policy if exists "quiz_questions_delete_own" on public.quiz_questions;
 create policy "quiz_questions_delete_own" on public.quiz_questions
   for delete using (auth.uid() = owner_id or public.is_moderator());
+
+-- 5) Overlay designs (one per streamer): layout, colours, text, hints, timer and an optional custom template ----
+create table if not exists public.quiz_overlay_designs (
+  owner_id    uuid primary key references auth.users (id) on delete cascade,
+  design      jsonb not null default '{}'::jsonb,
+  updated_at  timestamptz not null default now()
+);
+
+alter table public.quiz_overlay_designs enable row level security;
+
+drop policy if exists "designs_select_public" on public.quiz_overlay_designs;
+create policy "designs_select_public" on public.quiz_overlay_designs
+  for select using (true);
+
+drop policy if exists "designs_insert_own" on public.quiz_overlay_designs;
+create policy "designs_insert_own" on public.quiz_overlay_designs
+  for insert with check (auth.uid() = owner_id);
+
+drop policy if exists "designs_update_own" on public.quiz_overlay_designs;
+create policy "designs_update_own" on public.quiz_overlay_designs
+  for update using (auth.uid() = owner_id) with check (auth.uid() = owner_id);
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'quiz_overlay_designs'
+  ) then
+    alter publication supabase_realtime add table public.quiz_overlay_designs;
+  end if;
+end $$;

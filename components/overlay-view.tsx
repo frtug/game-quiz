@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { QUESTION_KINDS, hintUnlockAt } from "@/lib/config";
-import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import { fetchDesign, fetchOverlay, isCloud, listGuesses, subscribeDesign, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
+import { DEFAULT_DESIGN, mergeDesign, overlayValues, type OverlayDesign } from "@/lib/design";
+import { OverlayScene } from "./overlay-scene";
 
 // Transparent page for an OBS Browser Source. Shows nothing while the quiz is idle.
 // How long the revealed answer stays on screen before the overlay pops out.
@@ -41,6 +42,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   const [winner, setWinner] = useState<Guess | null>(null);
   const [revealedAt, setRevealedAt] = useState(0);
   const poppedRound = useRef<string | null>(null);
+  const [design, setDesign] = useState<OverlayDesign>(DEFAULT_DESIGN);
 
   // The overlay reveals on its own when the timer runs out, so it does not depend on the
   // quiz page being open or in the foreground (browsers slow timers in background tabs).
@@ -64,6 +66,18 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     document.documentElement.classList.add("is-overlay");
     return () => document.documentElement.classList.remove("is-overlay");
   }, []);
+
+  // The streamer's design: loaded once, then updated live when they save it in the designer.
+  useEffect(() => {
+    if (!isCloud) return;
+    let active = true;
+    fetchDesign(ownerId).then((d) => active && setDesign(mergeDesign(d))).catch(() => {});
+    const unsubscribe = subscribeDesign(ownerId, (d) => setDesign(mergeDesign(d)));
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [ownerId]);
 
   useEffect(() => {
     if (!isCloud) return;
@@ -117,57 +131,6 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   }
 
   const left = state.status === "running" ? Math.max(0, (state.endAt - now) / 1000) : 0;
-  const pct = state.seconds ? Math.min(1, left / state.seconds) : 0;
-
-  return (
-    <div className="overlay-stage">
-      <div className={`overlay-card${leaving ? " is-leaving" : ""}`}>
-        {shownRevealed && state.answerImage && (
-          // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
-          <img className="overlay-art" src={state.answerImage} alt="" />
-        )}
-        <div className="overlay-top">
-          <span className="overlay-eyebrow">
-            {state.modeLabel} · {state.index + 1} / {state.total}
-          </span>
-          {state.status === "running" && (
-            <span className={`overlay-timer${left <= 10 ? " is-low" : ""}`} style={{ ["--p" as string]: pct.toFixed(4) }}>
-              {Math.ceil(left)}
-            </span>
-          )}
-        </div>
-
-        {state.kind && <p className="overlay-kind">{QUESTION_KINDS[state.kind].label}</p>}
-        <p className="overlay-title">{state.prompt}</p>
-
-        {state.kind === "icon" && state.imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
-          <img className="overlay-img" src={state.imageUrl} alt="" />
-        )}
-        {state.description && <p className="overlay-desc">{state.description}</p>}
-
-        <ol className="overlay-hints">
-          {[0, 1, 2].map((i) => {
-            const shown = i < state.hints.length;
-            return (
-              <li key={i} className={`overlay-hint${shown ? " is-shown" : " is-locked"}`}>
-                {/* Scratch-card layer: peels off the hint once when it unlocks. */}
-                {shown && <i className="scratch-layer" aria-hidden="true" />}
-                <span>Hint {i + 1}</span>
-                {shown ? state.hints[i] : `Unlocks at ${Math.round(hintUnlockAt(i, state.seconds))}s`}
-              </li>
-            );
-          })}
-        </ol>
-
-        <div className="overlay-result">
-          <div className={`overlay-winner${winner ? " is-visible" : ""}`}>{winner ? `✓ ${winner.name} got it` : "\u00a0"}</div>
-          <div className={`overlay-answer${shownRevealed && state.answer ? " is-visible" : ""}`}>
-            <span>{state.timedOut || timeUp ? "Time's up" : "Answer"}</span>
-            <strong>{shownRevealed && state.answer ? state.answer : "\u00a0"}</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const values = overlayValues(state, { winner: winner?.name, showAnswer: shownRevealed && !!state.answer, timeUp: timeUp, secondsLeft: left });
+  return <OverlayScene design={design} values={values} leaving={leaving} />;
 }

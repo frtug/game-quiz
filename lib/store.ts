@@ -304,3 +304,42 @@ export function subscribeGuesses(ownerId: string, cb: () => void) {
     sb.removeChannel(channel);
   };
 }
+
+// ---------- Overlay design ----------
+const DESIGNS = "quiz_overlay_designs";
+
+// The saved design for a streamer, or null if none (the overlay then uses the defaults).
+export async function fetchDesign(ownerId: string): Promise<unknown | null> {
+  const sb = getSupabase();
+  if (!sb) return null;
+  const { data, error } = await sb.from(DESIGNS).select("design").eq("owner_id", ownerId).maybeSingle();
+  if (error) throw error;
+  return (data?.design as unknown) ?? null;
+}
+
+export async function saveDesign(user: AuthUser, design: unknown) {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Saving the design needs Supabase to be configured.");
+  if (!user) throw new Error("Sign in to save your overlay design.");
+  const { error } = await sb
+    .from(DESIGNS)
+    .upsert({ owner_id: user.id, design, updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+// Calls `cb` with the new design whenever the streamer saves it.
+export function subscribeDesign(ownerId: string, cb: (design: unknown) => void) {
+  const sb = getSupabase();
+  if (!sb) return () => {};
+  const channel = sb
+    .channel(`design-${ownerId}`)
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: DESIGNS, filter: `owner_id=eq.${ownerId}` },
+      (payload) => cb((payload.new as { design?: unknown })?.design ?? null)
+    )
+    .subscribe();
+  return () => {
+    sb.removeChannel(channel);
+  };
+}
