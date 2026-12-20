@@ -7,10 +7,7 @@ import { shuffle } from "@/lib/utils";
 import { findArt, useLibrary } from "@/lib/use-library";
 import { useToast } from "./providers";
 import type { QuizSettings } from "./filters-drawer";
-import { Pager, pageSlice } from "./pager";
-
-// Question cards per page in the pick-a-question slider.
-const PICK_PAGE_SIZE = 6;
+import { QuestionDrawer } from "./question-drawer";
 
 type Status = "idle" | "running" | "revealed" | "done";
 type PlayState = {
@@ -51,6 +48,7 @@ function hintsDue(elapsed: number, total: number, seconds: number) {
 export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish, onRound, active, onOpenFilters }: Props) {
   const toast = useToast();
   const [ps, setPs] = useState<PlayState>(INITIAL);
+  const [pickOpen, setPickOpen] = useState(false);
 
   const pool = bank.filter(
     (q) =>
@@ -188,12 +186,13 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
               ? "Quiz complete"
               : `${pool.length} question${pool.length === 1 ? "" : "s"} ready · ${scopeName}`}
         </span>
-        <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenFilters}>Filters &amp; settings</button>
+        <span className="play-toolbar-actions">
+          {(ps.status === "idle" || ps.status === "done") && pool.length > 0 && (
+            <button className="btn btn-sm" type="button" onClick={() => setPickOpen(true)}>Pick a question</button>
+          )}
+          <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenFilters}>Filters &amp; settings</button>
+        </span>
       </div>
-
-      {(ps.status === "idle" || ps.status === "done") && pool.length > 0 && (
-        <PickSlider pool={pool} onPick={startFrom} />
-      )}
 
       <article className="quiz-card">
         <div className="quiz-head">
@@ -300,6 +299,17 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
         </div>
       </article>
 
+      <QuestionDrawer
+        open={pickOpen}
+        onClose={() => setPickOpen(false)}
+        game={game}
+        pool={pool}
+        onPick={(q) => {
+          setPickOpen(false);
+          startFrom(q);
+        }}
+      />
+
       <p className="shortcuts muted small">
         <kbd>S</kbd> start · <kbd>R</kbd> reveal · <kbd>Space</kbd> next
       </p>
@@ -330,31 +340,4 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
     answerImage,
     updatedAt: Date.now(),
   };
-}
-
-// Slider of questions to choose from. Clicking one starts the quiz from that question.
-function PickSlider({ pool, onPick }: { pool: Question[]; onPick: (q: Question) => void }) {
-  const [page, setPage] = useState(0);
-  const shown = pageSlice(pool, page, PICK_PAGE_SIZE);
-  return (
-    <section className="pick-slider" aria-label="Pick a question to start from">
-      <div className="pick-head">
-        <span className="eyebrow">Or pick a question to start from</span>
-      </div>
-      <div className="pick-track">
-        {shown.map((q) => (
-          <button key={q.id} type="button" className="pick-card" onClick={() => onPick(q)} title={`Start from: ${q.answer}`}>
-            {q.type === "icon" && q.imageUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
-              <img className="pick-thumb" src={q.imageUrl} alt="" />
-            ) : (
-              <span className="pick-thumb pick-thumb-text">{q.description ? q.description.slice(0, 60) : "?"}</span>
-            )}
-            <span className="pick-answer">{q.answer}</span>
-          </button>
-        ))}
-      </div>
-      <Pager page={page} size={PICK_PAGE_SIZE} total={pool.length} onChange={setPage} noun="questions" />
-    </section>
-  );
 }

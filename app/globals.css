@@ -923,19 +923,18 @@ h1 {
 .pager-controls { display: inline-flex; align-items: center; gap: 10px; }
 .pager .btn:disabled { opacity: 0.4; }
 
-/* Pick-a-question slider in the quiz player */
-.pick-slider { display: grid; gap: 10px; margin-bottom: 16px; }
-.pick-head { display: flex; justify-content: space-between; align-items: center; }
-.pick-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
-.pick-card { scroll-snap-align: start; }
-.pick-card {
-  display: grid; gap: 8px; padding: 8px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--text);
-  background: var(--surface); border: 1px solid var(--line); font: inherit; transition: transform 0.15s, border-color 0.2s;
+/* Question drawer (Pick a question) */
+.play-toolbar-actions { display: inline-flex; gap: 8px; align-items: center; }
+.drawer-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.drawer-item {
+  width: 100%; display: flex; gap: 12px; align-items: center; padding: 8px 10px; border-radius: 12px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--line); color: var(--text); text-align: left; font: inherit;
 }
-.pick-card:hover { border-color: var(--brand); transform: translateY(-2px); }
-.pick-thumb { width: 100%; height: 96px; object-fit: contain; border-radius: 10px; background: rgba(0, 0, 0, 0.25); }
-.pick-thumb-text { display: grid; place-items: center; padding: 8px; font-size: 12px; color: var(--muted); text-align: center; overflow: hidden; }
-.pick-answer { font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-item:hover { border-color: var(--brand); }
+.drawer-text { display: grid; gap: 2px; min-width: 0; }
+.drawer-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.drawer-thumb { width: 52px; height: 52px; flex: none; object-fit: contain; border-radius: 10px; background: rgba(0, 0, 0, 0.25); }
+.drawer-thumb-text { display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--muted); }
 
 /* Quiz card: fit the content instead of reserving tall empty space */
 .quiz-card { min-height: 0; padding: 20px 24px; gap: 14px; }
