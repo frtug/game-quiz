@@ -1,28 +1,58 @@
-import { getSupabase, isCloud } from "./supabase";
+import { getSupabase, isCloud, sharedLogin } from "./supabase";
 import type { Question, QuestionInput, OverlayState, Guess } from "./types";
 import type { Difficulty, QuestionKind } from "./config";
 
-export { isCloud };
+export { isCloud, sharedLogin };
 const LOCAL_KEY = "gamequiz:questions";
 const TABLE = "quiz_questions";
 const OVERLAY = "quiz_overlay_state";
 const GUESSES = "quiz_guesses";
 
-export type AuthUser = { id: string; email?: string } | null;
+export type AuthUser = { id: string; email?: string; name?: string; provider?: string } | null;
+
+// Map a Supabase user to what the app shows (name, email and how they signed in).
+function toAuthUser(u: { id: string; email?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> } | null | undefined): AuthUser {
+  if (!u) return null;
+  const meta = u.user_metadata ?? {};
+  const name = (meta.full_name ?? meta.name) as string | undefined;
+  return { id: u.id, email: u.email, name: name || undefined, provider: (u.app_metadata?.provider as string | undefined) ?? "email" };
+}
 
 // ---------- Auth (only needed for managing questions and sending to the overlay) ----------
 export async function getUser(): Promise<AuthUser> {
   const sb = getSupabase();
   if (!sb) return null;
   const { data } = await sb.auth.getSession();
-  return data.session?.user ?? null;
+  return toAuthUser(data.session?.user);
 }
 
 export function onUserChange(cb: (user: AuthUser) => void) {
   const sb = getSupabase();
   if (!sb) return () => {};
-  const { data } = sb.auth.onAuthStateChange((_e, session) => cb(session?.user ?? null));
+  const { data } = sb.auth.onAuthStateChange((_e, session) => cb(toAuthUser(session?.user)));
   return () => data.subscription.unsubscribe();
+}
+
+// Account settings
+export async function updateDisplayName(name: string) {
+  const { error } = await getSupabase()!.auth.updateUser({ data: { full_name: name.trim() } });
+  if (error) throw error;
+}
+
+export async function changePassword(password: string) {
+  const { error } = await getSupabase()!.auth.updateUser({ password });
+  if (error) throw error;
+}
+
+// Supabase sends a confirmation link to the new address before the change takes effect.
+export async function changeEmail(email: string) {
+  const { error } = await getSupabase()!.auth.updateUser({ email: email.trim() });
+  if (error) throw error;
+}
+
+// Signs out this device and every other device that shares the login.
+export async function signOutEverywhere() {
+  await getSupabase()?.auth.signOut({ scope: "global" });
 }
 
 export async function signIn(email: string, password: string) {

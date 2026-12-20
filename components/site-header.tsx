@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { AccountButton } from "./account-button";
+import { ProfileMenu } from "./profile-menu";
 import { SiteMenu } from "./site-menu";
 import { ObsCopy } from "./obs-copy";
 
@@ -15,7 +15,7 @@ export function SiteHeader({ crumbs }: { crumbs?: ReactNode }) {
       {crumbs}
       <div className="topbar-actions">
         <ObsCopy />
-        <AccountButton />
+        <ProfileMenu />
       </div>
     </header>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { getUser, isCloud, onUserChange, signIn, signInWithGoogle, signOut as doSignOut, signUp } from "@/lib/store";
+import { getUser, isCloud, onUserChange, signIn, signInWithGoogle, signOut as doSignOut, signUp, type AuthUser } from "@/lib/store";
 
 // ---------- Toasts ----------
 type ToastKind = "info" | "success" | "warn" | "error";
@@ -12,7 +12,6 @@ const ToastContext = createContext<ToastCtx>({ toast: () => {} });
 export const useToast = () => useContext(ToastContext).toast;
 
 // ---------- Auth ----------
-type AuthUser = { id: string; email?: string } | null;
 type AuthCtx = {
   user: AuthUser;
   ready: boolean;
