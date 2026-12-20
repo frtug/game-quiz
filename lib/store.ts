@@ -86,8 +86,9 @@ export function providerLabel(provider?: string): string {
   return "Email";
 }
 
+// Signs out this browser only. Without a scope, Supabase signs out every device.
 export async function signOut() {
-  await getSupabase()?.auth.signOut();
+  await getSupabase()?.auth.signOut({ scope: "local" });
 }
 
 // ---------- Questions ----------
