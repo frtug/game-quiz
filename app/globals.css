@@ -926,7 +926,8 @@ h1 {
 /* Pick-a-question slider in the quiz player */
 .pick-slider { display: grid; gap: 10px; margin-bottom: 16px; }
 .pick-head { display: flex; justify-content: space-between; align-items: center; }
-.pick-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pick-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 1fr); gap: 12px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.pick-card { scroll-snap-align: start; }
 .pick-card {
   display: grid; gap: 8px; padding: 8px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--text);
   background: var(--surface); border: 1px solid var(--line); font: inherit; transition: transform 0.15s, border-color 0.2s;
