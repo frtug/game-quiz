@@ -6,6 +6,7 @@ import { deleteQuestion, isCloud, saveQuestion, type AuthUser } from "@/lib/stor
 import { libraryEnabled, loadLibrary, type LibraryItem } from "@/lib/library";
 import type { Question, QuestionStatus } from "@/lib/types";
 import { useToast } from "./providers";
+import { Pager, PAGE_SIZE, pageSlice } from "./pager";
 
 type Props = {
   game: Game;
@@ -31,6 +32,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
   const toast = useToast();
   const [search, setSearch] = useState("");
   const [modeFilter, setModeFilter] = useState("all");
+  const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<Question | null | undefined>(undefined); // undefined = closed, null = new
   const dialogRef = useRef<HTMLDialogElement>(null);
 
@@ -92,9 +94,9 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
           placeholder="Search answers or descriptions"
           aria-label="Search questions"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => { setSearch(e.target.value); setPage(0); }}
         />
-        <select className="input select-sm" value={modeFilter} onChange={(e) => setModeFilter(e.target.value)} aria-label="Filter by mode">
+        <select className="input select-sm" value={modeFilter} onChange={(e) => { setModeFilter(e.target.value); setPage(0); }} aria-label="Filter by mode">
           <option value="all">All modes</option>
           {game.modes.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
         </select>
@@ -123,7 +125,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
                 </td>
               </tr>
             ) : (
-              rows.map((q) => (
+              pageSlice(rows, page, PAGE_SIZE).map((q) => (
                 <tr key={q.id}>
                   <td><span className="badge badge-soft">{modeLabel(q.mode)}</span></td>
                   <td>{QUESTION_KINDS[q.type].label}</td>
@@ -155,6 +157,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
           </tbody>
         </table>
       </div>
+      <Pager page={page} size={PAGE_SIZE} total={rows.length} onChange={setPage} />
 
       <dialog ref={dialogRef} className="dialog" onClose={() => setEditing(undefined)}>
         {editing !== undefined && (

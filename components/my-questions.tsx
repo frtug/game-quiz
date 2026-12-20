@@ -7,12 +7,14 @@ import { isCloud, listMyQuestions } from "@/lib/store";
 import type { Question } from "@/lib/types";
 import { StatusBadge } from "./question-manager";
 import { useAuth, useToast } from "./providers";
+import { Pager, PAGE_SIZE, pageSlice } from "./pager";
 
 // Profile section: every question this user added, with its approval status.
 export function MyQuestions() {
   const { user, ready } = useAuth();
   const toast = useToast();
   const [items, setItems] = useState<Question[] | null>(null);
+  const [page, setPage] = useState(0);
 
   useEffect(() => {
     if (!ready || !user || !isCloud) return;
@@ -34,8 +36,9 @@ export function MyQuestions() {
       ) : items.length === 0 ? (
         <p className="muted small">You have not added any questions yet.</p>
       ) : (
+        <>
         <ul className="review-list">
-          {items.map((q) => {
+          {pageSlice(items, page, PAGE_SIZE).map((q) => {
             const game = GAMES.find((g) => g.id === q.game);
             const mode = game?.modes.find((m) => m.id === q.mode)?.label ?? q.mode;
             return (
@@ -50,6 +53,8 @@ export function MyQuestions() {
             );
           })}
         </ul>
+        <Pager page={page} size={PAGE_SIZE} total={items.length} onChange={setPage} noun="questions" />
+        </>
       )}
     </section>
   );

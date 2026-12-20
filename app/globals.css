@@ -917,3 +917,21 @@ h1 {
 .overlay-timer.is-low { background: conic-gradient(#f87171 calc(var(--p) * 360deg), rgba(255,255,255,0.25) 0); color: #fecaca; }
 .overlay-img { background: rgba(0, 0, 0, 0.3); border: 2px solid rgba(255, 255, 255, 0.45); }
 .overlay-art { background: rgba(0, 0, 0, 0.3); border: 2px solid rgba(255, 255, 255, 0.5); }
+
+/* Pagination for question lists */
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.pager-controls { display: inline-flex; align-items: center; gap: 10px; }
+.pager .btn:disabled { opacity: 0.4; }
+
+/* Pick-a-question slider in the quiz player */
+.pick-slider { display: grid; gap: 10px; margin-bottom: 16px; }
+.pick-head { display: flex; justify-content: space-between; align-items: center; }
+.pick-track { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.pick-card {
+  display: grid; gap: 8px; padding: 8px; border-radius: 14px; cursor: pointer; text-align: left; color: var(--text);
+  background: var(--surface); border: 1px solid var(--line); font: inherit; transition: transform 0.15s, border-color 0.2s;
+}
+.pick-card:hover { border-color: var(--brand); transform: translateY(-2px); }
+.pick-thumb { width: 100%; height: 96px; object-fit: contain; border-radius: 10px; background: rgba(0, 0, 0, 0.25); }
+.pick-thumb-text { display: grid; place-items: center; padding: 8px; font-size: 12px; color: var(--muted); text-align: center; overflow: hidden; }
+.pick-answer { font-weight: 800; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

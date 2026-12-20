@@ -7,6 +7,10 @@ import { shuffle } from "@/lib/utils";
 import { findArt, useLibrary } from "@/lib/use-library";
 import { useToast } from "./providers";
 import type { QuizSettings } from "./filters-drawer";
+import { Pager, pageSlice } from "./pager";
+
+// Question cards per page in the pick-a-question slider.
+const PICK_PAGE_SIZE = 6;
 
 type Status = "idle" | "running" | "revealed" | "done";
 type PlayState = {
@@ -126,6 +130,17 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
     begin(settings.shuffle ? shuffle([...pool]) : pool, 0);
   }
 
+  // Start from one chosen question. The rest of the pool follows in the usual order (shuffled or not).
+  function startFrom(q: Question) {
+    const idx = pool.findIndex((x) => x.id === q.id);
+    if (idx < 0) return;
+    if (settings.shuffle) {
+      begin([q, ...shuffle(pool.filter((x) => x.id !== q.id))], 0);
+    } else {
+      begin([...pool.slice(idx), ...pool.slice(0, idx)], 0);
+    }
+  }
+
   function reveal(auto: boolean) {
     setPs((p) => (p.status === "running" ? { ...p, status: "revealed", timedOut: auto, left: 0 } : p));
   }
@@ -175,6 +190,10 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
         </span>
         <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenFilters}>Filters &amp; settings</button>
       </div>
+
+      {(ps.status === "idle" || ps.status === "done") && pool.length > 0 && (
+        <PickSlider pool={pool} onPick={startFrom} />
+      )}
 
       <article className="quiz-card">
         <div className="quiz-head">
@@ -309,4 +328,31 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
     answerImage,
     updatedAt: Date.now(),
   };
+}
+
+// Slider of questions to choose from. Clicking one starts the quiz from that question.
+function PickSlider({ pool, onPick }: { pool: Question[]; onPick: (q: Question) => void }) {
+  const [page, setPage] = useState(0);
+  const shown = pageSlice(pool, page, PICK_PAGE_SIZE);
+  return (
+    <section className="pick-slider" aria-label="Pick a question to start from">
+      <div className="pick-head">
+        <span className="eyebrow">Or pick a question to start from</span>
+      </div>
+      <div className="pick-track">
+        {shown.map((q) => (
+          <button key={q.id} type="button" className="pick-card" onClick={() => onPick(q)} title={`Start from: ${q.answer}`}>
+            {q.type === "icon" && q.imageUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
+              <img className="pick-thumb" src={q.imageUrl} alt="" />
+            ) : (
+              <span className="pick-thumb pick-thumb-text">{q.description ? q.description.slice(0, 60) : "?"}</span>
+            )}
+            <span className="pick-answer">{q.answer}</span>
+          </button>
+        ))}
+      </div>
+      <Pager page={page} size={PICK_PAGE_SIZE} total={pool.length} onChange={setPage} noun="questions" />
+    </section>
+  );
 }

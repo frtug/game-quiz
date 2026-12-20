@@ -6,6 +6,7 @@ import { getMyRole, listPendingQuestions, reviewQuestion, isCloud, type Moderato
 import type { Question } from "@/lib/types";
 import { QuestionForm, STATUS_LABEL } from "./question-manager";
 import { useAuth, useToast } from "./providers";
+import { Pager, PAGE_SIZE, pageSlice } from "./pager";
 
 // Question dashboard: any signed-in user can add questions; admins and managers review the queue.
 export function QuestionsDashboard() {
@@ -96,6 +97,7 @@ export function QuestionsDashboard() {
 function ReviewQueue({ queue, onChanged }: { queue: Question[] | null; onChanged: () => Promise<void> }) {
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
 
   async function decide(q: Question, status: "approved" | "rejected") {
     let note = "";
@@ -120,8 +122,9 @@ function ReviewQueue({ queue, onChanged }: { queue: Question[] | null; onChanged
   if (queue.length === 0) return <p className="muted">Nothing waiting for review.</p>;
 
   return (
+    <>
     <ul className="review-list">
-      {queue.map((q) => {
+      {pageSlice(queue, page, PAGE_SIZE).map((q) => {
         const gameName = GAMES.find((g) => g.id === q.game)?.name ?? q.game;
         const modeLabel = GAMES.find((g) => g.id === q.game)?.modes.find((m) => m.id === q.mode)?.label ?? q.mode;
         return (
@@ -144,6 +147,8 @@ function ReviewQueue({ queue, onChanged }: { queue: Question[] | null; onChanged
         );
       })}
     </ul>
+      <Pager page={page} size={PAGE_SIZE} total={queue.length} onChange={setPage} noun="questions waiting" />
+    </>
   );
 }
 
