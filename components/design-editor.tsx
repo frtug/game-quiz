@@ -6,6 +6,7 @@ import { fetchDesign, isCloud, saveDesign } from "@/lib/store";
 import { OverlayScene } from "./overlay-scene";
 import { useAuth, useToast } from "./providers";
 import { Popup, useConfirm } from "./popup";
+import { EmptyState } from "./empty-state";
 
 type Path = string;
 const get = (d: OverlayDesign, path: Path): unknown => path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], d);
@@ -132,7 +133,7 @@ export function DesignEditor() {
   }
 
   if (!isCloud) {
-    return <main className="container"><p className="muted">The overlay designer needs Supabase configured.</p></main>;
+    return <main className="container"><EmptyState icon="🎨" title="The overlay designer is not set up here" body="The overlay designer needs Supabase configured." /></main>;
   }
   if (ready && !user) {
     return (

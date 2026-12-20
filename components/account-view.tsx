@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { changeEmail, changePassword, isCloud, providerLabel, sharedLogin, signOutEverywhere, updateDisplayName } from "@/lib/store";
 import { useAuth, useToast } from "./providers";
 import { useConfirm } from "./popup";
+import { EmptyState } from "./empty-state";
 
 // Account settings: profile, email, password and sign out.
 export function AccountView() {
@@ -22,7 +23,7 @@ export function AccountView() {
   }, [user?.name]);
 
   if (!isCloud) {
-    return <Panel title="Account"><p className="muted">Accounts need Supabase configured. Playing works without one.</p></Panel>;
+    return <EmptyState icon="👤" title="Accounts are not set up here" body="Accounts need Supabase configured. Playing works without one." />;
   }
   if (ready && !user) {
     return (

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { QUESTION_KINDS } from "@/lib/config";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay, submitGuess } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
+import { EmptyState } from "./empty-state";
 
 const SENT_KEY = "gamequiz:guessed";
 
@@ -74,7 +75,7 @@ export function GuessView({ ownerId }: { ownerId: string }) {
   }
 
   if (!isCloud) {
-    return <Shell><p className="muted">Guessing needs Supabase to be configured.</p></Shell>;
+    return <Shell><EmptyState icon="💬" title="Chat guessing is not set up here" body="Guessing needs Supabase to be configured." /></Shell>;
   }
   if (!state || state.status === "idle") {
     return <Shell><p className="guess-wait">Waiting for the next question…</p></Shell>;

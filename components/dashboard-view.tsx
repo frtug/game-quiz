@@ -7,6 +7,7 @@ import { listQuestions } from "@/lib/store";
 import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth } from "./providers";
 
+
 // Streamer dashboard: pick a game to go live and see how many questions each game has.
 // The OBS link lives in the top bar (copy icon), so it is not repeated here.
 export function DashboardView() {
@@ -39,8 +40,13 @@ export function DashboardView() {
       <section className="home-section">
         <div className="rail-head">
           <h2>Games</h2>
-          <span className="muted small">Your OBS link is the copy icon at the top</span>
+          <span className="muted small">{GAMES.length} games</span>
         </div>
+        <ol className="go-live-steps" aria-label="How going live works">
+          <li><strong>Pick a game</strong><span className="muted small">Choose the quiz you want to run.</span></li>
+          <li><strong>Add the overlay</strong><span className="muted small">Copy your OBS link (icon at the top) as a 1920 × 1080 Browser Source.</span></li>
+          <li><strong>Start the quiz</strong><span className="muted small">Chat guesses along, and the overlay updates live.</span></li>
+        </ol>
         <div className="dash-grid">
           {GAMES.map((g) => (
             <DashGame key={g.id} game={g} library={library} count={counts[g.id]} />

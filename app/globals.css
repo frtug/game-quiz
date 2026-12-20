@@ -1108,3 +1108,14 @@ h1 {
 }
 [data-tip-below]::after { bottom: auto; top: calc(100% + 8px); transform: translate(-50%, -4px); }
 [data-tip]:hover::after, [data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); transition-delay: 0.25s; }
+
+/* ---------- Shared: empty states, go-live steps, 404 ---------- */
+.empty-state { display: grid; justify-items: center; text-align: center; gap: 10px; padding: 48px 24px; margin: 24px auto; max-width: 520px; border: 1px dashed var(--line); border-radius: 18px; background: linear-gradient(180deg, rgba(139, 92, 246, 0.08), transparent 70%); }
+.empty-state h2 { font-size: 1.2rem; }
+.empty-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); font-size: 26px; font-weight: 800; color: #c4b5fd; }
+.empty-body { max-width: 44ch; }
+.empty-action { margin-top: 6px; }
+.go-live-steps { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; counter-reset: step; }
+.go-live-steps li { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); counter-increment: step; }
+.go-live-steps li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.go-live-steps strong { font-size: 15px; }

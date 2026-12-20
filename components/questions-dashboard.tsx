@@ -7,6 +7,7 @@ import type { Question } from "@/lib/types";
 import { QuestionForm, STATUS_LABEL } from "./question-manager";
 import { useAuth, useToast } from "./providers";
 import { Pager, PAGE_SIZE, pageSlice } from "./pager";
+import { EmptyState } from "./empty-state";
 
 // Question dashboard: any signed-in user can add questions; admins and managers review the queue.
 export function QuestionsDashboard() {
@@ -39,7 +40,7 @@ export function QuestionsDashboard() {
   }, [ready, user, loadQueue]);
 
   if (!isCloud) {
-    return <Shell><p className="muted">The question dashboard needs Supabase configured. Playing works without one.</p></Shell>;
+    return <Shell><EmptyState icon="🧩" title="Question dashboard is not set up here" body="The question dashboard needs Supabase configured. Playing works without one." /></Shell>;
   }
   if (ready && !user) {
     return (
