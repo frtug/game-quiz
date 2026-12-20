@@ -7,6 +7,7 @@ import { libraryEnabled, loadLibrary, type LibraryItem } from "@/lib/library";
 import type { Question, QuestionStatus } from "@/lib/types";
 import { useToast } from "./providers";
 import { Pager, PAGE_SIZE, pageSlice } from "./pager";
+import { useConfirm } from "./popup";
 
 type Props = {
   game: Game;
@@ -29,6 +30,7 @@ export function StatusBadge({ status }: { status?: QuestionStatus }) {
 }
 
 export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged }: Props) {
+  const { ask, dialog: confirmDialog } = useConfirm();
   const toast = useToast();
   const [search, setSearch] = useState("");
   const [modeFilter, setModeFilter] = useState("all");
@@ -65,7 +67,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
   }
 
   async function remove(q: Question) {
-    if (!confirm("Delete this question? This cannot be undone.")) return;
+    if (!(await ask("Delete this question? This cannot be undone."))) return;
     try {
       await deleteQuestion(q.id);
       toast("Question deleted");
@@ -175,6 +177,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
           />
         )}
       </dialog>
+      {confirmDialog}
     </>
   );
 }

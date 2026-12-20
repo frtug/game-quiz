@@ -5,6 +5,7 @@ import { DEFAULT_DESIGN, PLACEHOLDERS, PRESETS, mergeDesign, type OverlayDesign,
 import { fetchDesign, isCloud, saveDesign } from "@/lib/store";
 import { OverlayScene } from "./overlay-scene";
 import { useAuth, useToast } from "./providers";
+import { Popup, useConfirm } from "./popup";
 
 type Path = string;
 const get = (d: OverlayDesign, path: Path): unknown => path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)?.[k], d);
@@ -48,6 +49,7 @@ export function DesignEditor() {
   const [open, setOpen] = useState<Section | null>("Layout");
   const [revealed, setRevealed] = useState(false);
   const [showPlaceholders, setShowPlaceholders] = useState(false);
+  const { ask, dialog: confirmDialog } = useConfirm();
   const [busy, setBusy] = useState(false);
   const [importText, setImportText] = useState("");
   const [showImport, setShowImport] = useState(false);
@@ -105,8 +107,8 @@ export function DesignEditor() {
     setDraft((d) => ({ ...d, ...p.patch, bg: { ...d.bg, ...p.patch.bg }, border: { ...d.border, ...p.patch.border } }));
   }
 
-  function reset() {
-    if (window.confirm("Reset the overlay to the default design? Your changes are kept until you save.")) setDraft(DEFAULT_DESIGN);
+  async function reset() {
+    if (await ask("Reset the overlay to the default design? Nothing changes on your stream until you press Save.")) setDraft(DEFAULT_DESIGN);
   }
 
   function importJson() {
@@ -157,24 +159,42 @@ export function DesignEditor() {
           <span className={`design-state${dirty ? " is-dirty" : ""}`}>{dirty ? "Unsaved changes" : "All changes saved"}</span>
         </div>
         <div className="design-actions">
-          <button className="btn btn-sm" type="button" onClick={reset}>Reset</button>
-          <button className="btn btn-sm" type="button" aria-pressed={showImport} onClick={() => setShowImport((v) => !v)}>Import</button>
-          <button className="btn btn-sm" type="button" onClick={copyJson}>Copy JSON</button>
-          <button className="btn btn-primary btn-sm" type="button" onClick={save} disabled={busy || !dirty}>
+          <button className="btn btn-sm" type="button" onClick={() => reset()} data-tip="Put the default design back in the editor. Not saved until you press Save.">Reset</button>
+          <button className="btn btn-sm" type="button" onClick={() => setShowImport(true)} data-tip="Paste design code from an AI or another copy and load it into the editor.">Import JSON</button>
+          <button className="btn btn-sm" type="button" onClick={copyJson} data-tip="Copy your design as code. Give it to an AI to improve the overlay, then Import JSON the result.">Copy JSON</button>
+          <button className="btn btn-primary btn-sm" type="button" onClick={save} disabled={busy || !dirty} data-tip="Publish this design to your OBS overlay. It updates within a second.">
             {busy ? "Saving…" : "Save"}
           </button>
         </div>
       </header>
 
-      {showImport && (
-        <div className="panel design-import">
-          <textarea className="input" rows={6} value={importText} onChange={(e) => setImportText(e.target.value)} placeholder="Paste design JSON here" />
-          <div className="design-actions">
+      <Popup
+        open={showImport}
+        onClose={() => setShowImport(false)}
+        title="Import design JSON"
+        subtitle="Load a design from an AI or another copy of your overlay"
+        wide
+        footer={
+          <>
             <button className="btn btn-sm" type="button" onClick={() => setShowImport(false)}>Cancel</button>
             <button className="btn btn-primary btn-sm" type="button" onClick={importJson} disabled={!importText.trim()}>Load into editor</button>
-          </div>
+          </>
+        }
+      >
+        <div className="import-help">
+          <p><strong>Want a better-looking overlay?</strong> Copy the code with <em>Copy JSON</em>, paste it into your AI (ChatGPT, Claude or similar) and ask, for example: “Make this overlay bolder and easier to read on a 1080p stream.”</p>
+          <p className="muted small">Paste the JSON it sends back below and press Load into editor. Nothing goes live until you press Save.</p>
         </div>
-      )}
+        <textarea
+          className="input import-code"
+          rows={12}
+          spellCheck={false}
+          value={importText}
+          onChange={(e) => setImportText(e.target.value)}
+          placeholder='Paste design JSON here, e.g. { "width": 760, "radius": 22, ... }'
+          aria-label="Design JSON"
+        />
+      </Popup>
 
       <div className="design-grid">
         <aside className="design-sidebar" aria-label="Overlay settings">
@@ -256,35 +276,34 @@ export function DesignEditor() {
             <span className="muted small">Preview · sample quiz</span>
             <div className="design-canvas-tools">
               <div className="design-zoom" role="group" aria-label="Preview zoom">
-                <button className="btn btn-sm" type="button" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))} disabled={zoom <= ZOOM_MIN}>−</button>
-                <button className="btn btn-sm design-zoom-level" type="button" onClick={() => setZoom(100)} title="Fit to window">{zoom}%</button>
-                <button className="btn btn-sm" type="button" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX}>+</button>
+                <button className="btn btn-sm" type="button" aria-label="Zoom out" data-tip="Zoom out" onClick={() => setZoom((z) => Math.max(ZOOM_MIN, z - ZOOM_STEP))} disabled={zoom <= ZOOM_MIN}>−</button>
+                <button className="btn btn-sm design-zoom-level" type="button" onClick={() => setZoom(100)} data-tip="Click to fit the whole overlay in the window">{zoom}%</button>
+                <button className="btn btn-sm" type="button" aria-label="Zoom in" data-tip="Zoom in" onClick={() => setZoom((z) => Math.min(ZOOM_MAX, z + ZOOM_STEP))} disabled={zoom >= ZOOM_MAX}>+</button>
               </div>
-              <button className="btn btn-sm" type="button" aria-pressed={revealed} onClick={() => setRevealed((v) => !v)}>
+              <button className="btn btn-sm" type="button" aria-pressed={revealed} onClick={() => setRevealed((v) => !v)} data-tip="Preview the answer reveal, as viewers see it after a question ends">
                 {revealed ? "Hide answer" : "Show answer"}
               </button>
-              <button className="btn btn-sm" type="button" aria-pressed={showPlaceholders} onClick={() => setShowPlaceholders((v) => !v)}>
-                {showPlaceholders ? "Hide placeholders" : "Placeholders"}
+              <button className="btn btn-sm" type="button" onClick={() => setShowPlaceholders(true)} data-tip="List the {{placeholders}} you can use in a custom HTML template">
+                Placeholders
               </button>
             </div>
           </div>
-          {showPlaceholders && (
-            <div className="panel design-placeholders">
-              <p className="muted small">Use these in the custom HTML. They are replaced with the current question.</p>
-              <table className="table">
-                <tbody>
-                  {PLACEHOLDERS.map((p) => (
-                    <tr key={p.name}>
-                      <td><code>{`{{${p.name}}}`}</code></td>
-                      <td className="small">{p.help}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
         </section>
       </div>
+
+      <Popup open={showPlaceholders} onClose={() => setShowPlaceholders(false)} title="Placeholders" subtitle="Use these in your custom HTML. They are replaced with the current question.">
+        <table className="table design-placeholders">
+          <tbody>
+            {PLACEHOLDERS.map((p) => (
+              <tr key={p.name}>
+                <td><code>{`{{${p.name}}}`}</code></td>
+                <td className="small">{p.help}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Popup>
+      {confirmDialog}
     </main>
   );
 }

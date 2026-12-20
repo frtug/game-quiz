@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "./popup";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { getUser, isCloud, onUserChange, signIn, signInWithGoogle, signInWithTwitch, signOut as doSignOut, signUp, type AuthUser } from "@/lib/store";
 
@@ -34,6 +35,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser>(null);
   const [ready, setReady] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
+  const { ask, dialog: confirmDialog } = useConfirm();
 
   useEffect(() => {
     let active = true;
@@ -55,10 +57,10 @@ export function Providers({ children }: { children: ReactNode }) {
   }, [toast]);
 
   const signOut = useCallback(async () => {
-    if (!confirm("Sign out of QuizCast?")) return;
+    if (!(await ask("Sign out of QuizCast on this device?"))) return;
     await doSignOut();
     toast("Signed out");
-  }, [toast]);
+  }, [toast, ask]);
 
   const auth = useMemo(() => ({ user, ready, openAuth, signOut }), [user, ready, openAuth, signOut]);
   const tctx = useMemo(() => ({ toast }), [toast]);
@@ -68,6 +70,7 @@ export function Providers({ children }: { children: ReactNode }) {
       <AuthContext.Provider value={auth}>
         {children}
         <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} onDone={(m) => toast(m, "success")} />
+        {confirmDialog}
         <div className="toasts" role="status">
           {toasts.map((t) => (
             <div key={t.id} className={`toast toast-${t.kind}`}>

@@ -17,7 +17,8 @@ export function ObsCopy() {
       type="button"
       className="btn btn-ghost obs-copy"
       aria-label={label}
-      title={label}
+      data-tip={user ? "Copy your OBS overlay link. Add it in OBS as a Browser Source, 1920 × 1080." : "Sign in to get your OBS overlay link"}
+      data-tip-below
       onClick={async () => {
         if (!user) {
           openAuth();

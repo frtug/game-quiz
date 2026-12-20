@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { DIFFICULTIES, QUESTION_KINDS, hintUnlockAt, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
 import { shuffle } from "@/lib/utils";
@@ -187,10 +188,24 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
               : `${pool.length} question${pool.length === 1 ? "" : "s"} ready · ${scopeName}`}
         </span>
         <span className="play-toolbar-actions">
+          <Link
+            href="/design"
+            className="btn btn-sm design-entry"
+            data-tip="Design your OBS overlay: colours, layout, hints, timer and custom HTML. Opens the editor."
+            aria-label="Design your overlay"
+          >
+            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 3a9 9 0 0 0 0 18c1.1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z" />
+              <circle cx="7.5" cy="11" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" stroke="none" />
+              <circle cx="15" cy="8" r="1.2" fill="currentColor" stroke="none" />
+            </svg>
+            <span>Design overlay</span>
+          </Link>
           {(ps.status === "idle" || ps.status === "done") && pool.length > 0 && (
-            <button className="btn btn-sm" type="button" onClick={() => setPickOpen(true)}>Pick a question</button>
+            <button className="btn btn-sm" type="button" onClick={() => setPickOpen(true)} data-tip="Choose one specific question to ask next, from the list">Pick a question</button>
           )}
-          <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenFilters}>Filters &amp; settings</button>
+          <button className="btn btn-ghost btn-sm" type="button" onClick={onOpenFilters} data-tip="Choose which question sets to use, the timer length and the hint timing">Filters &amp; settings</button>
         </span>
       </div>
 

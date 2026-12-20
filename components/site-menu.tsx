@@ -27,6 +27,8 @@ export function SiteMenu() {
         type="button"
         className="menu-btn"
         aria-label={open ? "Close menu" : "Open menu"}
+        data-tip={open ? "Close menu" : "Site menu: games, dashboard, questions, designer and more"}
+        data-tip-below
         aria-expanded={open}
         aria-controls="site-menu"
         onClick={() => setOpen((o) => !o)}

@@ -3,9 +3,11 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { changeEmail, changePassword, isCloud, providerLabel, sharedLogin, signOutEverywhere, updateDisplayName } from "@/lib/store";
 import { useAuth, useToast } from "./providers";
+import { useConfirm } from "./popup";
 
 // Account settings: profile, email, password and sign out.
 export function AccountView() {
+  const { ask, dialog: confirmDialog } = useConfirm();
   const { user, ready, openAuth, signOut } = useAuth();
   const toast = useToast();
 
@@ -130,14 +132,17 @@ export function AccountView() {
             type="button"
             disabled={busy === "all"}
             onClick={() => {
-              if (!confirm("Sign out on every device?")) return;
-              run("all", () => signOutEverywhere(), "Signed out everywhere");
+              void (async () => {
+                if (!(await ask("Sign out on every device? You will need to sign in again everywhere."))) return;
+                run("all", () => signOutEverywhere(), "Signed out everywhere");
+              })();
             }}
           >
             Sign out everywhere
           </button>
         </div>
       </Panel>
+      {confirmDialog}
     </div>
   );
 }
