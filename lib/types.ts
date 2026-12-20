@@ -12,7 +12,11 @@ export type Question = {
   hints: string[];
   difficulty: Difficulty;
   ownerId?: string;
+  status?: QuestionStatus; // undefined in demo mode (no approval there)
+  reviewNote?: string;
 };
+
+export type QuestionStatus = "pending" | "approved" | "rejected";
 
 export type QuestionInput = Omit<Question, "id" | "ownerId"> & { id?: string };
 

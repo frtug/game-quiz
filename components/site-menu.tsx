@@ -51,6 +51,9 @@ export function SiteMenu() {
               <Link href="/dashboard" className="menu-link" onClick={() => setOpen(false)}>
                 Streamer dashboard
               </Link>
+              <Link href="/questions" className="menu-link" onClick={() => setOpen(false)}>
+                Question dashboard
+              </Link>
               <Link href="/donate" className="menu-link" onClick={() => setOpen(false)}>
                 Support QuizCast
               </Link>

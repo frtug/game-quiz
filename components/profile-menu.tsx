@@ -74,6 +74,9 @@ export function ProfileMenu() {
           <Link href="/dashboard" className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
             Streamer dashboard
           </Link>
+          <Link href="/questions" className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
+            Question dashboard
+          </Link>
           <button
             type="button"
             className="profile-item profile-danger"

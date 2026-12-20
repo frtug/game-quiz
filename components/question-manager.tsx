@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DIFFICULTIES, QUESTION_KINDS, type Game, type QuestionKind, type Difficulty } from "@/lib/config";
 import { deleteQuestion, isCloud, saveQuestion, type AuthUser } from "@/lib/store";
 import { libraryEnabled, loadLibrary, type LibraryItem } from "@/lib/library";
-import type { Question } from "@/lib/types";
+import type { Question, QuestionStatus } from "@/lib/types";
 import { useToast } from "./providers";
 
 type Props = {
@@ -15,6 +15,17 @@ type Props = {
   onOpenAuth: () => void;
   onChanged: () => Promise<void>;
 };
+
+export const STATUS_LABEL: Record<QuestionStatus, string> = {
+  pending: "Approval pending",
+  approved: "Approved",
+  rejected: "Rejected",
+};
+
+export function StatusBadge({ status }: { status?: QuestionStatus }) {
+  if (!status) return null;
+  return <span className={`badge status-${status}`}>{STATUS_LABEL[status]}</span>;
+}
 
 export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged }: Props) {
   const toast = useToast();
@@ -99,6 +110,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
               <th scope="col">Format</th>
               <th scope="col">Answer</th>
               <th scope="col">Difficulty</th>
+              <th scope="col">Status</th>
               <th scope="col">Hints</th>
               <th scope="col"><span className="sr-only">Actions</span></th>
             </tr>
@@ -106,7 +118,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={6} className="empty">
+                <td colSpan={7} className="empty">
                   {mine.length ? "No matches." : "No questions yet. Click New question to add one."}
                 </td>
               </tr>
@@ -128,6 +140,10 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
                     </div>
                   </td>
                   <td>{diffLabel(q.difficulty)}</td>
+                  <td>
+                    <StatusBadge status={q.status} />
+                    {q.status === "rejected" && q.reviewNote && <div className="muted small clamp">{q.reviewNote}</div>}
+                  </td>
                   <td>{q.hints.length}</td>
                   <td className="actions">
                     <button className="btn btn-sm" type="button" onClick={() => openForm(q)}>Edit</button>
@@ -160,7 +176,7 @@ export function QuestionManager({ game, bank, user, ready, onOpenAuth, onChanged
   );
 }
 
-function QuestionForm({
+export function QuestionForm({
   game,
   initial,
   defaultMode,
@@ -215,7 +231,7 @@ function QuestionForm({
 
     setBusy(true);
     try {
-      await saveQuestion({
+      const saved = await saveQuestion({
         id: initial?.id,
         game: game.id,
         mode,
@@ -226,7 +242,13 @@ function QuestionForm({
         hints: hints.map((h) => h.trim()).filter(Boolean),
         difficulty,
       });
-      await onSaved(initial ? "Question updated" : "Question added");
+      await onSaved(
+        saved.status === "pending"
+          ? "Sent for approval. It shows to everyone once a moderator approves it."
+          : initial
+            ? "Question updated"
+            : "Question added"
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");
     } finally {
@@ -240,7 +262,7 @@ function QuestionForm({
     <form className="dialog-body" onSubmit={submit} noValidate>
       <header className="dialog-head">
         <h2>{initial ? "Edit question" : "New question"}</h2>
-        <p className="muted small">Players see the question; the answer stays hidden until reveal.</p>
+        <p className="muted small">Players see the question; the answer stays hidden until reveal. New and edited questions are reviewed before everyone can see them.</p>
       </header>
 
       <div className="form-grid">

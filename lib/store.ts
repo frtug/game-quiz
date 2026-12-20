@@ -1,5 +1,5 @@
 import { getSupabase, isCloud, sharedLogin } from "./supabase";
-import type { Question, QuestionInput, OverlayState, Guess } from "./types";
+import type { Question, QuestionInput, QuestionStatus, OverlayState, Guess } from "./types";
 import type { Difficulty, QuestionKind } from "./config";
 
 export { isCloud, sharedLogin };
@@ -102,6 +102,8 @@ type Row = {
   image_url: string | null;
   hints: unknown;
   difficulty: Difficulty | null;
+  status: QuestionStatus | null;
+  review_note: string | null;
 };
 
 const fromRow = (r: Row): Question => ({
@@ -115,35 +117,69 @@ const fromRow = (r: Row): Question => ({
   imageUrl: r.image_url ?? "",
   hints: Array.isArray(r.hints) ? (r.hints as string[]) : [],
   difficulty: r.difficulty ?? "medium",
+  status: r.status ?? "approved",
+  reviewNote: r.review_note ?? "",
 });
 
 const readLocal = (): Question[] => JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
 const writeLocal = (items: Question[]) => localStorage.setItem(LOCAL_KEY, JSON.stringify(items));
 
-// Public question bank for a game (no sign-in needed to play).
+// Public question bank for a game: approved questions only (no sign-in needed to play).
 export async function listQuestions(game: string): Promise<Question[]> {
   const sb = getSupabase();
   if (!sb) return readLocal().filter((q) => q.game === game);
-  const { data, error } = await sb.from(TABLE).select("*").eq("game", game).order("created_at");
+  const { data, error } = await sb.from(TABLE).select("*").eq("game", game).eq("status", "approved").order("created_at");
   if (error) throw error;
   return (data as Row[]).map(fromRow);
 }
 
-// Questions the signed-in user created (what they can edit).
-export async function listMyQuestions(game: string, user: AuthUser): Promise<Question[]> {
+// Questions the signed-in user created, in any status (pending, approved, rejected). Optionally one game.
+export async function listMyQuestions(user: AuthUser, game?: string): Promise<Question[]> {
   const sb = getSupabase();
-  if (!sb) return readLocal().filter((q) => q.game === game);
+  if (!sb) return readLocal().filter((q) => !game || q.game === game);
   if (!user) return [];
-  const { data, error } = await sb.from(TABLE).select("*").eq("game", game).eq("owner_id", user.id).order("created_at");
+  let query = sb.from(TABLE).select("*").eq("owner_id", user.id);
+  if (game) query = query.eq("game", game);
+  const { data, error } = await query.order("created_at", { ascending: false });
   if (error) throw error;
   return (data as Row[]).map(fromRow);
 }
 
+// ---------- Approval (admins and managers) ----------
+export type ModeratorRole = "admin" | "manager" | null;
+
+// The signed-in user's moderator role, or null. Roles are granted in the database, not in the app.
+export async function getMyRole(user: AuthUser): Promise<ModeratorRole> {
+  const sb = getSupabase();
+  if (!sb || !user) return null;
+  const { data, error } = await sb.from("quiz_roles").select("role").eq("user_id", user.id).maybeSingle();
+  if (error) throw error;
+  return (data?.role as ModeratorRole) ?? null;
+}
+
+// Every question waiting for review, across all games. Only moderators can read these.
+export async function listPendingQuestions(): Promise<Question[]> {
+  const sb = getSupabase();
+  if (!sb) return [];
+  const { data, error } = await sb.from(TABLE).select("*").eq("status", "pending").order("created_at");
+  if (error) throw error;
+  return (data as Row[]).map(fromRow);
+}
+
+// Approve or reject a question. The note is shown to the person who submitted it.
+export async function reviewQuestion(id: string, status: "approved" | "rejected", note = "") {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Supabase is not configured.");
+  const { error } = await sb.from(TABLE).update({ status, review_note: note.trim() }).eq("id", id);
+  if (error) throw error;
+}
+
+// Saves a question. In cloud mode it is sent for approval (status 'pending') unless the user is a moderator.
 export async function saveQuestion(q: QuestionInput): Promise<Question> {
   const sb = getSupabase();
   if (!sb) {
     const all = readLocal();
-    const item: Question = { ...q, id: q.id ?? crypto.randomUUID() };
+    const item: Question = { ...q, id: q.id ?? crypto.randomUUID(), status: "approved" };
     const i = all.findIndex((x) => x.id === item.id);
     if (i >= 0) all[i] = item;
     else all.push(item);

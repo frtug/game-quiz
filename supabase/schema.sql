@@ -115,3 +115,83 @@ begin
     alter publication supabase_realtime add table public.quiz_guesses;
   end if;
 end $$;
+
+-- 4) Question approval ------------------------------------------------------
+--  * Anyone signed in can add questions. They start as 'pending' and only show to everyone once approved.
+--  * Admins and managers (rows in quiz_roles) approve or reject. Roles are granted in the SQL Editor only.
+--  * Editing a question sends it back to 'pending' for another review.
+--  * Existing questions default to 'approved', so the current question bank keeps working.
+
+alter table public.quiz_questions add column if not exists status text not null default 'approved';
+alter table public.quiz_questions drop constraint if exists quiz_questions_status_check;
+alter table public.quiz_questions add constraint quiz_questions_status_check check (status in ('pending', 'approved', 'rejected'));
+alter table public.quiz_questions add column if not exists review_note text not null default '';
+alter table public.quiz_questions add column if not exists reviewed_by uuid references auth.users (id) on delete set null;
+alter table public.quiz_questions add column if not exists reviewed_at timestamptz;
+
+create table if not exists public.quiz_roles (
+  user_id  uuid primary key references auth.users (id) on delete cascade,
+  role     text not null check (role in ('admin', 'manager'))
+);
+
+alter table public.quiz_roles enable row level security;
+
+drop policy if exists "roles_select_own" on public.quiz_roles;
+create policy "roles_select_own" on public.quiz_roles
+  for select using (auth.uid() = user_id);
+-- No insert/update/delete policies: add admins and managers in the SQL Editor, e.g.
+--   insert into public.quiz_roles (user_id, role) values ('<user uuid>', 'admin');
+
+create or replace function public.is_moderator()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from public.quiz_roles where user_id = auth.uid());
+$$;
+
+-- Guard: only admins and managers can approve or reject. Everyone else's changes go back to 'pending'.
+-- Requests made without a user (SQL Editor, seed scripts) are not changed.
+create or replace function public.quiz_questions_guard()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if auth.uid() is null or public.is_moderator() then
+    if tg_op = 'UPDATE' and new.status is distinct from old.status then
+      new.reviewed_by := auth.uid();
+      new.reviewed_at := now();
+    end if;
+    return new;
+  end if;
+
+  new.status := 'pending';
+  new.review_note := '';
+  new.reviewed_by := null;
+  new.reviewed_at := null;
+  return new;
+end;
+$$;
+
+drop trigger if exists quiz_questions_guard on public.quiz_questions;
+create trigger quiz_questions_guard
+  before insert or update on public.quiz_questions
+  for each row execute function public.quiz_questions_guard();
+
+-- Public players see only approved questions. Owners see their own (any status); moderators see all.
+drop policy if exists "quiz_questions_select_public" on public.quiz_questions;
+create policy "quiz_questions_select_public" on public.quiz_questions
+  for select using (status = 'approved' or auth.uid() = owner_id or public.is_moderator());
+
+drop policy if exists "quiz_questions_update_own" on public.quiz_questions;
+create policy "quiz_questions_update_own" on public.quiz_questions
+  for update using (auth.uid() = owner_id or public.is_moderator())
+  with check (auth.uid() = owner_id or public.is_moderator());
+
+drop policy if exists "quiz_questions_delete_own" on public.quiz_questions;
+create policy "quiz_questions_delete_own" on public.quiz_questions
+  for delete using (auth.uid() = owner_id or public.is_moderator());

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
-import { isCloud, listQuestions, publishOverlay } from "@/lib/store";
+import { isCloud, listMyQuestions, listQuestions, publishOverlay } from "@/lib/store";
 import { useStoredState } from "@/lib/use-stored-state";
 import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth, useToast } from "./providers";
@@ -28,7 +28,8 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
 
   const [tab, setTab] = useState<"play" | "manage">("play");
   const [modeId, setModeId] = useState<string>(initialMode);
-  const [bank, setBank] = useState<Question[]>([]);
+  const [bank, setBank] = useState<Question[]>([]); // approved questions, used to play
+  const [mine, setMine] = useState<Question[]>([]); // the user's own questions, any status, for the Questions tab
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [overlayOn, setOverlayOn] = useState(false);
   const library = useLibrary();
@@ -40,11 +41,13 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const loadBank = useCallback(async () => {
     if (!ready) return;
     try {
-      setBank(await listQuestions(game.id));
+      const [approved, own] = await Promise.all([listQuestions(game.id), listMyQuestions(user, game.id)]);
+      setBank(approved);
+      setMine(own);
     } catch (err) {
       toast(err instanceof Error ? err.message : "Could not load questions", "error");
     }
-  }, [ready, game.id, toast]);
+  }, [ready, game.id, toast, user]);
 
   useEffect(() => {
     loadBank();
@@ -135,7 +138,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
       <div hidden={tab !== "manage"}>
         <QuestionManager
           game={game}
-          bank={bank}
+          bank={mine}
           user={user}
           ready={ready}
           onOpenAuth={openAuth}
