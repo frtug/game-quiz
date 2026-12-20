@@ -848,3 +848,5 @@ h1 {
 }
 .btn-twitch { background: #9146ff; border-color: #9146ff; color: #fff; font-weight: 700; }
 .btn-twitch:hover:not(:disabled) { background: #7d2ff7; border-color: #7d2ff7; }
+.realm-link { margin-top: 6px; }
+.realm-link a { font-weight: 700; }
