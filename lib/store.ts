@@ -14,7 +14,7 @@ export type AuthUser = { id: string; email?: string; name?: string; provider?: s
 function toAuthUser(u: { id: string; email?: string; user_metadata?: Record<string, unknown>; app_metadata?: Record<string, unknown> } | null | undefined): AuthUser {
   if (!u) return null;
   const meta = u.user_metadata ?? {};
-  const name = (meta.full_name ?? meta.name) as string | undefined;
+  const name = (meta.full_name ?? meta.name ?? meta.preferred_username) as string | undefined;
   return { id: u.id, email: u.email, name: name || undefined, provider: (u.app_metadata?.provider as string | undefined) ?? "email" };
 }
 
@@ -66,13 +66,24 @@ export async function signUp(email: string, password: string) {
   return data.session !== null; // false => email confirmation required
 }
 
-// Redirects to Google, then back to this page. Supabase picks up the session from the URL.
-export async function signInWithGoogle() {
+// Redirects to an OAuth provider, then back to this page. Supabase picks up the session from the URL.
+async function signInWithProvider(provider: "google" | "twitch", scopes?: string) {
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase is not configured.");
   const redirectTo = `${window.location.origin}${window.location.pathname}`;
-  const { error } = await sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+  const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, ...(scopes ? { scopes } : {}) } });
   if (error) throw error;
+}
+
+export const signInWithGoogle = () => signInWithProvider("google");
+// Twitch needs the email scope to return the account's email address.
+export const signInWithTwitch = () => signInWithProvider("twitch", "user:read:email");
+
+// Label for how the user signed in, shown in the profile and account pages.
+export function providerLabel(provider?: string): string {
+  if (provider === "google") return "Google";
+  if (provider === "twitch") return "Twitch";
+  return "Email";
 }
 
 export async function signOut() {

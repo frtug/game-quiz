@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { isCloud } from "@/lib/store";
+import { isCloud, providerLabel } from "@/lib/store";
 import { useAuth } from "./providers";
 
 // Top-right account control. Signed out: a Sign in button. Signed in: an avatar that opens the profile panel.
@@ -65,7 +65,7 @@ export function ProfileMenu() {
             <div>
               <strong>{user.name || "Your account"}</strong>
               <span className="muted small profile-email">{user.email}</span>
-              <span className="badge badge-soft profile-method">{user.provider === "google" ? "Google" : "Email"}</span>
+              <span className="badge badge-soft profile-method">{providerLabel(user.provider)}</span>
             </div>
           </div>
           <Link href="/account" className="profile-item" role="menuitem" onClick={() => setOpen(false)}>

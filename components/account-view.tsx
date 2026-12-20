@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { changeEmail, changePassword, isCloud, sharedLogin, signOutEverywhere, updateDisplayName } from "@/lib/store";
+import { changeEmail, changePassword, isCloud, providerLabel, sharedLogin, signOutEverywhere, updateDisplayName } from "@/lib/store";
 import { useAuth, useToast } from "./providers";
 
 // Account settings: profile, email, password and sign out.
@@ -114,13 +114,13 @@ export function AccountView() {
             </div>
           </form>
         ) : (
-          <p className="muted small">You signed in with Google, so your password is managed by Google.</p>
+          <p className="muted small">You signed in with {providerLabel(user.provider)}, so your password is managed by {providerLabel(user.provider)}.</p>
         )}
       </Panel>
 
       <Panel title="Sign-in and sessions">
         <dl className="account-facts">
-          <div><dt>Sign-in method</dt><dd>{isEmail ? "Email and password" : "Google"}</dd></div>
+          <div><dt>Sign-in method</dt><dd>{isEmail ? "Email and password" : providerLabel(user.provider)}</dd></div>
           <div><dt>Shared login</dt><dd>{sharedLogin ? "On: one sign-in works across the Realm and QuizCast sites" : "Off: this site keeps its own sign-in"}</dd></div>
         </dl>
         <div className="account-row">

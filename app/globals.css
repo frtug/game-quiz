@@ -846,3 +846,5 @@ h1 {
   .profile-btn { padding: 4px; }
   .profile-panel { width: min(280px, 92vw); right: -6px; }
 }
+.btn-twitch { background: #9146ff; border-color: #9146ff; color: #fff; font-weight: 700; }
+.btn-twitch:hover:not(:disabled) { background: #7d2ff7; border-color: #7d2ff7; }
