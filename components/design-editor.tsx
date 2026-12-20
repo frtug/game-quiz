@@ -28,16 +28,17 @@ const SAMPLE: OverlayValues = {
 };
 const SAMPLE_REVEALED: OverlayValues = { ...SAMPLE, answer: "Dead Hard" };
 
-const TABS = ["Layout", "Background", "Text", "Hints", "Timer & answer", "Custom HTML & CSS"] as const;
-type Tab = (typeof TABS)[number];
+const SECTIONS = ["Layout", "Background", "Text", "Hints", "Timer & answer", "Custom template"] as const;
+type Section = (typeof SECTIONS)[number];
 
 export function DesignEditor() {
   const { user, ready, openAuth } = useAuth();
   const toast = useToast();
   const [draft, setDraft] = useState<OverlayDesign>(DEFAULT_DESIGN);
   const [saved, setSaved] = useState<OverlayDesign>(DEFAULT_DESIGN);
-  const [tab, setTab] = useState<Tab>("Layout");
+  const [open, setOpen] = useState<Section | null>("Layout");
   const [revealed, setRevealed] = useState(false);
+  const [showPlaceholders, setShowPlaceholders] = useState(false);
   const [busy, setBusy] = useState(false);
   const [importText, setImportText] = useState("");
   const [showImport, setShowImport] = useState(false);
@@ -53,6 +54,14 @@ export function DesignEditor() {
       })
       .catch((err) => toast(err instanceof Error ? err.message : "Could not load your design", "error"));
   }, [ready, user, toast]);
+
+  // Warn before leaving with unsaved changes.
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
   function update(path: Path, value: unknown) {
     setDraft((d) => setIn(d, path, value));
@@ -78,6 +87,10 @@ export function DesignEditor() {
     setDraft((d) => ({ ...d, ...p.patch, bg: { ...d.bg, ...p.patch.bg }, border: { ...d.border, ...p.patch.border } }));
   }
 
+  function reset() {
+    if (window.confirm("Reset the overlay to the default design? Your changes are kept until you save.")) setDraft(DEFAULT_DESIGN);
+  }
+
   function importJson() {
     try {
       setDraft(mergeDesign(JSON.parse(importText)));
@@ -89,13 +102,12 @@ export function DesignEditor() {
     }
   }
 
-  async function exportJson() {
-    const text = JSON.stringify(draft, null, 2);
+  async function copyJson() {
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(JSON.stringify(draft, null, 2));
       toast("Design JSON copied", "success");
     } catch {
-      toast("Could not copy. Select the JSON in the Design JSON box instead.", "warn");
+      toast("Could not copy the design JSON in this browser.", "warn");
     }
   }
 
@@ -114,29 +126,24 @@ export function DesignEditor() {
     );
   }
 
+  const toggle = (s: Section) => setOpen((cur) => (cur === s ? null : s));
+
   return (
     <main className="design-page">
-      <div className="design-top">
-        <div>
-          <p className="eyebrow">Overlay designer</p>
-          <h1>Design your OBS overlay</h1>
+      <header className="design-top">
+        <div className="design-top-title">
+          <h1>Overlay editor</h1>
+          <span className={`design-state${dirty ? " is-dirty" : ""}`}>{dirty ? "Unsaved changes" : "All changes saved"}</span>
         </div>
         <div className="design-actions">
-          <label className="design-preset">
-            <span className="muted small">Preset</span>
-            <select className="input select-sm" defaultValue="" onChange={(e) => { applyPreset(e.target.value); e.target.value = ""; }}>
-              <option value="">Choose…</option>
-              {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
-            </select>
-          </label>
-          <button className="btn btn-sm" type="button" onClick={() => setDraft(DEFAULT_DESIGN)}>Reset</button>
-          <button className="btn btn-sm" type="button" onClick={exportJson}>Copy JSON</button>
-          <button className="btn btn-sm" type="button" onClick={() => setShowImport((v) => !v)}>Import JSON</button>
+          <button className="btn btn-sm" type="button" onClick={reset}>Reset</button>
+          <button className="btn btn-sm" type="button" aria-pressed={showImport} onClick={() => setShowImport((v) => !v)}>Import</button>
+          <button className="btn btn-sm" type="button" onClick={copyJson}>Copy JSON</button>
           <button className="btn btn-primary btn-sm" type="button" onClick={save} disabled={busy || !dirty}>
-            {dirty ? "Save design" : "Saved"}
+            {busy ? "Saving…" : "Save"}
           </button>
         </div>
-      </div>
+      </header>
 
       {showImport && (
         <div className="panel design-import">
@@ -149,124 +156,122 @@ export function DesignEditor() {
       )}
 
       <div className="design-grid">
-        <aside className="design-controls">
-          <div className="tabs design-tabs" role="tablist">
-            {TABS.map((t) => (
-              <button key={t} type="button" role="tab" aria-selected={tab === t} className={`tab${tab === t ? " is-active" : ""}`} onClick={() => setTab(t)}>{t}</button>
-            ))}
-          </div>
+        <aside className="design-sidebar" aria-label="Overlay settings">
+          <Section title="Layout" open={open === "Layout"} onToggle={() => toggle("Layout")}>
+            <Row label="Horizontal"><Seg value={draft.position.x} options={[["left", "Left"], ["center", "Centre"], ["right", "Right"]]} onChange={(v) => update("position.x", v)} /></Row>
+            <Row label="Vertical"><Seg value={draft.position.y} options={[["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]} onChange={(v) => update("position.y", v)} /></Row>
+            <Row label="Card layout"><Seg value={draft.orientation} options={[["stack", "Stacked"], ["split", "Split"]]} onChange={(v) => update("orientation", v)} /></Row>
+            <Slider label="Width" value={draft.width} min={420} max={1100} step={10} unit="px" onChange={(v) => update("width", v)} />
+            <Slider label="Corner radius" value={draft.radius} min={0} max={40} unit="px" onChange={(v) => update("radius", v)} />
+            <Slider label="Padding" value={draft.padding} min={8} max={48} unit="px" onChange={(v) => update("padding", v)} />
+            <Slider label="Space between rows" value={draft.gap} min={4} max={24} unit="px" onChange={(v) => update("gap", v)} />
+          </Section>
 
-          {tab === "Layout" && (
-            <Group title="Position & size">
-              <Row label="Horizontal"><Seg value={draft.position.x} options={[["left", "Left"], ["center", "Centre"], ["right", "Right"]]} onChange={(v) => update("position.x", v)} /></Row>
-              <Row label="Vertical"><Seg value={draft.position.y} options={[["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]} onChange={(v) => update("position.y", v)} /></Row>
-              <Row label="Card layout"><Seg value={draft.orientation} options={[["stack", "Stacked"], ["split", "Split (picture left)"]]} onChange={(v) => update("orientation", v)} /></Row>
-              <Slider label="Width" value={draft.width} min={420} max={1100} step={10} unit="px" onChange={(v) => update("width", v)} />
-              <Slider label="Corner radius" value={draft.radius} min={0} max={40} unit="px" onChange={(v) => update("radius", v)} />
-              <Slider label="Padding" value={draft.padding} min={8} max={48} unit="px" onChange={(v) => update("padding", v)} />
-              <Slider label="Space between rows" value={draft.gap} min={4} max={24} unit="px" onChange={(v) => update("gap", v)} />
-            </Group>
-          )}
+          <Section title="Background" open={open === "Background"} onToggle={() => toggle("Background")}>
+            <Row label="Preset">
+              <select className="input select-sm" defaultValue="" onChange={(e) => { applyPreset(e.target.value); e.target.value = ""; }}>
+                <option value="">Choose…</option>
+                {Object.entries(PRESETS).map(([k, p]) => <option key={k} value={k}>{p.label}</option>)}
+              </select>
+            </Row>
+            <Slider label="Opacity" value={draft.bg.opacity} min={0} max={100} unit="%" onChange={(v) => update("bg.opacity", v)} />
+            <Row label="Colour"><input type="color" value={draft.bg.color} onChange={(e) => update("bg.color", e.target.value)} /></Row>
+            <Slider label="Blur behind card" value={draft.bg.blur} min={0} max={20} unit="px" onChange={(v) => update("bg.blur", v)} />
+            <Row label="Border colour"><input type="color" value={draft.border.color} onChange={(e) => update("border.color", e.target.value)} /></Row>
+            <Slider label="Border opacity" value={draft.border.opacity} min={0} max={100} unit="%" onChange={(v) => update("border.opacity", v)} />
+            <Row label="Drop shadow"><input type="checkbox" checked={draft.shadow} onChange={(e) => update("shadow", e.target.checked)} /></Row>
+          </Section>
 
-          {tab === "Background" && (
-            <Group title="Card background">
-              <Slider label="Opacity" value={draft.bg.opacity} min={0} max={100} unit="%" onChange={(v) => update("bg.opacity", v)} />
-              <Row label="Colour"><input type="color" value={draft.bg.color} onChange={(e) => update("bg.color", e.target.value)} /></Row>
-              <Slider label="Blur behind card" value={draft.bg.blur} min={0} max={20} unit="px" onChange={(v) => update("bg.blur", v)} />
-              <Row label="Border colour"><input type="color" value={draft.border.color} onChange={(e) => update("border.color", e.target.value)} /></Row>
-              <Slider label="Border opacity" value={draft.border.opacity} min={0} max={100} unit="%" onChange={(v) => update("border.opacity", v)} />
-              <Row label="Drop shadow"><input type="checkbox" checked={draft.shadow} onChange={(e) => update("shadow", e.target.checked)} /></Row>
-            </Group>
-          )}
-
-          {tab === "Text" && (
-            <Group title="Text & colours">
-              <Row label="Text"><input type="color" value={draft.text.color} onChange={(e) => update("text.color", e.target.value)} /></Row>
-              <Row label="Topic line"><input type="color" value={draft.text.accent} onChange={(e) => update("text.accent", e.target.value)} /></Row>
-              <Row label="Hints"><input type="color" value={draft.text.hint} onChange={(e) => update("text.hint", e.target.value)} /></Row>
-              <Row label="Answer"><input type="color" value={draft.text.answer} onChange={(e) => update("text.answer", e.target.value)} /></Row>
-              <Row label="Font"><select className="input select-sm" value={draft.text.font} onChange={(e) => update("text.font", e.target.value)}>
+          <Section title="Text" open={open === "Text"} onToggle={() => toggle("Text")}>
+            <Row label="Text"><input type="color" value={draft.text.color} onChange={(e) => update("text.color", e.target.value)} /></Row>
+            <Row label="Topic line"><input type="color" value={draft.text.accent} onChange={(e) => update("text.accent", e.target.value)} /></Row>
+            <Row label="Hints"><input type="color" value={draft.text.hint} onChange={(e) => update("text.hint", e.target.value)} /></Row>
+            <Row label="Answer"><input type="color" value={draft.text.answer} onChange={(e) => update("text.answer", e.target.value)} /></Row>
+            <Row label="Font">
+              <select className="input select-sm" value={draft.text.font} onChange={(e) => update("text.font", e.target.value)}>
                 <option>Inter</option><option>Georgia</option><option>Courier New</option><option>Impact</option>
-              </select></Row>
-              <Slider label="Title size" value={draft.text.title} min={20} max={64} unit="px" onChange={(v) => update("text.title", v)} />
-              <Slider label="Body size" value={draft.text.body} min={12} max={30} unit="px" onChange={(v) => update("text.body", v)} />
-            </Group>
-          )}
+              </select>
+            </Row>
+            <Slider label="Title size" value={draft.text.title} min={20} max={64} unit="px" onChange={(v) => update("text.title", v)} />
+            <Slider label="Body size" value={draft.text.body} min={12} max={30} unit="px" onChange={(v) => update("text.body", v)} />
+          </Section>
 
-          {tab === "Hints" && (
-            <Group title="Hints">
-              <Row label="Layout"><Seg value={draft.hints.layout} options={[["stack", "Stack"], ["row", "Row"], ["hidden", "Hide"]]} onChange={(v) => update("hints.layout", v)} /></Row>
-              <Row label="Scratch-card reveal"><input type="checkbox" checked={draft.hints.scratch} onChange={(e) => update("hints.scratch", e.target.checked)} /></Row>
-              <Row label="Show unlock times"><input type="checkbox" checked={draft.hints.locked} onChange={(e) => update("hints.locked", e.target.checked)} /></Row>
-            </Group>
-          )}
+          <Section title="Hints" open={open === "Hints"} onToggle={() => toggle("Hints")}>
+            <Row label="Layout"><Seg value={draft.hints.layout} options={[["stack", "Stack"], ["row", "Row"], ["hidden", "Hide"]]} onChange={(v) => update("hints.layout", v)} /></Row>
+            <Row label="Scratch-card reveal"><input type="checkbox" checked={draft.hints.scratch} onChange={(e) => update("hints.scratch", e.target.checked)} /></Row>
+            <Row label="Show unlock times"><input type="checkbox" checked={draft.hints.locked} onChange={(e) => update("hints.locked", e.target.checked)} /></Row>
+          </Section>
 
-          {tab === "Timer & answer" && (
-            <Group title="Timer & answer">
-              <Row label="Timer style"><Seg value={draft.timer.style} options={[["ring", "Ring"], ["number", "Number"], ["bar", "Bar"]]} onChange={(v) => update("timer.style", v)} /></Row>
-              <Row label="Timer colour"><input type="color" value={draft.timer.color} onChange={(e) => update("timer.color", e.target.value)} /></Row>
-              <Row label="Show answer picture"><input type="checkbox" checked={draft.art.show} onChange={(e) => update("art.show", e.target.checked)} /></Row>
-              <Slider label="Picture size" value={draft.art.size} min={60} max={220} unit="px" onChange={(v) => update("art.size", v)} />
-            </Group>
-          )}
+          <Section title="Timer & answer" open={open === "Timer & answer"} onToggle={() => toggle("Timer & answer")}>
+            <Row label="Timer style"><Seg value={draft.timer.style} options={[["ring", "Ring"], ["number", "Number"], ["bar", "Bar"]]} onChange={(v) => update("timer.style", v)} /></Row>
+            <Row label="Timer colour"><input type="color" value={draft.timer.color} onChange={(e) => update("timer.color", e.target.value)} /></Row>
+            <Row label="Show answer picture"><input type="checkbox" checked={draft.art.show} onChange={(e) => update("art.show", e.target.checked)} /></Row>
+            <Slider label="Picture size" value={draft.art.size} min={60} max={220} unit="px" onChange={(v) => update("art.size", v)} />
+          </Section>
 
-          {tab === "Custom HTML & CSS" && (
-            <Group title="Custom template">
-              <p className="muted small">Replaces the built-in card. It runs in a sandboxed frame: it cannot reach your account or the site, and scripts are removed.</p>
-              <Row label="Use custom template"><input type="checkbox" checked={draft.custom.on} onChange={(e) => update("custom.on", e.target.checked)} /></Row>
-              <label className="field"><span>HTML</span>
-                <textarea className="input code" rows={10} spellCheck={false} value={draft.custom.html} onChange={(e) => update("custom.html", e.target.value)} />
-              </label>
-              <label className="field"><span>CSS</span>
-                <textarea className="input code" rows={8} spellCheck={false} value={draft.custom.css} onChange={(e) => update("custom.css", e.target.value)} />
-              </label>
-              <p className="muted small">Placeholders like <code>{"{{prompt}}"}</code> are filled from the live quiz. Use them in text. Attribute placeholders update when the question changes; the timer only works in text.</p>
-            </Group>
-          )}
+          <Section title="Custom template" open={open === "Custom template"} onToggle={() => toggle("Custom template")}>
+            <p className="muted small">Replaces the built-in card. It runs in a sandboxed frame: it cannot reach your account or the site, and scripts are removed.</p>
+            <Row label="Use custom template"><input type="checkbox" checked={draft.custom.on} onChange={(e) => update("custom.on", e.target.checked)} /></Row>
+            <label className="field"><span>HTML</span>
+              <textarea className="input code" rows={10} spellCheck={false} value={draft.custom.html} onChange={(e) => update("custom.html", e.target.value)} />
+            </label>
+            <label className="field"><span>CSS</span>
+              <textarea className="input code" rows={8} spellCheck={false} value={draft.custom.css} onChange={(e) => update("custom.css", e.target.value)} />
+            </label>
+            <p className="muted small">Use placeholders such as <code>{"{{prompt}}"}</code> in the HTML. Open the placeholder list under the preview to see them all.</p>
+          </Section>
         </aside>
 
-        <section className="design-preview-wrap">
-          <div className="design-preview-head">
-            <span className="muted small">Preview · sample quiz</span>
-            <button className="btn btn-sm" type="button" onClick={() => setRevealed((v) => !v)}>{revealed ? "Hide answer" : "Show answer"}</button>
-          </div>
-          <div className="design-preview">
-            <div className="design-preview-stream" />
-            <div className="design-preview-stage">
-              <OverlayScene design={draft} values={revealed ? SAMPLE_REVEALED : SAMPLE} />
+        <section className="design-canvas">
+          <div className="design-canvas-surface">
+            <div className="design-preview">
+              <div className="design-preview-stream" />
+              <div className="design-preview-stage">
+                <OverlayScene design={draft} values={revealed ? SAMPLE_REVEALED : SAMPLE} />
+              </div>
             </div>
           </div>
-          <details className="design-json">
-            <summary className="muted small">Design JSON</summary>
-            <pre>{JSON.stringify(draft, null, 2)}</pre>
-          </details>
+          <div className="design-canvas-bar">
+            <span className="muted small">Preview · sample quiz</span>
+            <div className="design-canvas-tools">
+              <button className="btn btn-sm" type="button" aria-pressed={revealed} onClick={() => setRevealed((v) => !v)}>
+                {revealed ? "Hide answer" : "Show answer"}
+              </button>
+              <button className="btn btn-sm" type="button" aria-pressed={showPlaceholders} onClick={() => setShowPlaceholders((v) => !v)}>
+                {showPlaceholders ? "Hide placeholders" : "Placeholders"}
+              </button>
+            </div>
+          </div>
+          {showPlaceholders && (
+            <div className="panel design-placeholders">
+              <p className="muted small">Use these in the custom HTML. They are replaced with the current question.</p>
+              <table className="table">
+                <tbody>
+                  {PLACEHOLDERS.map((p) => (
+                    <tr key={p.name}>
+                      <td><code>{`{{${p.name}}}`}</code></td>
+                      <td className="small">{p.help}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </section>
-
-        <aside className="design-placeholders panel">
-          <h3>Placeholders</h3>
-          <p className="muted small">Use these in the custom HTML. They are replaced with the current question.</p>
-          <table className="table">
-            <tbody>
-              {PLACEHOLDERS.map((p) => (
-                <tr key={p.name}>
-                  <td><code>{`{{${p.name}}}`}</code></td>
-                  <td className="small">{p.help}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </aside>
       </div>
     </main>
   );
 }
 
 // ---------- Small controls ----------
-function Group({ title, children }: { title: string; children: ReactNode }) {
+function Section({ title, open, onToggle, children }: { title: string; open: boolean; onToggle: () => void; children: ReactNode }) {
   return (
-    <div className="panel design-group">
-      <h3>{title}</h3>
-      {children}
+    <div className="design-section">
+      <button type="button" className="design-section-head" aria-expanded={open} onClick={onToggle}>
+        <span>{title}</span>
+        <span className="design-chev" aria-hidden="true">{open ? "−" : "+"}</span>
+      </button>
+      {open && <div className="design-section-body">{children}</div>}
     </div>
   );
 }
@@ -301,4 +306,3 @@ function Slider({ label, value, min, max, step = 1, unit, onChange }: { label: s
     </div>
   );
 }
-
