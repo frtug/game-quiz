@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { DonateView } from "@/components/donate-view";
 
-export const metadata = {
+export const metadata: Metadata = {
   title: "Support QuizCast",
+  description: "Support QuizCast with a tip by UPI, PayPal or Buy me a coffee. QuizCast is free to use.",
+  alternates: { canonical: "/donate" },
+  openGraph: { title: "Support QuizCast", description: "Support QuizCast with a tip by UPI, PayPal or Buy me a coffee. QuizCast is free to use.", url: "/donate" },
 };
 
 export default function DonatePage() {

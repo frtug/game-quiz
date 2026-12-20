@@ -1144,3 +1144,15 @@ h1 {
   .play-toolbar { flex-wrap: wrap; }
   .play-toolbar-actions { flex-wrap: wrap; width: 100%; justify-content: center; }
 }
+
+/* ---------- Home FAQ (visible answers, also used for FAQPage structured data) ---------- */
+.home-faq { max-width: 1180px; margin: 36px auto 0; padding: 0 24px 56px; }
+.home-faq h2 { font-size: 1.4rem; margin-bottom: 14px; }
+.faq-list { display: grid; gap: 10px; }
+.faq-item { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); padding: 0 18px; }
+.faq-item summary { cursor: pointer; list-style: none; padding: 15px 0; font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: "+"; color: var(--muted); font-size: 18px; line-height: 1; }
+.faq-item[open] summary::after { content: "−"; }
+.faq-item p { padding: 0 0 16px; }
+@media (max-width: 640px) { .home-faq { padding: 0 14px 40px; } }

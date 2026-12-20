@@ -1,18 +1,75 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { SITE, siteUrl } from "@/lib/site";
+
+const base = siteUrl();
 
 export const metadata: Metadata = {
-  title: "QuizCast",
-  description: "Live trivia for game streams. Players guess in chat, the overlay shows the answer.",
+  metadataBase: new URL(base),
+  applicationName: SITE.name,
+  title: {
+    default: `${SITE.name} · ${SITE.tagline}`,
+    template: `%s · ${SITE.name}`,
+  },
+  description: SITE.description,
+  keywords: SITE.keywords,
+  category: "games",
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  openGraph: {
+    type: "website",
+    siteName: SITE.name,
+    locale: SITE.locale,
+    title: `${SITE.name} · ${SITE.tagline}`,
+    description: SITE.description,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE.name} · ${SITE.tagline}`,
+    description: SITE.description,
+  },
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0b1020",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
+// Structured data that describes the site to search engines and answer engines.
+const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: SITE.name,
+  url: base,
+  logo: `${base}/icons/icon-512.png`,
+  description: SITE.description,
+};
+
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: SITE.name,
+  url: base,
+  description: SITE.description,
+  inLanguage: "en",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organization, website]) }} />
         <Providers>{children}</Providers>
       </body>
     </html>
   );
 }
+

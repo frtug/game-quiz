@@ -1,6 +1,13 @@
+import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { AccountView } from "@/components/account-view";
 import { MyQuestions } from "@/components/my-questions";
+
+export const metadata: Metadata = {
+  title: "Account settings",
+  description: "Manage your QuizCast profile, sign-in and sessions.",
+  robots: { index: false, follow: false },
+};
 
 export default function AccountPage() {
   return (
