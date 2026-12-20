@@ -23,10 +23,12 @@ export function HomeView() {
 
   return (
     <main className="container home">
+      <div className="home-orbs" aria-hidden="true"><span /><span /><span /></div>
       <section className="home-top">
         <div className="home-title">
           <p className="eyebrow">Live quiz arcade</p>
-          <h1>Quiz your chat, live.</h1>
+          <h1>Quiz your chat, <span className="grad-text">live.</span></h1>
+          <p className="muted home-lede">Pick a game, run the quiz on stream, and let chat guess along.</p>
         </div>
         <input
           type="search"
@@ -86,9 +88,8 @@ export function HomeView() {
           <ul className="soon-list">
             {soon.map((g) => (
               <li key={g.id} className="soon-item">
-                <span className="soon-name">{g.name}</span>
+                <span className="soon-top"><span className="soon-name">{g.name}</span><span className="badge">Soon</span></span>
                 <span className="muted small">{g.desc}</span>
-                <span className="badge">Soon</span>
               </li>
             ))}
           </ul>
@@ -104,6 +105,7 @@ function LiveCard({ game, library }: { game: Game; library: ReturnType<typeof us
   const art = game.modes.map((m) => modeArt(library, m.id)).filter(Boolean).slice(0, 3);
   return (
     <article className="live-card" style={{ ["--accent" as string]: game.accent }}>
+      <span className="live-badge"><span className="live-dot" aria-hidden="true" />Live</span>
       <Link href={`/games/${game.id}`} className="live-art" aria-label={`Play ${game.name}`}>
         {art.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
