@@ -151,6 +151,8 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
             const shown = i < state.hints.length;
             return (
               <li key={i} className={`overlay-hint${shown ? " is-shown" : " is-locked"}`}>
+                {/* Scratch-card layer: peels off the hint once when it unlocks. */}
+                {shown && <i className="scratch-layer" aria-hidden="true" />}
                 <span>Hint {i + 1}</span>
                 {shown ? state.hints[i] : `Unlocks at ${Math.round(hintUnlockAt(i, state.seconds))}s`}
               </li>

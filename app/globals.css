@@ -973,3 +973,6 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .scratch-layer { animation: none; display: none; }
 }
+
+/* Overlay hints: same scratch-card reveal as the quiz card */
+.overlay-hint { position: relative; overflow: hidden; }
