@@ -1119,3 +1119,28 @@ h1 {
 .go-live-steps li { display: grid; gap: 4px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); counter-increment: step; }
 .go-live-steps li::before { content: counter(step); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--grad); color: #fff; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 .go-live-steps strong { font-size: 15px; }
+
+/* ---------- Mobile fit: one-row header, no overflow, chips scroll inside their row ---------- */
+.profile-demo-short { display: none; }
+@media (max-width: 640px) {
+  html, body { overflow-x: clip; }
+  .topbar { flex-wrap: nowrap; gap: 8px; padding: 10px 12px; min-height: 60px; }
+  .topbar .brand { gap: 8px; min-width: 0; }
+  .topbar .brand > span:last-child { display: none; }
+  .crumbs { display: none; }
+  .topbar-actions { flex-wrap: nowrap; gap: 6px; margin-left: auto; align-items: center; }
+  .topbar .icon-btn { flex: none; }
+  .profile-demo-full { display: none; }
+  .profile-demo-short { display: inline; }
+  .profile-demo { padding: 6px 10px; font-size: 13px; }
+  .container { padding: 18px 14px 48px; }
+  .home-title h1 { font-size: 1.75rem; }
+  .live-card .live-badge { top: 10px; right: 10px; padding: 5px; font-size: 0; gap: 0; }
+  .live-card .live-badge .live-dot { width: 9px; height: 9px; }
+  .mode-bar { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; scrollbar-width: none; margin-inline: -14px; padding: 2px 14px 6px; }
+  .mode-bar::-webkit-scrollbar { display: none; }
+  .game-centered .mode-bar { justify-content: flex-start; }
+  .mode-chip { flex: none; }
+  .play-toolbar { flex-wrap: wrap; }
+  .play-toolbar-actions { flex-wrap: wrap; width: 100%; justify-content: center; }
+}

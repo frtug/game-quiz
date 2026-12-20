@@ -28,8 +28,9 @@ export function ProfileMenu() {
 
   if (!isCloud) {
     return (
-      <button className="btn btn-ghost" type="button" onClick={openAuth}>
-        Demo mode
+      <button className="btn btn-ghost profile-demo" type="button" onClick={openAuth} aria-label="Demo mode: sign in to save your data" data-tip="Demo mode: data stays in this browser. Click to learn more." data-tip-below>
+        <span className="profile-demo-full">Demo mode</span>
+        <span className="profile-demo-short" aria-hidden="true">Demo</span>
       </button>
     );
   }
