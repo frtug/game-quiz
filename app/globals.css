@@ -949,3 +949,27 @@ h1 {
 .answer strong { min-height: 0; font-size: 1.5rem; }
 .quiz-actions { padding-top: 12px; }
 @media (max-width: 640px) { .quiz-card { padding: 16px; } }
+
+/* Scratch-card reveal for quiz hints: a silver foil layer peels off the hint once, when it unlocks */
+.quiz-card .hint-slot { position: relative; overflow: hidden; }
+.scratch-layer {
+  position: absolute; inset: 0; pointer-events: none; z-index: 1; border-radius: inherit;
+  background:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.0) 0 14px, rgba(255, 255, 255, 0.18) 14px 16px),
+    linear-gradient(115deg, #94a3b8 0%, #e2e8f0 28%, #64748b 48%, #cbd5e1 66%, #94a3b8 100%);
+  background-size: 100% 100%, 260% 100%;
+  animation: scratch-peel 0.9s cubic-bezier(0.45, 0, 0.2, 1) forwards, scratch-shine 0.9s linear forwards;
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.35);
+}
+@keyframes scratch-peel {
+  0% { clip-path: inset(0 0 0 0); opacity: 1; }
+  70% { clip-path: inset(0 0 0 60%); opacity: 1; }
+  100% { clip-path: inset(0 0 0 100%); opacity: 0; }
+}
+@keyframes scratch-shine {
+  from { background-position: 0 0, 100% 0; }
+  to { background-position: 0 0, -60% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scratch-layer { animation: none; display: none; }
+}

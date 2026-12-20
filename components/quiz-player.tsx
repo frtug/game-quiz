@@ -258,6 +258,8 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
             const unlockAt = Math.round(hintUnlockAt(i, settings.seconds));
             return (
               <li key={i} className={`hint-slot${shown ? " is-shown" : ""}${locked ? " is-locked" : ""}${!text ? " is-empty" : ""}`}>
+                {/* Scratch-card layer: covers the hint on unlock, then peels away. Mounts only once per reveal. */}
+                {shown && <span className="scratch-layer" aria-hidden="true" />}
                 <span className="hint-label">Hint {i + 1}</span>
                 <span className="hint-text">{shown ? text : locked ? `Unlocks at ${unlockAt}s` : ""}</span>
               </li>
