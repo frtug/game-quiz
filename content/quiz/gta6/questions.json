@@ -1,14 +1,90 @@
 [
-{"q":"Which fictional city is Grand Theft Auto VI set in?","a":"Vice City","d":"easy","m":"places","verify":true},
-{"q":"What is the name of the fictional state GTA VI is set in?","a":"Leonida","d":"easy","m":"places","verify":true},
-{"q":"Who are the two main protagonists announced for GTA VI?","a":"Lucia and Jason","alt":["Lucia Caminos and Jason Duval"],"d":"medium","m":"characters","verify":true},
-{"q":"What is Lucia's surname in GTA VI?","a":"Caminos","d":"medium","m":"characters","verify":true},
-{"q":"What is Jason's surname in GTA VI?","a":"Duval","d":"medium","m":"characters","verify":true},
-{"q":"Which studio is developing GTA VI?","a":"Rockstar Games","alt":["Rockstar"],"d":"easy","m":"announcements","verify":true},
-{"q":"Which Rockstar game is the direct predecessor of GTA VI?","a":"Grand Theft Auto V","alt":["GTA V","GTA 5"],"d":"easy","m":"announcements"},
-{"q":"Which Rockstar game is set in Liberty City?","a":"Grand Theft Auto IV","alt":["GTA IV","GTA 4"],"d":"medium","m":"announcements"},
-{"q":"In which year was the first GTA VI trailer released?","a":"2023","d":"hard","m":"announcements","verify":true},
-{"q":"Which real city inspired the GTA VI trailer setting?","a":"Miami","d":"medium","m":"places","verify":true},
-{"q":"Which earlier Rockstar game was the first in the series set in a Miami-inspired city?","a":"Grand Theft Auto: Vice City","alt":["GTA Vice City","Vice City"],"d":"hard","m":"announcements"},
-{"q":"Which two platforms was GTA VI planned for at launch?","a":"PlayStation 5 and Xbox Series X|S","alt":["PS5 and Xbox Series X|S"],"d":"hard","m":"announcements","verify":true}
+{
+"q": "What is the name of the fictional state GTA VI is set in?",
+"a": "Leonida",
+"d": "easy",
+"m": "places"
+},
+{
+"q": "Vice City is a region of which fictional state?",
+"a": "Leonida",
+"d": "medium",
+"m": "places"
+},
+{
+"q": "Which official GTA VI character was released from prison at the start of the story?",
+"a": "Lucia Caminos",
+"alt": [
+"Lucia"
+],
+"d": "medium",
+"m": "characters"
+},
+{
+"q": "What is the surname of GTA VI's male protagonist, Jason?",
+"a": "Duval",
+"alt": [
+"Jason Duval"
+],
+"d": "medium",
+"m": "characters",
+"verify": true
+},
+{
+"q": "What goes wrong to start the story of GTA VI?",
+"a": "An easy score",
+"alt": [
+"An easy score goes wrong"
+],
+"d": "medium",
+"m": "announcements"
+},
+{
+"q": "Which two protagonists were announced for GTA VI?",
+"a": "Lucia and Jason",
+"alt": [
+"Lucia Caminos and Jason Duval"
+],
+"d": "easy",
+"m": "characters"
+},
+{
+"q": "Which studio is developing GTA VI?",
+"a": "Rockstar Games",
+"alt": [
+"Rockstar"
+],
+"d": "easy",
+"m": "announcements"
+},
+{
+"q": "Which two platforms was GTA VI announced for at launch?",
+"a": "PlayStation 5 and Xbox Series X|S",
+"alt": [
+"PS5 and Xbox Series X|S"
+],
+"d": "hard",
+"m": "announcements",
+"verify": true
+},
+{
+"q": "What was the announced release date for GTA VI?",
+"a": "November 19, 2026",
+"alt": [
+"19 November 2026"
+],
+"d": "hard",
+"m": "announcements",
+"verify": true
+},
+{
+"q": "Which Rockstar game is the direct predecessor of GTA VI?",
+"a": "Grand Theft Auto V",
+"alt": [
+"GTA V",
+"GTA 5"
+],
+"d": "easy",
+"m": "announcements"
+}
 ]
