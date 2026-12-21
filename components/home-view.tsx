@@ -120,6 +120,7 @@ function LiveCard({ game, library }: { game: Game; library: ReturnType<typeof us
     <article className="live-card" style={{ ["--accent" as string]: game.accent }}>
       <span className="live-badge"><span className="live-dot" aria-hidden="true" />Live</span>
       <Link href={`/games/${game.id}`} className="live-art" aria-label={`Play ${game.name}`}>
+        {art.length === 0 && <img className="game-cover" src={`/games/${game.id}.svg`} alt="" />}
         {art.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
           <img key={src} src={src} alt="" className={`art-${i}`} />
