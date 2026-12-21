@@ -69,7 +69,7 @@ const sql = [
   "from (values",
   ...rows.map((r, i) => {
     const hints = `'${JSON.stringify(r.hints).replace(/'/g, "''")}'::jsonb`;
-    const line = `  (${lit(r.game)}, ${lit(r.mode)}, 'question', ${lit(r.a)}, ${lit(r.q)}, null, ${hints}, ${lit(r.d)})`;
+    const line = `  (${lit(r.game)}, ${lit(r.mode)}, 'question', ${lit(r.a)}, ${lit(r.q)}, '', ${hints}, ${lit(r.d)})`;
     return i < rows.length - 1 ? line + "," : line;
   }),
   ") as v(game, mode, type, answer, description, image_url, hints, difficulty);",
