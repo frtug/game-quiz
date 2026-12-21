@@ -1188,3 +1188,11 @@ h1 {
 .family-go { margin-top: 6px; font-size: 0.85rem; font-weight: 700; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .family-foot { margin-top: 32px; color: var(--muted); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; }
 @media (max-width: 640px) { .family-tools { padding: 36px 14px 24px; } .family-grid { grid-template-columns: 1fr; } }
+
+/* Go live buttons sit at the same height on every card (home and dashboard). */
+.home-grid { grid-auto-rows: 1fr; }
+.live-card { grid-template-rows: 1fr auto; }
+.live-play { align-self: end; }
+.dash-grid { grid-auto-rows: 1fr; }
+.dash-card .dash-body { flex: 1; }
+.dash-card .dash-body .btn-primary { margin-top: auto; align-self: flex-start; }
