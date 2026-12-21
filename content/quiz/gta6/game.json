@@ -1,0 +1,17 @@
+{
+  "id": "gta6",
+  "name": "Grand Theft Auto VI",
+  "short": "GTA VI",
+  "developer": "Rockstar Games",
+  "categories": [
+    { "id": "characters", "label": "Characters" },
+    { "id": "places", "label": "Places" },
+    { "id": "announcements", "label": "Announcements" }
+  ],
+  "sources": [
+    "https://www.rockstargames.com/VI",
+    "https://gta.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Only use official trailer frames if Rockstar's press terms allow it.",
+  "note": "Every question here is from Rockstar's public announcements. Release status changed several times, so re-check every verify item and the release-date question before going live."
+}

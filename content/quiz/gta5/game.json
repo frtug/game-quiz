@@ -1,0 +1,19 @@
+{
+  "id": "gta5",
+  "name": "Grand Theft Auto V",
+  "short": "GTA V",
+  "developer": "Rockstar North",
+  "categories": [
+    { "id": "characters", "label": "Characters" },
+    { "id": "places", "label": "Places" },
+    { "id": "heists", "label": "Heists and missions" },
+    { "id": "vehicles", "label": "Vehicles" },
+    { "id": "online", "label": "GTA Online" },
+    { "id": "history", "label": "Release and history" }
+  ],
+  "sources": [
+    "https://www.rockstargames.com/V",
+    "https://gta.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Rockstar press assets need a usage check first."
+}

@@ -1,0 +1,19 @@
+{
+  "id": "pubg",
+  "name": "PUBG: Battlegrounds",
+  "short": "PUBG",
+  "developer": "PUBG Corp (Krafton)",
+  "categories": [
+    { "id": "maps", "label": "Maps" },
+    { "id": "weapons", "label": "Weapons" },
+    { "id": "gear", "label": "Gear and items" },
+    { "id": "vehicles", "label": "Vehicles" },
+    { "id": "gameplay", "label": "Gameplay" },
+    { "id": "history", "label": "History and esports" }
+  ],
+  "sources": [
+    "https://www.pubg.com/",
+    "https://pubg.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Krafton press assets need a usage check first. Map and weapon names change with patches: keep questions to the core names."
+}

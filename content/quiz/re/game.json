@@ -1,0 +1,19 @@
+{
+  "id": "re",
+  "name": "Resident Evil",
+  "short": "RE",
+  "developer": "Capcom",
+  "categories": [
+    { "id": "characters", "label": "Characters" },
+    { "id": "places", "label": "Places" },
+    { "id": "creatures", "label": "Creatures" },
+    { "id": "items", "label": "Items" },
+    { "id": "games", "label": "Games and years" },
+    { "id": "lore", "label": "Lore" }
+  ],
+  "sources": [
+    "https://www.capcom.com/",
+    "https://residentevil.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Capcom press assets need a usage check first."
+}
