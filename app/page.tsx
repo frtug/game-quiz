@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { HomeView } from "@/components/home-view";
+import { FamilyTools } from "@/components/family-tools";
 import { FAQ, SITE, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -39,6 +40,7 @@ export default function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([app, faq]) }} />
       <SiteHeader />
       <HomeView />
+      <FamilyTools />
       <section className="home-soon" aria-labelledby="soon-title">
         <span className="badge">Coming soon</span>
         <h2 id="soon-title">Winners picked automatically from YouTube and Twitch chat</h2>
