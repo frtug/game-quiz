@@ -249,7 +249,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
           )}
           {showCard && current && (
             <>
-              <p className="q-prompt">{QUESTION_KINDS[current.type].prompt(game.modes.find((m) => m.id === current.mode)?.noun ?? "answer")}</p>
+              <p className="q-prompt">{QUESTION_KINDS[current.type].prompt(game.modes.find((m) => m.id === current.mode)?.noun ?? "answer", current.description)}</p>
               {current.type === "icon" &&
                 (current.imageUrl ? (
                   <div className="q-media">
@@ -259,7 +259,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
                 ) : (
                   <div className="q-media q-media-empty">No picture set for this question</div>
                 ))}
-              {current.description && <blockquote className="q-desc">{current.description}</blockquote>}
+              {current.description && current.type !== "question" && <blockquote className="q-desc">{current.description}</blockquote>}
             </>
           )}
         </div>
@@ -344,7 +344,7 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
     index: ps.index,
     total: ps.queue.length,
     kind: live ? q.type : null,
-    prompt: live ? QUESTION_KINDS[q.type].prompt(noun) : "",
+    prompt: live ? QUESTION_KINDS[q.type].prompt(noun, q.description) : "",
     description: live ? q.description : "",
     imageUrl: live ? q.imageUrl : "",
     hints: live ? q.hints.slice(0, ps.hintsShown) : [],

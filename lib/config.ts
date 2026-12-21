@@ -1,6 +1,6 @@
 export type GameStatus = "live" | "soon";
 export type Difficulty = "easy" | "medium" | "hard";
-export type QuestionKind = "icon" | "explain";
+export type QuestionKind = "icon" | "explain" | "question";
 
 export type GameMode = { id: string; label: string; noun: string };
 
@@ -29,15 +29,76 @@ export const GAMES: Game[] = [
       { id: "maps", label: "Maps", noun: "map" },
     ],
   },
-  { id: "pubg", name: "PUBG: Battlegrounds", short: "PUBG", status: "soon", accent: "#a16207", desc: "Weapons, vehicles, maps and mechanics.", modes: [] },
-  { id: "re", name: "Resident Evil", short: "RE", status: "soon", accent: "#15803d", desc: "Characters, locations, items and lore.", modes: [] },
+  {
+    id: "re",
+    name: "Resident Evil",
+    short: "RE",
+    status: "live",
+    accent: "#15803d",
+    desc: "Characters, places, creatures, items and games.",
+    modes: [
+      { id: "characters", label: "Characters", noun: "character" },
+      { id: "places", label: "Places", noun: "place" },
+      { id: "creatures", label: "Creatures", noun: "creature" },
+      { id: "items", label: "Items", noun: "item" },
+      { id: "games", label: "Games and years", noun: "game" },
+      { id: "lore", label: "Lore", noun: "fact" },
+    ],
+  },
+  {
+    id: "pubg",
+    name: "PUBG: Battlegrounds",
+    short: "PUBG",
+    status: "live",
+    accent: "#a16207",
+    desc: "Maps, weapons, gear, vehicles and gameplay.",
+    modes: [
+      { id: "maps", label: "Maps", noun: "map" },
+      { id: "weapons", label: "Weapons", noun: "weapon" },
+      { id: "gear", label: "Gear and items", noun: "item" },
+      { id: "vehicles", label: "Vehicles", noun: "vehicle" },
+      { id: "gameplay", label: "Gameplay", noun: "rule" },
+      { id: "history", label: "History and esports", noun: "fact" },
+    ],
+  },
+  {
+    id: "gta5",
+    name: "Grand Theft Auto V",
+    short: "GTA V",
+    status: "live",
+    accent: "#0369a1",
+    desc: "Characters, Los Santos locations, heists and GTA Online.",
+    modes: [
+      { id: "characters", label: "Characters", noun: "character" },
+      { id: "places", label: "Places", noun: "place" },
+      { id: "heists", label: "Heists", noun: "heist" },
+      { id: "vehicles", label: "Vehicles", noun: "vehicle" },
+      { id: "online", label: "GTA Online", noun: "fact" },
+      { id: "history", label: "Release and history", noun: "fact" },
+    ],
+  },
+  {
+    id: "gta6",
+    name: "Grand Theft Auto VI",
+    short: "GTA VI",
+    status: "live",
+    accent: "#7c3aed",
+    desc: "Announced characters, places and facts. Release status is checked before each run.",
+    modes: [
+      { id: "characters", label: "Characters", noun: "character" },
+      { id: "places", label: "Places", noun: "place" },
+      { id: "announcements", label: "Announcements", noun: "fact" },
+    ],
+  },
   { id: "apex", name: "Apex Legends", short: "APEX", status: "soon", accent: "#c2410c", desc: "Legends, weapons, abilities and maps.", modes: [] },
 ];
 
 // The two question formats. The prompt is built from the mode's noun, e.g. "perk" or "killer".
-export const QUESTION_KINDS: Record<QuestionKind, { label: string; prompt: (noun: string) => string }> = {
+// "question" is a written question: its text is the prompt, and the answer is revealed as usual.
+export const QUESTION_KINDS: Record<QuestionKind, { label: string; prompt: (noun: string, text?: string) => string }> = {
   icon: { label: "Identify by picture", prompt: (n) => `Which ${n} is shown in this picture?` },
   explain: { label: "Guess from description", prompt: (n) => `Which ${n} matches this description?` },
+  question: { label: "Answer a question", prompt: (_n, text) => text ?? "" },
 };
 
 export const DIFFICULTIES: { id: Difficulty; label: string }[] = [

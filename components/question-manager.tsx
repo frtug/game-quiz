@@ -281,7 +281,7 @@ export function QuestionForm({
         <label className="field">
           <span>Format</span>
           <select className="input" value={type} onChange={(e) => setType(e.target.value as QuestionKind)}>
-            {(Object.keys(QUESTION_KINDS) as QuestionKind[]).map((k) => (
+            {(Object.keys(QUESTION_KINDS) as QuestionKind[]).filter((k) => k !== "question").map((k) => (
               <option key={k} value={k}>{QUESTION_KINDS[k].label}</option>
             ))}
           </select>
