@@ -28,3 +28,11 @@ export function toGuess(name, text) {
   if (!cleanName || !guess) return null;
   return { name: cleanName, guess };
 }
+
+// Only messages that start with "!quiz" count as answers. "!quiz Leon Kennedy" → "Leon Kennedy".
+// Surrounding quotes are dropped too. Returns null for any other chat message.
+export function answerFromChat(text) {
+  const match = String(text ?? "").trim().match(/^!quiz\s+(.+)$/i);
+  if (!match) return null;
+  return match[1].trim().replace(/^["'“”]+|["'“”]+$/g, "").trim() || null;
+}

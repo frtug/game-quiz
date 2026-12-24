@@ -16,8 +16,8 @@
 //   YOUTUBE_CHANNEL_ID      or your channel id (starts with UC); either one works
 //   YOUTUBE_VIDEO_ID        optional, only if you want to pick a specific stream
 //
-// Only messages sent while a question is running count. Scoring happens in the quiz page at reveal.
-import { parseTwitchLine, toGuess } from "./chat-lib.mjs";
+// Only "!quiz <answer>" messages sent while a question is running count. Scoring happens in the quiz page at reveal.
+import { answerFromChat, parseTwitchLine, toGuess } from "./chat-lib.mjs";
 
 const env = process.env;
 const OWNER = env.QC_OWNER_ID;
@@ -55,7 +55,9 @@ async function watchRound() {
 
 async function saveMessage(name, text) {
   if (!liveRound) return;
-  const guess = toGuess(name, text);
+  const answer = answerFromChat(text);
+  if (!answer) return; // only "!quiz <answer>" counts
+  const guess = toGuess(name, answer);
   if (!guess) return;
   const key = `${liveRound}|${guess.name}|${guess.guess.toLowerCase()}`;
   if (seen.has(key)) return;
