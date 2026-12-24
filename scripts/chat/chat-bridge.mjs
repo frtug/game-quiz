@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // Chat bridge: reads Twitch and YouTube live chat and saves each message as a guess for the live question.
 // Run it on the streamer's computer while live. Needs Node 22 or newer (built-in WebSocket and fetch).
+// From the project folder:
+//   node --env-file-if-exists=.env.local scripts/chat/chat-bridge.mjs
+// with QC_OWNER_ID, TWITCH_CHANNEL and, for YouTube, YOUTUBE_API_KEY and YOUTUBE_VIDEO_ID set in the same
+// shell or .env.local.
 //
 // Environment:
 //   QC_OWNER_ID             your QuizCast user id (from the overlay URL)
@@ -15,8 +19,9 @@ import { parseTwitchLine, toGuess } from "./chat-lib.mjs";
 
 const env = process.env;
 const OWNER = env.QC_OWNER_ID;
-const SB_URL = env.QC_SUPABASE_URL?.replace(/\/$/, "");
-const SB_KEY = env.QC_SUPABASE_ANON_KEY;
+// The Supabase settings fall back to the ones the site already uses (.env.local), so nothing is typed twice.
+const SB_URL = (env.QC_SUPABASE_URL ?? env.NEXT_PUBLIC_SUPABASE_URL)?.replace(/\/$/, "");
+const SB_KEY = env.QC_SUPABASE_ANON_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 if (!OWNER || !SB_URL || !SB_KEY) {
   console.error("Set QC_OWNER_ID, QC_SUPABASE_URL and QC_SUPABASE_ANON_KEY first (see the top of this file).");
   process.exit(1);
