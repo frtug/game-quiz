@@ -12,7 +12,9 @@
 //   QC_SUPABASE_ANON_KEY    the Supabase anon key (public, the same one the site uses)
 //   TWITCH_CHANNEL          optional, your Twitch channel name (reads anonymously, no login)
 //   YOUTUBE_API_KEY         optional, a YouTube Data API key
-//   YOUTUBE_VIDEO_ID        optional, the id of your live stream (the part after v= in its URL)
+//   YOUTUBE_HANDLE          your YouTube handle (for example @yourname), used to find your live stream
+//   YOUTUBE_CHANNEL_ID      or your channel id (starts with UC); either one works
+//   YOUTUBE_VIDEO_ID        optional, only if you want to pick a specific stream
 //
 // Only messages sent while a question is running count. Scoring happens in the quiz page at reveal.
 import { parseTwitchLine, toGuess } from "./chat-lib.mjs";
@@ -26,8 +28,8 @@ if (!OWNER || !SB_URL || !SB_KEY) {
   console.error("Set QC_OWNER_ID, QC_SUPABASE_URL and QC_SUPABASE_ANON_KEY first (see the top of this file).");
   process.exit(1);
 }
-if (!env.TWITCH_CHANNEL && !(env.YOUTUBE_API_KEY && env.YOUTUBE_VIDEO_ID)) {
-  console.error("Set TWITCH_CHANNEL and/or YOUTUBE_API_KEY with YOUTUBE_VIDEO_ID.");
+if (!env.TWITCH_CHANNEL && !env.YOUTUBE_API_KEY) {
+  console.error("Set TWITCH_CHANNEL and/or YOUTUBE_API_KEY (with YOUTUBE_CHANNEL_ID or YOUTUBE_HANDLE).");
   process.exit(1);
 }
 
@@ -92,18 +94,55 @@ function connectTwitch(channel) {
   ws.onerror = () => {};
 }
 
-// YouTube: find the live chat for the stream, then poll it with the Data API.
-async function connectYouTube(apiKey, videoId) {
-  const base = "https://www.googleapis.com/youtube/v3";
-  const video = await (await fetch(`${base}/videos?part=liveStreamingDetails&id=${videoId}&key=${apiKey}`)).json();
-  const chatId = video.items?.[0]?.liveStreamingDetails?.activeLiveChatId;
-  if (!chatId) throw new Error("No live chat found for YOUTUBE_VIDEO_ID. Is the stream live?");
-  console.log("YouTube: reading live chat");
+// YouTube: find your live stream (by channel id or handle), then poll its live chat with the Data API.
+const YT = "https://www.googleapis.com/youtube/v3";
+
+async function ytGet(path, key) {
+  const data = await (await fetch(`${YT}/${path}&key=${key}`)).json();
+  if (data.error) throw new Error(`YouTube: ${data.error.message}`);
+  return data;
+}
+
+// Your channel id: given directly, or looked up from the handle (for example @yourname).
+async function resolveChannelId(apiKey) {
+  if (env.YOUTUBE_CHANNEL_ID) return env.YOUTUBE_CHANNEL_ID;
+  if (!env.YOUTUBE_HANDLE) return null;
+  const handle = env.YOUTUBE_HANDLE.startsWith("@") ? env.YOUTUBE_HANDLE : `@${env.YOUTUBE_HANDLE}`;
+  const data = await ytGet(`channels?part=id&forHandle=${encodeURIComponent(handle)}`, apiKey);
+  return data.items?.[0]?.id ?? null;
+}
+
+// The video id of the stream that is live right now on your channel (or the id you set).
+async function findLiveVideo(apiKey, channelId) {
+  if (env.YOUTUBE_VIDEO_ID) return env.YOUTUBE_VIDEO_ID;
+  const data = await ytGet(`search?part=id&channelId=${channelId}&eventType=live&type=video&maxResults=1`, apiKey);
+  return data.items?.[0]?.id?.videoId ?? null;
+}
+
+async function connectYouTube(apiKey) {
+  const channelId = await resolveChannelId(apiKey);
+  if (!channelId && !env.YOUTUBE_VIDEO_ID) throw new Error("Set YOUTUBE_CHANNEL_ID or YOUTUBE_HANDLE so the stream can be found.");
+  // Wait for the stream to go live, checking once a minute.
+  let videoId = null;
+  let chatId = null;
+  while (!chatId) {
+    videoId = await findLiveVideo(apiKey, channelId);
+    if (videoId) {
+      const video = await ytGet(`videos?part=liveStreamingDetails&id=${videoId}`, apiKey);
+      chatId = video.items?.[0]?.liveStreamingDetails?.activeLiveChatId ?? null;
+    }
+    if (!chatId) {
+      console.log("YouTube: no live stream yet, checking again in a minute.");
+      await new Promise((r) => setTimeout(r, 60000));
+    }
+  }
+  console.log(`YouTube: reading live chat for video ${videoId}`);
   let pageToken = "";
   for (;;) {
-    const url = `${base}/liveChat/messages?part=snippet,authorDetails&liveChatId=${chatId}&key=${apiKey}${pageToken ? `&pageToken=${pageToken}` : ""}`;
-    const data = await (await fetch(url)).json();
-    if (data.error) throw new Error(`YouTube: ${data.error.message}`);
+    const data = await ytGet(
+      `liveChat/messages?part=snippet,authorDetails&liveChatId=${chatId}${pageToken ? `&pageToken=${pageToken}` : ""}`,
+      apiKey
+    );
     for (const item of data.items ?? []) {
       if (item.snippet?.type !== "textMessageEvent") continue;
       saveMessage(item.authorDetails?.displayName, item.snippet.displayMessage).catch((err) => console.error(err.message));
@@ -115,6 +154,6 @@ async function connectYouTube(apiKey, videoId) {
 
 await watchRound();
 if (env.TWITCH_CHANNEL) connectTwitch(env.TWITCH_CHANNEL);
-if (env.YOUTUBE_API_KEY && env.YOUTUBE_VIDEO_ID) {
-  connectYouTube(env.YOUTUBE_API_KEY, env.YOUTUBE_VIDEO_ID).catch((err) => console.error(err.message));
+if (env.YOUTUBE_API_KEY) {
+  connectYouTube(env.YOUTUBE_API_KEY).catch((err) => console.error(err.message));
 }
