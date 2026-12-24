@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
-import { isCloud, listMyQuestions, listQuestions, publishOverlay } from "@/lib/store";
+import { isCloud, listMyQuestions, listQuestions, markRoundAnswers, publishOverlay } from "@/lib/store";
 import { useStoredState } from "@/lib/use-stored-state";
 import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth, useToast } from "./providers";
@@ -33,7 +33,18 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [overlayOn, setOverlayOn] = useState(false);
   const library = useLibrary();
-  const [round, setRound] = useState<{ roundId: string; answer: string | null }>({ roundId: "", answer: null });
+  const [round, setRound] = useState<{ roundId: string; answer: string | null; revealed: boolean }>({ roundId: "", answer: null, revealed: false });
+  const markedRound = useRef("");
+
+  // When a question is revealed, the first correct chat answer from each person gets its point award.
+  useEffect(() => {
+    if (!round.revealed || !round.answer || !round.roundId || !user || !isCloud) return;
+    if (markedRound.current === round.roundId) return;
+    markedRound.current = round.roundId;
+    markRoundAnswers(user.id, round.roundId, round.answer).catch((err) =>
+      toast(err instanceof Error ? err.message : "Could not score the answers", "error")
+    );
+  }, [round, user, toast]);
 
   const mode: GameMode | null = game.modes.find((m) => m.id === modeId) ?? null;
   const modeCount = (id: string | null) => bank.filter((q) => !id || q.mode === id).length;

@@ -30,7 +30,7 @@ type Props = {
   settings: QuizSettings;
   sendToOverlay: boolean;
   publish: (state: OverlayState) => Promise<void>;
-  onRound: (round: { roundId: string; answer: string | null }) => void;
+  onRound: (round: { roundId: string; answer: string | null; revealed: boolean }) => void;
   active: boolean;
   onOpenFilters: () => void;
 };
@@ -95,6 +95,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
     onRound({
       roundId: ps.roundId,
       answer: ps.status === "running" || ps.status === "revealed" ? current?.answer ?? null : null,
+      revealed: ps.status === "revealed",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ps.roundId, ps.status, ps.index]);

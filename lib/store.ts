@@ -1,6 +1,7 @@
 import { getSupabase, isCloud, sharedLogin } from "./supabase";
 import type { Question, QuestionInput, QuestionStatus, OverlayState, Guess } from "./types";
 import type { Difficulty, QuestionKind } from "./config";
+import { isCorrectGuess, type CorrectAnswer } from "./scoring";
 
 export { isCloud, sharedLogin };
 const LOCAL_KEY = "gamequiz:questions";
@@ -349,6 +350,44 @@ export async function setGuessCorrect(id: string, correct: boolean) {
   if (!sb) throw new Error("Supabase is not configured.");
   const { error } = await sb.from(GUESSES).update({ correct }).eq("id", id);
   if (error) throw error;
+}
+
+// Marks the first matching guess from each person in a question as correct (one point award each).
+// Runs once when the question is revealed. Guesses already marked by hand are left alone.
+export async function markRoundAnswers(ownerId: string, roundId: string, answer: string) {
+  const sb = getSupabase();
+  if (!sb || !roundId) return;
+  const rows = await listGuesses(ownerId, roundId);
+  const seen = new Set<string>();
+  for (const g of rows) {
+    if (seen.has(g.name)) continue;
+    if (!isCorrectGuess(g.guess, answer)) continue;
+    seen.add(g.name);
+    if (!g.correct) await setGuessCorrect(g.id, true);
+  }
+}
+
+// Every correct answer for this streamer, for the scoreboard and the top-3 overlay.
+export async function listCorrectAnswers(ownerId: string): Promise<CorrectAnswer[]> {
+  const sb = getSupabase();
+  if (!sb) return [];
+  // The API returns at most 1000 rows per request, so page through the results.
+  const out: CorrectAnswer[] = [];
+  const PAGE = 1000;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await sb
+      .from(GUESSES)
+      .select("name, round_id, created_at")
+      .eq("owner_id", ownerId)
+      .eq("correct", true)
+      .order("created_at")
+      .range(from, from + PAGE - 1);
+    if (error) throw error;
+    const rows = data as { name: string; round_id: string; created_at: string }[];
+    for (const r of rows) out.push({ name: r.name, roundId: r.round_id, createdAt: r.created_at });
+    if (rows.length < PAGE) break;
+  }
+  return out;
 }
 
 // Calls `cb` whenever guesses for this streamer change.
