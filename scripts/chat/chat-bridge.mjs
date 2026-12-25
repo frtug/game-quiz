@@ -1,26 +1,19 @@
 #!/usr/bin/env node
-// Chat bridge: reads Twitch, YouTube and StreamElements live chat and saves each message as a guess for the live question.
+// Chat bridge: reads live chat from StreamElements and saves each "!quiz <answer>" as a guess for the live question.
 // Run it on the streamer's computer while live. Needs Node 22 or newer (built-in WebSocket and fetch).
 // From the project folder:
 //   node --env-file-if-exists=.env.local scripts/chat/chat-bridge.mjs
-// with QC_OWNER_ID, TWITCH_CHANNEL and, for YouTube, YOUTUBE_API_KEY and YOUTUBE_VIDEO_ID set in the same
-// shell or .env.local.
 //
 // Environment:
-//   QC_OWNER_ID             your QuizCast user id (from the overlay URL)
-//   QC_SUPABASE_URL         the Supabase project URL
-//   QC_SUPABASE_ANON_KEY    the Supabase anon key (public, the same one the site uses)
-//   TWITCH_CHANNEL          optional, your Twitch channel name (reads anonymously, no login)
-//   YOUTUBE_API_KEY         optional, a YouTube Data API key
-//   YOUTUBE_HANDLE          your YouTube handle (for example @yourname), used to find your live stream
-//   YOUTUBE_CHANNEL_ID      or your channel id (starts with UC); either one works
-//   YOUTUBE_VIDEO_ID        optional, only if you want to pick a specific stream
-//   STREAMELEMENTS_JWT      optional, your StreamElements JWT (dashboard > avatar > your channel > copy token).
-//                           Reads the unified chat feed for every platform linked to that StreamElements account.
+//   QC_OWNER_ID                your QuizCast user id (from the overlay URL)
+//   QC_SUPABASE_URL            the Supabase project URL (falls back to NEXT_PUBLIC_SUPABASE_URL)
+//   QC_SUPABASE_ANON_KEY       the Supabase anon key (falls back to NEXT_PUBLIC_SUPABASE_ANON_KEY)
+//   STREAMELEMENTS_JWT         your StreamElements JWT (dashboard > avatar > your channel > copy token).
+//                              Chat from every platform linked to that StreamElements account comes through here.
 //   STREAMELEMENTS_CHANNEL_ID  optional, your StreamElements channel id; the token already identifies the channel.
 //
 // Only "!quiz <answer>" messages sent while a question is running count. Scoring happens in the quiz page at reveal.
-import { answerFromChat, parseStreamElementsFrame, parseTwitchLine, toGuess } from "./chat-lib.mjs";
+import { answerFromChat, parseStreamElementsFrame, toGuess } from "./chat-lib.mjs";
 
 const env = process.env;
 const OWNER = env.QC_OWNER_ID;
@@ -31,8 +24,8 @@ if (!OWNER || !SB_URL || !SB_KEY) {
   console.error("Set QC_OWNER_ID, QC_SUPABASE_URL and QC_SUPABASE_ANON_KEY first (see the top of this file).");
   process.exit(1);
 }
-if (!env.TWITCH_CHANNEL && !env.YOUTUBE_API_KEY && !env.STREAMELEMENTS_JWT) {
-  console.error("Set TWITCH_CHANNEL, YOUTUBE_API_KEY (with YOUTUBE_CHANNEL_ID or YOUTUBE_HANDLE) and/or STREAMELEMENTS_JWT.");
+if (!env.STREAMELEMENTS_JWT) {
+  console.error("Set STREAMELEMENTS_JWT first (see the top of this file).");
   process.exit(1);
 }
 
@@ -75,89 +68,6 @@ async function saveMessage(name, text) {
   else console.log(`[saved] ${guess.name}: ${guess.guess}`);
 }
 
-// Twitch: anonymous read-only login (justinfan) over the IRC WebSocket. No token needed to read.
-function connectTwitch(channel) {
-  const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
-  ws.onopen = () => {
-    ws.send("CAP REQ :twitch.tv/tags");
-    ws.send("PASS SCHMOOPIIE");
-    ws.send(`NICK justinfan${Math.floor(10000 + Math.random() * 80000)}`);
-    ws.send(`JOIN #${channel.toLowerCase()}`);
-    console.log(`Twitch: reading #${channel}`);
-  };
-  ws.onmessage = (event) => {
-    for (const line of String(event.data).split("\r\n")) {
-      const msg = parseTwitchLine(line);
-      if (!msg) continue;
-      if (msg.type === "ping") ws.send("PONG :tmi.twitch.tv");
-      else saveMessage(msg.name, msg.text).catch((err) => console.error(err.message));
-    }
-  };
-  ws.onclose = () => {
-    console.error("Twitch connection closed; reconnecting in 5 seconds.");
-    setTimeout(() => connectTwitch(channel), 5000);
-  };
-  ws.onerror = () => {};
-}
-
-// YouTube: find your live stream (by channel id or handle), then poll its live chat with the Data API.
-const YT = "https://www.googleapis.com/youtube/v3";
-
-async function ytGet(path, key) {
-  const data = await (await fetch(`${YT}/${path}&key=${key}`)).json();
-  if (data.error) throw new Error(`YouTube: ${data.error.message}`);
-  return data;
-}
-
-// Your channel id: given directly, or looked up from the handle (for example @yourname).
-async function resolveChannelId(apiKey) {
-  if (env.YOUTUBE_CHANNEL_ID) return env.YOUTUBE_CHANNEL_ID;
-  if (!env.YOUTUBE_HANDLE) return null;
-  const handle = env.YOUTUBE_HANDLE.startsWith("@") ? env.YOUTUBE_HANDLE : `@${env.YOUTUBE_HANDLE}`;
-  const data = await ytGet(`channels?part=id&forHandle=${encodeURIComponent(handle)}`, apiKey);
-  return data.items?.[0]?.id ?? null;
-}
-
-// The video id of the stream that is live right now on your channel (or the id you set).
-async function findLiveVideo(apiKey, channelId) {
-  if (env.YOUTUBE_VIDEO_ID) return env.YOUTUBE_VIDEO_ID;
-  const data = await ytGet(`search?part=id&channelId=${channelId}&eventType=live&type=video&maxResults=1`, apiKey);
-  return data.items?.[0]?.id?.videoId ?? null;
-}
-
-async function connectYouTube(apiKey) {
-  const channelId = await resolveChannelId(apiKey);
-  if (!channelId && !env.YOUTUBE_VIDEO_ID) throw new Error("Set YOUTUBE_CHANNEL_ID or YOUTUBE_HANDLE so the stream can be found.");
-  // Wait for the stream to go live, checking once a minute.
-  let videoId = null;
-  let chatId = null;
-  while (!chatId) {
-    videoId = await findLiveVideo(apiKey, channelId);
-    if (videoId) {
-      const video = await ytGet(`videos?part=liveStreamingDetails&id=${videoId}`, apiKey);
-      chatId = video.items?.[0]?.liveStreamingDetails?.activeLiveChatId ?? null;
-    }
-    if (!chatId) {
-      console.log("YouTube: no live stream yet, checking again in a minute.");
-      await new Promise((r) => setTimeout(r, 60000));
-    }
-  }
-  console.log(`YouTube: reading live chat for video ${videoId}`);
-  let pageToken = "";
-  for (;;) {
-    const data = await ytGet(
-      `liveChat/messages?part=snippet,authorDetails&liveChatId=${chatId}${pageToken ? `&pageToken=${pageToken}` : ""}`,
-      apiKey
-    );
-    for (const item of data.items ?? []) {
-      if (item.snippet?.type !== "textMessageEvent") continue;
-      saveMessage(item.authorDetails?.displayName, item.snippet.displayMessage).catch((err) => console.error(err.message));
-    }
-    pageToken = data.nextPageToken ?? "";
-    await new Promise((r) => setTimeout(r, Math.max(data.pollingIntervalMillis ?? 2000, 2000)));
-  }
-}
-
 // StreamElements: one websocket for every platform linked to your StreamElements account. Subscribes to the
 // unified channel.chat topic (scope overlays:read). The token is sent only in the subscribe frame, never logged.
 const SE_URL = "wss://astro.streamelements.com/";
@@ -194,8 +104,4 @@ function connectStreamElements(token) {
 }
 
 await watchRound();
-if (env.TWITCH_CHANNEL) connectTwitch(env.TWITCH_CHANNEL);
-if (env.STREAMELEMENTS_JWT) connectStreamElements(env.STREAMELEMENTS_JWT);
-if (env.YOUTUBE_API_KEY) {
-  connectYouTube(env.YOUTUBE_API_KEY).catch((err) => console.error(err.message));
-}
+connectStreamElements(env.STREAMELEMENTS_JWT);
