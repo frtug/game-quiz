@@ -1,0 +1,106 @@
+[
+  {
+    "q": "Which company develops VALORANT?",
+    "a": "Riot Games",
+    "alt": [
+      "Riot"
+    ],
+    "d": "easy",
+    "m": "esports"
+  },
+  {
+    "q": "In which year was VALORANT released?",
+    "a": "2020",
+    "d": "easy",
+    "m": "esports"
+  },
+  {
+    "q": "Which agent is a Korean-born duelist who can dash with a wind-based ability?",
+    "a": "Jett",
+    "d": "easy",
+    "m": "agents"
+  },
+  {
+    "q": "Which agent is a British sentinel known as the Phoenix?",
+    "a": "Phoenix",
+    "d": "easy",
+    "m": "agents"
+  },
+  {
+    "q": "Which agent is a Russian hunter who uses a drone and recon arrows?",
+    "a": "Sova",
+    "d": "medium",
+    "m": "agents",
+    "verify": true
+  },
+  {
+    "q": "Which agent is a Chinese healer known for resurrecting allies?",
+    "a": "Sage",
+    "d": "medium",
+    "m": "agents",
+    "verify": true
+  },
+  {
+    "q": "Which agent is a controller who can throw smoke screens and be an illusionist?",
+    "a": "Omen",
+    "d": "medium",
+    "m": "agents",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the bomb in VALORANT?",
+    "a": "Spike",
+    "alt": [
+      "The Spike"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "What is the name of the map set in a Moroccan-inspired city with teleporters?",
+    "a": "Bind",
+    "d": "medium",
+    "m": "maps",
+    "verify": true
+  },
+  {
+    "q": "Which map is set in a Bhutan-inspired monastery with three bomb sites?",
+    "a": "Haven",
+    "m": "maps",
+    "d": "hard",
+    "verify": true
+  },
+  {
+    "q": "Which map is set in an Italian-inspired city?",
+    "a": "Ascent",
+    "m": "maps",
+    "d": "medium",
+    "verify": true
+  },
+  {
+    "q": "Which map is set in an arctic facility?",
+    "a": "Icebox",
+    "m": "maps",
+    "d": "medium",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the currency used to buy weapons and abilities?",
+    "a": "Credits",
+    "alt": [
+      "Credit"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "How many rounds must a team win to win a standard match?",
+    "a": "13",
+    "alt": [
+      "thirteen"
+    ],
+    "d": "medium",
+    "m": "gameplay",
+    "verify": true
+  }
+]

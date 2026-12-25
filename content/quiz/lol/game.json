@@ -1,0 +1,29 @@
+{
+  "id": "lol",
+  "name": "League of Legends",
+  "short": "LoL",
+  "developer": "Riot Games",
+  "categories": [
+    {
+      "id": "champions",
+      "label": "Champions"
+    },
+    {
+      "id": "places",
+      "label": "Places and regions"
+    },
+    {
+      "id": "gameplay",
+      "label": "Gameplay and objectives"
+    },
+    {
+      "id": "esports",
+      "label": "Esports and history"
+    }
+  ],
+  "sources": [
+    "https://www.leagueoflegends.com/",
+    "https://leagueoflegends.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Riot press assets need a usage check first. Champion abilities change with patches: keep questions to the core facts."
+}

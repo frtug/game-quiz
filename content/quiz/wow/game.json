@@ -1,0 +1,29 @@
+{
+  "id": "wow",
+  "name": "World of Warcraft",
+  "short": "WoW",
+  "developer": "Blizzard Entertainment",
+  "categories": [
+    {
+      "id": "characters",
+      "label": "Characters"
+    },
+    {
+      "id": "places",
+      "label": "Places"
+    },
+    {
+      "id": "factions",
+      "label": "Factions and races"
+    },
+    {
+      "id": "history",
+      "label": "History and expansions"
+    }
+  ],
+  "sources": [
+    "https://worldofwarcraft.blizzard.com/",
+    "https://wowpedia.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Blizzard press assets need a usage check first. Expansion details change: keep questions to the core facts."
+}

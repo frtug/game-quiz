@@ -1,0 +1,122 @@
+[
+  {
+    "q": "Which company develops Counter-Strike 2?",
+    "a": "Valve",
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "Counter-Strike 2 succeeded which earlier game in the series?",
+    "a": "Counter-Strike: Global Offensive",
+    "alt": [
+      "CS:GO",
+      "CSGO",
+      "Global Offensive"
+    ],
+    "d": "medium",
+    "m": "history"
+  },
+  {
+    "q": "What are the two player teams called?",
+    "a": "Terrorists and Counter-Terrorists",
+    "alt": [
+      "T and CT",
+      "Terrorists and CTs"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "What is the name of the map with a large double-sided bombsite and a famous long-distance sniper spot in the desert?",
+    "a": "Dust II",
+    "alt": [
+      "Dust 2",
+      "Dust Two"
+    ],
+    "d": "easy",
+    "m": "maps"
+  },
+  {
+    "q": "Which map is set in an underground nuclear facility?",
+    "a": "Nuke",
+    "d": "easy",
+    "m": "maps"
+  },
+  {
+    "q": "Which map is set in a village with a volcano?",
+    "a": "Inferno",
+    "d": "easy",
+    "m": "maps"
+  },
+  {
+    "q": "Which rifle is the standard weapon for the Terrorist team?",
+    "a": "AK-47",
+    "alt": [
+      "AK47",
+      "AK"
+    ],
+    "d": "easy",
+    "m": "weapons"
+  },
+  {
+    "q": "Which rifle is the standard weapon for the Counter-Terrorist team?",
+    "a": "M4A4",
+    "alt": [
+      "M4A1-S",
+      "M4"
+    ],
+    "d": "medium",
+    "m": "weapons",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the pistol with a silencer that is popular with Counter-Terrorists?",
+    "a": "USP-S",
+    "alt": [
+      "USP"
+    ],
+    "d": "hard",
+    "m": "weapons",
+    "verify": true
+  },
+  {
+    "q": "What must the Terrorists do to win a round in bomb defusal mode?",
+    "a": "Plant the bomb",
+    "alt": [
+      "plant the bomb",
+      "plant"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "What must the Counter-Terrorists do to stop the bomb?",
+    "a": "Defuse it",
+    "alt": [
+      "defuse the bomb",
+      "defuse"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "How many rounds must a team win to win a standard match with the first to 13 system?",
+    "a": "13",
+    "alt": [
+      "thirteen"
+    ],
+    "d": "medium",
+    "m": "gameplay",
+    "verify": true
+  },
+  {
+    "q": "What are Counter-Strike's biggest tournaments called?",
+    "a": "Majors",
+    "alt": [
+      "Major"
+    ],
+    "m": "history",
+    "verify": true,
+    "d": "hard"
+  }
+]

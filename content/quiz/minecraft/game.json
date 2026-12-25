@@ -1,0 +1,29 @@
+{
+  "id": "minecraft",
+  "name": "Minecraft",
+  "short": "Minecraft",
+  "developer": "Mojang Studios",
+  "categories": [
+    {
+      "id": "basics",
+      "label": "Basics and crafting"
+    },
+    {
+      "id": "mobs",
+      "label": "Mobs"
+    },
+    {
+      "id": "dimensions",
+      "label": "Dimensions and places"
+    },
+    {
+      "id": "history",
+      "label": "History and creators"
+    }
+  ],
+  "sources": [
+    "https://www.minecraft.net/",
+    "https://minecraft.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Mojang press assets need a usage check first. Mob and block details change with updates: keep questions to the core facts."
+}

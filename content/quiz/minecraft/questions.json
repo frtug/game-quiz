@@ -1,0 +1,106 @@
+[
+  {
+    "q": "Which company made Minecraft?",
+    "a": "Mojang Studios",
+    "alt": [
+      "Mojang"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "Who originally created Minecraft?",
+    "a": "Markus Persson",
+    "alt": [
+      "Notch",
+      "Markus Notch Persson"
+    ],
+    "d": "medium",
+    "m": "history"
+  },
+  {
+    "q": "In which year was Minecraft fully released to the public?",
+    "a": "2011",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the default player character?",
+    "a": "Steve",
+    "d": "easy",
+    "m": "basics"
+  },
+  {
+    "q": "Which hostile mob explodes when it gets close to a player?",
+    "a": "Creeper",
+    "d": "easy",
+    "m": "mobs"
+  },
+  {
+    "q": "What is the name of the boss that lives in the End dimension?",
+    "a": "Ender Dragon",
+    "alt": [
+      "The Ender Dragon",
+      "Ender dragon"
+    ],
+    "d": "easy",
+    "m": "mobs"
+  },
+  {
+    "q": "Which dimension is the fiery underworld reached through a portal made of obsidian?",
+    "a": "The Nether",
+    "alt": [
+      "Nether"
+    ],
+    "d": "easy",
+    "m": "dimensions"
+  },
+  {
+    "q": "What is the name of the dimension that is reached by throwing Eyes of Ender into a stronghold?",
+    "a": "The End",
+    "alt": [
+      "End"
+    ],
+    "d": "medium",
+    "m": "dimensions"
+  },
+  {
+    "q": "Which material is used to make a portal to the Nether?",
+    "a": "Obsidian",
+    "d": "easy",
+    "m": "basics"
+  },
+  {
+    "q": "Which neutral mob is a pig-like animal that can be ridden with a saddle?",
+    "a": "Pig",
+    "d": "easy",
+    "m": "mobs"
+  },
+  {
+    "q": "Which block type is used to make a bed from wool and planks?",
+    "a": "Wool",
+    "d": "medium",
+    "m": "basics",
+    "verify": true
+  },
+  {
+    "q": "Which mob is a skeleton-like archer that lives in the Nether?",
+    "a": "Wither Skeleton",
+    "alt": [
+      "Wither skeleton"
+    ],
+    "d": "hard",
+    "m": "mobs",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the redstone-like ingredient used for circuits?",
+    "a": "Redstone",
+    "alt": [
+      "Redstone dust"
+    ],
+    "d": "easy",
+    "m": "basics"
+  }
+]

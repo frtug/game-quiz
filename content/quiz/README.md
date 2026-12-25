@@ -9,9 +9,17 @@ Goal: a bank of quiz questions for the most-streamed games, so streamers can run
 | 1 | Resident Evil series | `re/` | 100 questions |
 | 2 | PUBG: Battlegrounds | `pubg/` | 100 questions |
 | 3 | Grand Theft Auto V | `gta5/` | 100 questions |
-| 4 | Grand Theft Auto VI | `gta6/` | 100 questions, marked for verification |
+| 4 | Grand Theft Auto VI | `gta6/` | 10 questions, marked for verification |
+| 5 | League of Legends | `lol/` | 11 questions, some marked verify |
+| 6 | Counter-Strike 2 | `cs2/` | 13 questions, some marked verify |
+| 7 | World of Warcraft | `wow/` | 14 questions, some marked verify |
+| 8 | VALORANT | `valorant/` | 14 questions, some marked verify |
+| 9 | Minecraft | `minecraft/` | 13 questions, some marked verify |
+| 10 | Path of Exile 2 | `poe2/` | 10 questions, most marked verify |
+| 11 | Mobile Legends: Bang Bang | `mlbb/` | 10 questions, most marked verify |
+| 12 | Free Fire | `freefire/` | 11 questions, most marked verify |
 
-The rest of the top 10 is not started. Before adding more games, confirm the list. Twitch category rankings change often, so use the live top list rather than a fixed guess.
+The top games in the list above were taken from public Twitch and YouTube Gaming rankings reported in December 2026 (Twitch: League of Legends, Counter-Strike, World of Warcraft, VALORANT, Minecraft, Path of Exile 2; YouTube: Mobile Legends, Free Fire). Dead by Daylight is also on the site with its own question bank. Rankings change often, so confirm the list before each new batch of games. Questions marked `verify` have not been checked against an official source yet.
 
 ## Question types and sources
 

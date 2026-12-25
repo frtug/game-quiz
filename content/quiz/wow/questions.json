@@ -1,0 +1,119 @@
+[
+  {
+    "q": "Which company develops World of Warcraft?",
+    "a": "Blizzard Entertainment",
+    "alt": [
+      "Blizzard"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "In which year was World of Warcraft released?",
+    "a": "2004",
+    "d": "medium",
+    "m": "history"
+  },
+  {
+    "q": "Which world is the main setting of World of Warcraft?",
+    "a": "Azeroth",
+    "d": "easy",
+    "m": "places"
+  },
+  {
+    "q": "Which two factions are the main player sides?",
+    "a": "Alliance and Horde",
+    "alt": [
+      "Horde and Alliance"
+    ],
+    "d": "easy",
+    "m": "factions"
+  },
+  {
+    "q": "Which orc leader is the first Warchief of the Horde in World of Warcraft?",
+    "a": "Thrall",
+    "d": "medium",
+    "m": "characters"
+  },
+  {
+    "q": "Who is the undead Lich King's former prince?",
+    "a": "Arthas",
+    "alt": [
+      "Arthas Menethil"
+    ],
+    "d": "easy",
+    "m": "characters"
+  },
+  {
+    "q": "Which expansion released in 2007 introduced the Blood Elves and Draenei?",
+    "a": "The Burning Crusade",
+    "alt": [
+      "Burning Crusade"
+    ],
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "Which expansion released in 2008 focused on the Lich King?",
+    "a": "Wrath of the Lich King",
+    "alt": [
+      "Wrath"
+    ],
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the city that is the capital of the Alliance's human kingdom?",
+    "a": "Stormwind",
+    "alt": [
+      "Stormwind City"
+    ],
+    "d": "easy",
+    "m": "places"
+  },
+  {
+    "q": "What is the name of the Horde's capital city?",
+    "a": "Orgrimmar",
+    "d": "easy",
+    "m": "places"
+  },
+  {
+    "q": "Which race are the Night Elves?",
+    "a": "Kaldorei",
+    "d": "hard",
+    "m": "factions",
+    "verify": true
+  },
+  {
+    "q": "Which Warcraft real-time strategy game came before World of Warcraft?",
+    "a": "Warcraft III",
+    "alt": [
+      "Warcraft 3"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "Which dragon flight is Alexstrasza the leader of?",
+    "a": "Red Dragonflight",
+    "alt": [
+      "Dragonflight",
+      "Red Dragon Flight"
+    ],
+    "d": "hard",
+    "m": "characters",
+    "verify": true
+  },
+  {
+    "q": "Which Night Elf druid is the brother of Illidan Stormrage?",
+    "a": "Malfurion Stormrage",
+    "alt": [
+      "Malfurion"
+    ],
+    "m": "characters",
+    "verify": true,
+    "d": "hard"
+  }
+]

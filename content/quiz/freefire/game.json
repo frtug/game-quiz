@@ -1,0 +1,29 @@
+{
+  "id": "freefire",
+  "name": "Free Fire",
+  "short": "Free Fire",
+  "developer": "Garena",
+  "categories": [
+    {
+      "id": "characters",
+      "label": "Characters"
+    },
+    {
+      "id": "weapons",
+      "label": "Weapons"
+    },
+    {
+      "id": "maps",
+      "label": "Maps and modes"
+    },
+    {
+      "id": "history",
+      "label": "History and publisher"
+    }
+  ],
+  "sources": [
+    "https://ff.garena.com/",
+    "https://freefire.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Garena press assets need a usage check first. Characters and weapons change with updates: keep questions to the core facts."
+}

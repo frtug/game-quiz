@@ -1,0 +1,92 @@
+[
+  {
+    "q": "Which company develops Path of Exile 2?",
+    "a": "Grinding Gear Games",
+    "alt": [
+      "GGG"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "Path of Exile 2 is a sequel to which game?",
+    "a": "Path of Exile",
+    "alt": [
+      "PoE",
+      "Path of Exile 1"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "Which class is a melee fighter with a shield named Warrior?",
+    "a": "Warrior",
+    "d": "easy",
+    "m": "classes",
+    "verify": true
+  },
+  {
+    "q": "Which class is a ranged bow-user in Path of Exile 2?",
+    "a": "Ranger",
+    "d": "easy",
+    "m": "classes",
+    "verify": true
+  },
+  {
+    "q": "Which class is a spell-caster who uses curses and hexes?",
+    "a": "Witch",
+    "d": "easy",
+    "m": "classes",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the currency that is used to reroll and improve items?",
+    "a": "Exalted Orb",
+    "alt": [
+      "Exalted orb"
+    ],
+    "d": "medium",
+    "m": "currency",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the world area that is the main setting of Path of Exile 2's story?",
+    "a": "Wraeclast",
+    "d": "medium",
+    "m": "places",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the currency that is used to change a rare item's modifiers?",
+    "a": "Chaos Orb",
+    "alt": [
+      "Chaos orb"
+    ],
+    "d": "medium",
+    "m": "currency",
+    "verify": true
+  },
+  {
+    "q": "Which type of game is Path of Exile 2 known for?",
+    "a": "Action role-playing",
+    "alt": [
+      "ARPG",
+      "action RPG",
+      "Action RPG"
+    ],
+    "d": "easy",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the mechanic where players pick passive skill nodes on a tree?",
+    "a": "Passive skill tree",
+    "alt": [
+      "Passive tree",
+      "Skill tree"
+    ],
+    "d": "medium",
+    "m": "classes",
+    "verify": true
+  }
+]

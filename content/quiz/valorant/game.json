@@ -1,0 +1,29 @@
+{
+  "id": "valorant",
+  "name": "VALORANT",
+  "short": "VALORANT",
+  "developer": "Riot Games",
+  "categories": [
+    {
+      "id": "agents",
+      "label": "Agents"
+    },
+    {
+      "id": "maps",
+      "label": "Maps"
+    },
+    {
+      "id": "gameplay",
+      "label": "Gameplay"
+    },
+    {
+      "id": "esports",
+      "label": "Esports and history"
+    }
+  ],
+  "sources": [
+    "https://playvalorant.com/",
+    "https://valorant.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Riot press assets need a usage check first. Agents and maps change with updates: keep questions to the core names."
+}

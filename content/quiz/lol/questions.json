@@ -1,0 +1,85 @@
+[
+  {
+    "q": "Which company develops League of Legends?",
+    "a": "Riot Games",
+    "alt": [
+      "Riot"
+    ],
+    "d": "easy",
+    "m": "esports"
+  },
+  {
+    "q": "In which year was League of Legends released?",
+    "a": "2009",
+    "d": "easy",
+    "m": "esports"
+  },
+  {
+    "q": "What is the main map called?",
+    "a": "Summoner's Rift",
+    "alt": [
+      "Summoners Rift"
+    ],
+    "d": "easy",
+    "m": "places"
+  },
+  {
+    "q": "How many players are on each team in the standard game mode?",
+    "a": "5",
+    "alt": [
+      "five"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "Which champion is known as the Dark Child?",
+    "a": "Annie",
+    "d": "medium",
+    "m": "champions",
+    "verify": true
+  },
+  {
+    "q": "Which champion is a yordle who is known as the Tiny Master of Evil?",
+    "a": "Teemo",
+    "d": "easy",
+    "m": "champions"
+  },
+  {
+    "q": "What is the name of the large monster that grants a team a powerful buff when defeated?",
+    "a": "Baron Nashor",
+    "alt": [
+      "Baron"
+    ],
+    "d": "medium",
+    "m": "gameplay",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the annual world championship for League of Legends?",
+    "a": "Worlds",
+    "alt": [
+      "League of Legends World Championship"
+    ],
+    "d": "easy",
+    "m": "esports"
+  },
+  {
+    "q": "Which champion is an ahri-like fox spirit from Ionia?",
+    "a": "Ahri",
+    "d": "easy",
+    "m": "champions"
+  },
+  {
+    "q": "What is the name of the gold currency earned in a match?",
+    "a": "Gold",
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "Which champion is a wind-swordsman known as the Unforgiven?",
+    "a": "Yasuo",
+    "d": "easy",
+    "m": "champions"
+  }
+]

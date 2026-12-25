@@ -1,0 +1,89 @@
+[
+  {
+    "q": "Which company publishes Free Fire?",
+    "a": "Garena",
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "What genre is Free Fire?",
+    "a": "Battle royale",
+    "alt": [
+      "Battle Royale"
+    ],
+    "d": "easy",
+    "m": "maps"
+  },
+  {
+    "q": "What is the name of the main island map in Free Fire?",
+    "a": "Bermuda",
+    "d": "medium",
+    "m": "maps",
+    "verify": true
+  },
+  {
+    "q": "Which map is a larger island that was added in later updates?",
+    "a": "Purgatory",
+    "d": "hard",
+    "m": "maps",
+    "verify": true
+  },
+  {
+    "q": "What word is shouted as the winning call at the end of a match?",
+    "a": "Booyah",
+    "alt": [
+      "Booyah!"
+    ],
+    "d": "easy",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "How many players are in a standard battle royale match?",
+    "a": "50",
+    "alt": [
+      "fifty"
+    ],
+    "d": "medium",
+    "m": "maps",
+    "verify": true
+  },
+  {
+    "q": "Which character is known for a healing ability and is a gamer named Moco?",
+    "a": "Moco",
+    "d": "hard",
+    "m": "characters",
+    "verify": true
+  },
+  {
+    "q": "Which character's name is Shani?",
+    "a": "Shani",
+    "d": "hard",
+    "m": "characters",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the currency players buy with in Free Fire?",
+    "a": "Diamonds",
+    "alt": [
+      "Diamond"
+    ],
+    "d": "easy",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "In which year was Free Fire released?",
+    "a": "2017",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the match mode where players fight in squads of four?",
+    "a": "Squad",
+    "d": "easy",
+    "m": "maps",
+    "verify": true
+  }
+]

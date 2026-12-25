@@ -1,0 +1,29 @@
+{
+  "id": "poe2",
+  "name": "Path of Exile 2",
+  "short": "PoE 2",
+  "developer": "Grinding Gear Games",
+  "categories": [
+    {
+      "id": "classes",
+      "label": "Classes"
+    },
+    {
+      "id": "currency",
+      "label": "Currency and items"
+    },
+    {
+      "id": "places",
+      "label": "Places and bosses"
+    },
+    {
+      "id": "history",
+      "label": "History and developer"
+    }
+  ],
+  "sources": [
+    "https://www.pathofexile.com/",
+    "https://www.poe2wiki.net/ (wiki, check licence)"
+  ],
+  "images": "No picture questions yet. Grinding Gear Games press assets need a usage check first. Classes and currency change often: keep questions to the core facts."
+}

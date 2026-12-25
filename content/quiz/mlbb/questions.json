@@ -1,0 +1,83 @@
+[
+  {
+    "q": "Which company develops Mobile Legends: Bang Bang?",
+    "a": "Moonton",
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "How many players are on each team in a standard match?",
+    "a": "5",
+    "alt": [
+      "five"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "What is the name of the main battlefield map?",
+    "a": "Land of Dawn",
+    "d": "medium",
+    "m": "maps",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the large neutral monster that grants a team a buff?",
+    "a": "Lord",
+    "alt": [
+      "Lord",
+      "Lord (Dragon)"
+    ],
+    "d": "medium",
+    "m": "maps",
+    "verify": true
+  },
+  {
+    "q": "What type of game is Mobile Legends: Bang Bang?",
+    "a": "Multiplayer online battle arena",
+    "alt": [
+      "MOBA"
+    ],
+    "d": "medium",
+    "m": "gameplay",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the in-game currency used to buy heroes and skins?",
+    "a": "Diamonds",
+    "alt": [
+      "Diamond"
+    ],
+    "d": "easy",
+    "m": "gameplay",
+    "verify": true
+  },
+  {
+    "q": "Which company is the parent company of Moonton, the developer of Mobile Legends?",
+    "a": "ByteDance",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "In which year was Mobile Legends: Bang Bang first released?",
+    "a": "2016",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the defensive structure that each team must destroy to win?",
+    "a": "Tower",
+    "d": "easy",
+    "m": "gameplay",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the role where a hero focuses on dealing damage from long range?",
+    "a": "Marksman",
+    "d": "easy",
+    "m": "heroes",
+    "verify": true
+  }
+]

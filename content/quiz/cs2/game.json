@@ -1,0 +1,29 @@
+{
+  "id": "cs2",
+  "name": "Counter-Strike 2",
+  "short": "CS2",
+  "developer": "Valve",
+  "categories": [
+    {
+      "id": "maps",
+      "label": "Maps"
+    },
+    {
+      "id": "weapons",
+      "label": "Weapons"
+    },
+    {
+      "id": "gameplay",
+      "label": "Gameplay and rules"
+    },
+    {
+      "id": "history",
+      "label": "History and esports"
+    }
+  ],
+  "sources": [
+    "https://www.counter-strike.net/cs2",
+    "https://counterstrike.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Valve press assets need a usage check first. Map pool and weapon stats change with updates: keep questions to the core names."
+}
