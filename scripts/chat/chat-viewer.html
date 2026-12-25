@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chat viewer (Twitch + YouTube)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #0b1020; color: #e5e7eb; }
+  header { padding: 12px 16px; background: #111827; border-bottom: 1px solid #1f2937; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 12px; color: #9ca3af; }
+  input { background: #0b1020; color: #e5e7eb; border: 1px solid #374151; border-radius: 6px; padding: 7px 9px; min-width: 180px; }
+  button { background: #2563eb; color: white; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+  button.stop { background: #b91c1c; }
+  #status { width: 100%; font-size: 13px; color: #9ca3af; }
+  #log { padding: 12px 16px; }
+  .row { padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; background: #111827; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+  .tw { background: #7c3aed; color: white; }
+  .yt { background: #dc2626; color: white; }
+  .name { font-weight: 700; margin-right: 6px; }
+  .quiz { border: 1px solid #22c55e; background: rgba(34, 197, 94, 0.12); }
+</style>
+</head>
+<body>
+<header>
+  <label>Twitch channel
+    <input id="tw" placeholder="your_channel" autocomplete="off" />
+  </label>
+  <label>YouTube API key
+    <input id="ytKey" type="password" placeholder="AIza..." autocomplete="off" />
+  </label>
+  <label>YouTube handle or channel id
+    <input id="ytChan" placeholder="@yourname or UC..." autocomplete="off" />
+  </label>
+  <button id="start">Start</button>
+  <button id="stop" class="stop" disabled>Stop</button>
+  <div id="status">Enter a Twitch channel and/or a YouTube key and channel, then press Start. Keys stay in this page only.</div>
+</header>
+<main id="log"></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const log = $("log");
+const statusEl = $("status");
+let twWs = null;
+let ytRun = 0; // bumps on stop so old YouTube loops exit
+let twRetry = null;
+let running = false;
+
+function setStatus(text) { statusEl.textContent = text; }
+
+// Adds one chat line to the page, newest at the bottom. Text is set with textContent, so chat cannot inject HTML.
+function show(source, name, text) {
+  const row = document.createElement("div");
+  row.className = "row" + (/!quiz\b/i.test(text) ? " quiz" : "");
+  const tag = document.createElement("span");
+  tag.className = "tag " + (source === "Twitch" ? "tw" : "yt");
+  tag.textContent = source === "Twitch" ? "TW" : "YT";
+  const who = document.createElement("span");
+  who.className = "name";
+  who.textContent = name;
+  const msg = document.createElement("span");
+  msg.textContent = text;
+  row.append(tag, who, msg);
+  log.appendChild(row);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+// Twitch: anonymous read-only IRC over websocket. Same login the bridge used before (no token needed).
+function startTwitch(channel) {
+  if (!channel) return;
+  const connect = () => {
+    if (!running) return;
+    const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+    twWs = ws;
+    ws.onopen = () => {
+      ws.send("CAP REQ :twitch.tv/tags");
+      ws.send("PASS SCHMOOPIIE");
+      ws.send("NICK justinfan" + Math.floor(10000 + Math.random() * 80000));
+      ws.send("JOIN #" + channel.toLowerCase());
+      setStatus("Twitch: connected, reading #" + channel + ".");
+    };
+    ws.onmessage = (event) => {
+      for (const line of String(event.data).split("\r\n")) {
+        if (!line) continue;
+        if (line.startsWith("PING")) { ws.send("PONG :tmi.twitch.tv"); continue; }
+        let rest = line;
+        const tags = {};
+        if (rest.startsWith("@")) {
+          const space = rest.indexOf(" ");
+          for (const pair of rest.slice(1, space).split(";")) {
+            const eq = pair.indexOf("=");
+            if (eq > 0) tags[pair.slice(0, eq)] = pair.slice(eq + 1);
+          }
+          rest = rest.slice(space + 1);
+        }
+        const m = rest.match(/^:([^!]+)!\S+ PRIVMSG #\S+ :(.*)$/);
+        if (m) show("Twitch", tags["display-name"] || m[1], m[2]);
+      }
+    };
+    ws.onclose = () => {
+      if (!running) return;
+      setStatus("Twitch: connection closed, reconnecting in 5 seconds.");
+      twRetry = setTimeout(connect, 5000);
+    };
+    ws.onerror = () => {};
+  };
+  connect();
+}
+
+// YouTube: find the live stream, then poll its live chat with the Data API.
+const YT = "https://www.googleapis.com/youtube/v3";
+async function ytGet(path, key) {
+  const res = await fetch(YT + "/" + path + "&key=" + encodeURIComponent(key));
+  const data = await res.json();
+  if (data.error) throw new Error("YouTube: " + data.error.message);
+  return data;
+}
+
+async function startYouTube(key, chan, run) {
+  if (!key || !chan) return;
+  let channelId = chan.startsWith("UC") ? chan : null;
+  if (!channelId) {
+    const handle = chan.startsWith("@") ? chan : "@" + chan;
+    const d = await ytGet("channels?part=id&forHandle=" + encodeURIComponent(handle), key);
+    channelId = d.items?.[0]?.id ?? null;
+    if (!channelId) throw new Error("YouTube: no channel found for " + handle);
+  }
+  // Wait for a live stream, checking once a minute.
+  let chatId = null;
+  while (!chatId && run === ytRun) {
+    setStatus("YouTube: looking for a live stream on " + chan + "...");
+    const s = await ytGet("search?part=id&channelId=" + channelId + "&eventType=live&type=video&maxResults=1", key);
+    const videoId = s.items?.[0]?.id?.videoId;
+    if (videoId) {
+      const v = await ytGet("videos?part=liveStreamingDetails&id=" + videoId, key);
+      chatId = v.items?.[0]?.liveStreamingDetails?.activeLiveChatId ?? null;
+      if (chatId) setStatus("YouTube: reading live chat for video " + videoId + ".");
+    }
+    if (!chatId) await new Promise((r) => setTimeout(r, 60000));
+  }
+  let pageToken = "";
+  while (run === ytRun) {
+    const d = await ytGet(
+      "liveChat/messages?part=snippet,authorDetails&liveChatId=" + chatId + (pageToken ? "&pageToken=" + pageToken : ""),
+      key
+    );
+    for (const item of d.items ?? []) {
+      if (item.snippet?.type !== "textMessageEvent") continue;
+      show("YouTube", item.authorDetails?.displayName ?? "viewer", item.snippet.displayMessage ?? "");
+    }
+    pageToken = d.nextPageToken ?? "";
+    await new Promise((r) => setTimeout(r, Math.max(d.pollingIntervalMillis ?? 2000, 2000)));
+  }
+}
+
+$("start").onclick = () => {
+  if (running) return;
+  running = true;
+  ytRun++;
+  const run = ytRun;
+  $("start").disabled = true;
+  $("stop").disabled = false;
+  const tw = $("tw").value.trim().replace(/^#/, "");
+  const key = $("ytKey").value.trim();
+  const chan = $("ytChan").value.trim();
+  if (!tw && !(key && chan)) {
+    setStatus("Enter a Twitch channel, or a YouTube key and channel.");
+    running = false;
+    $("start").disabled = false;
+    $("stop").disabled = true;
+    return;
+  }
+  if (tw) startTwitch(tw);
+  if (key && chan) {
+    startYouTube(key, chan, run).catch((err) => setStatus(err.message));
+  }
+};
+
+$("stop").onclick = () => {
+  running = false;
+  ytRun++;
+  if (twRetry) clearTimeout(twRetry);
+  if (twWs) twWs.close();
+  twWs = null;
+  $("start").disabled = false;
+  $("stop").disabled = true;
+  setStatus("Stopped.");
+};
+</script>
+</body>
+</html>
