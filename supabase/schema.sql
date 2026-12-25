@@ -277,3 +277,17 @@ create policy "login_events_select_own_or_admin" on public.auth_login_events
 --   where user_id = '<user uuid>' order by created_at desc;
 --   -- count of logins per site
 --   select app_host, event, count(*) from public.auth_login_events group by 1, 2 order by 3 desc;
+
+-- Each streamer's StreamElements overlay token, used by their quiz page to read chat.
+-- Only the owner can read or change their own row. The overlay pages never read this table.
+create table if not exists public.streamelements_connections (
+  owner_id      uuid primary key references auth.users (id) on delete cascade,
+  overlay_token text not null check (length(overlay_token) between 10 and 2000),
+  updated_at    timestamptz not null default now()
+);
+
+alter table public.streamelements_connections enable row level security;
+
+drop policy if exists "se_connections_owner" on public.streamelements_connections;
+create policy "se_connections_owner" on public.streamelements_connections
+  for all using (auth.uid() = owner_id) with check (auth.uid() = owner_id);

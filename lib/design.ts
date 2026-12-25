@@ -107,7 +107,7 @@ export type OverlayValues = Record<string, string | number>;
 // Values the overlay shows for the current quiz state. Winner and timer come from the page.
 export function overlayValues(
   state: OverlayState,
-  extra: { winner?: string; showAnswer: boolean; timeUp: boolean; secondsLeft: number }
+  extra: { winner?: string; showAnswer: boolean; timeUp: boolean; secondsLeft: number; chatOn?: boolean }
 ): OverlayValues {
   const live = state.status === "running" || state.status === "revealed";
   const hintAt = (i: number) => (i < state.hints.length ? state.hints[i] : "");
@@ -127,8 +127,10 @@ export function overlayValues(
     timer: state.status === "running" ? Math.ceil(extra.secondsLeft) : "",
     timer_pct: state.status === "running" ? pct : "",
     winner: extra.winner ?? "",
+    // "off" when the streamer has no chat connected: the overlay then shows no winner.
+    chat: extra.chatOn === false ? "off" : "on",
     // Chat instruction shown while the question runs.
-    cta: state.status === "running" ? "Type !quiz <answer> in chat" : "",
+    cta: state.status === "running" && extra.chatOn !== false ? "Type !quiz <answer> in chat" : "",
     answer: extra.showAnswer ? state.answer ?? "" : "",
     answer_label: extra.timeUp || state.timedOut ? "Time's up" : "Answer",
     answer_image: extra.showAnswer ? state.answerImage ?? "" : "",

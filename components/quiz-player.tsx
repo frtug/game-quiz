@@ -29,6 +29,7 @@ type Props = {
   bank: Question[];
   settings: QuizSettings;
   sendToOverlay: boolean;
+  chatEnabled: boolean; // the streamer has connected chat; without it the overlay shows no winner
   publish: (state: OverlayState) => Promise<void>;
   onRound: (round: { roundId: string; answer: string | null; revealed: boolean }) => void;
   active: boolean;
@@ -46,7 +47,7 @@ function hintsDue(elapsed: number, total: number, seconds: number) {
   return due;
 }
 
-export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish, onRound, active, onOpenFilters }: Props) {
+export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, chatEnabled, publish, onRound, active, onOpenFilters }: Props) {
   const toast = useToast();
   const [ps, setPs] = useState<PlayState>(INITIAL);
   const [pickOpen, setPickOpen] = useState(false);
@@ -103,11 +104,11 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   // Mirror the quiz to the OBS overlay whenever something discrete changes.
   useEffect(() => {
     if (!sendToOverlay) return;
-    publish(buildOverlayState(ps, game, mode, settings.seconds, overlayArt)).catch((err) =>
+    publish(buildOverlayState(ps, game, mode, settings.seconds, overlayArt, chatEnabled)).catch((err) =>
       toast(err instanceof Error ? err.message : "Could not update overlay", "error")
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- publish only on discrete changes
-  }, [sendToOverlay, ps.status, ps.index, ps.hintsShown, ps.endAt, ps.timedOut]);
+  }, [sendToOverlay, chatEnabled, ps.status, ps.index, ps.hintsShown, ps.endAt, ps.timedOut]);
 
   function begin(list: Question[], index: number) {
     setPs({
@@ -333,7 +334,14 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, publish,
   );
 }
 
-function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, seconds: number, answerImage: string): OverlayState {
+function buildOverlayState(
+  ps: PlayState,
+  game: Game,
+  mode: GameMode | null,
+  seconds: number,
+  answerImage: string,
+  chatEnabled: boolean
+): OverlayState {
   const q = ps.queue[ps.index];
   const live = (ps.status === "running" || ps.status === "revealed") && !!q;
   const noun = q ? game.modes.find((m) => m.id === q.mode)?.noun ?? "answer" : "answer";
@@ -354,6 +362,7 @@ function buildOverlayState(ps: PlayState, game: Game, mode: GameMode | null, sec
     timedOut: ps.timedOut,
     answer: (ps.status === "running" || ps.status === "revealed") && q ? q.answer : null,
     answerImage,
+    chatEnabled,
     updatedAt: Date.now(),
   };
 }

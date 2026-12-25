@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { answerFromChat, openStreamElements, toGuess } from "@/lib/chat";
 import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
-import { isCloud, listMyQuestions, listQuestions, markRoundAnswers, publishOverlay } from "@/lib/store";
+import { fetchChatToken, isCloud, listMyQuestions, listQuestions, markRoundAnswers, publishOverlay, submitGuess } from "@/lib/store";
 import { useStoredState } from "@/lib/use-stored-state";
 import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth, useToast } from "./providers";
@@ -35,6 +36,39 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const library = useLibrary();
   const [round, setRound] = useState<{ roundId: string; answer: string | null; revealed: boolean }>({ roundId: "", answer: null, revealed: false });
   const markedRound = useRef("");
+
+  // The streamer's chat connection (their StreamElements overlay token). Null when they have not connected chat.
+  const [chatToken, setChatToken] = useState<string | null>(null);
+  const roundRef = useRef(round);
+  const seenChat = useRef(new Set<string>());
+  useEffect(() => {
+    roundRef.current = round;
+  }, [round]);
+  useEffect(() => {
+    if (!user || !isCloud) return setChatToken(null);
+    fetchChatToken(user.id).then(setChatToken).catch(() => setChatToken(null));
+  }, [user]);
+  // While a question runs, "!quiz <answer>" from chat is saved as a guess for that question. Repeats are skipped.
+  useEffect(() => {
+    if (!chatToken || !user || !isCloud) return;
+    return openStreamElements(
+      chatToken,
+      (msg) => {
+        const r = roundRef.current;
+        if (!r.roundId || !r.answer || r.revealed) return;
+        const answer = answerFromChat(msg.text);
+        const guess = answer ? toGuess(msg.name, answer) : null;
+        if (!guess) return;
+        const key = `${r.roundId}|${guess.name}|${guess.guess.toLowerCase()}`;
+        if (seenChat.current.has(key)) return;
+        seenChat.current.add(key);
+        submitGuess(user.id, r.roundId, guess.name, guess.guess).catch((err) =>
+          toast(err instanceof Error ? err.message : "Could not save a chat answer", "error")
+        );
+      },
+      () => {}
+    );
+  }, [chatToken, user, toast]);
 
   // When a question is revealed, the first correct chat answer from each person gets its point award.
   useEffect(() => {
@@ -124,6 +158,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
             bank={bank}
             settings={settings}
             sendToOverlay={sendToOverlay}
+            chatEnabled={!!chatToken}
             publish={publish}
             active={tab === "play"}
             onRound={setRound}

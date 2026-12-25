@@ -122,7 +122,7 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
 
           <div className="overlay-result">
             {/* Winner appears only after the reveal: party popper, the name, and a short confetti burst. */}
-            <div className={`overlay-winner${values.answer ? " is-visible" : ""}${values.answer && !values.winner ? " is-none" : ""}`}>
+            <div className={`overlay-winner${values.answer && values.chat !== "off" ? " is-visible" : ""}${values.answer && !values.winner ? " is-none" : ""}`}>
               {values.answer && values.winner ? (
                 <span className="winner-name">
                   <span className="party" aria-hidden="true">🎉</span>
@@ -133,7 +133,7 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
                     ))}
                   </span>
                 </span>
-              ) : values.answer ? (
+              ) : values.answer && values.chat !== "off" ? (
                 "No winner"
               ) : (
                 "\u00a0"

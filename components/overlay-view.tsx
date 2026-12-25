@@ -9,6 +9,8 @@ import { OverlayScene } from "./overlay-scene";
 
 // How long the reveal panel stays on screen once the timer has ended.
 const REVEAL_MS = 9000;
+// With no chat connected, the answer stays on screen this long, then the overlay clears.
+const ANSWER_ONLY_MS = 8000;
 // When the answers that did not match fade out, and when the winner pops in (both after the list appears).
 const FILTER_AT_MS = 2600;
 const WINNER_AT_MS = 3200;
@@ -199,9 +201,19 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   }
 
   // While the question runs, show it with the !quiz instruction.
+  // Without a chat connection the overlay shows only the question and the answer: no !quiz prompt and no winner.
+  const chatOn = state.chatEnabled !== false;
   if (!shownRevealed) {
     const left = state.status === "running" ? Math.max(0, (state.endAt - now) / 1000) : 0;
-    const values = overlayValues(state, { showAnswer: false, timeUp: false, secondsLeft: left });
+    const values = overlayValues(state, { showAnswer: false, timeUp: false, secondsLeft: left, chatOn });
+    return <OverlayScene design={design} values={values} leaving={false} />;
+  }
+
+  // Timer ended with no chat connected: show the answer for a few seconds, then clear.
+  if (!chatOn) {
+    const sinceAnswer = revealedAt > 0 ? now - revealedAt : 0;
+    if (sinceAnswer > ANSWER_ONLY_MS) return <div className="overlay-empty" />;
+    const values = overlayValues(state, { showAnswer: true, timeUp, secondsLeft: 0, chatOn: false });
     return <OverlayScene design={design} values={values} leaving={false} />;
   }
 

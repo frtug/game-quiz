@@ -39,6 +39,8 @@ export type OverlayState = {
   // Sent from the start of the round, but only shown once revealed (or when the overlay's own timer ends).
   answer: string | null;
   answerImage?: string; // official picture of the answer, shown once revealed
+  // false when the streamer has no chat connected: the overlay then shows the answer without a winner.
+  chatEnabled?: boolean;
   updatedAt: number;
 };
 

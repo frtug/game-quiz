@@ -441,3 +441,30 @@ export function subscribeDesign(ownerId: string, cb: (design: unknown) => void) 
     sb.removeChannel(channel);
   };
 }
+
+// The streamer's StreamElements overlay token. Only the signed-in owner can read or change it (row-level security).
+const CHAT_CONNECTIONS = "streamelements_connections";
+
+export async function fetchChatToken(ownerId: string): Promise<string | null> {
+  const sb = getSupabase();
+  if (!sb || !ownerId) return null;
+  const { data, error } = await sb.from(CHAT_CONNECTIONS).select("overlay_token").eq("owner_id", ownerId).maybeSingle();
+  if (error) throw error;
+  return (data?.overlay_token as string) ?? null;
+}
+
+export async function saveChatToken(ownerId: string, token: string) {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Supabase is not configured.");
+  const { error } = await sb
+    .from(CHAT_CONNECTIONS)
+    .upsert({ owner_id: ownerId, overlay_token: token.trim(), updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+export async function removeChatToken(ownerId: string) {
+  const sb = getSupabase();
+  if (!sb) throw new Error("Supabase is not configured.");
+  const { error } = await sb.from(CHAT_CONNECTIONS).delete().eq("owner_id", ownerId);
+  if (error) throw error;
+}
