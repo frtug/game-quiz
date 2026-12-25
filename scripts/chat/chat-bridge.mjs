@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Chat bridge: reads Twitch and YouTube live chat and saves each message as a guess for the live question.
+// Chat bridge: reads Twitch, YouTube and StreamElements live chat and saves each message as a guess for the live question.
 // Run it on the streamer's computer while live. Needs Node 22 or newer (built-in WebSocket and fetch).
 // From the project folder:
 //   node --env-file-if-exists=.env.local scripts/chat/chat-bridge.mjs
@@ -15,9 +15,12 @@
 //   YOUTUBE_HANDLE          your YouTube handle (for example @yourname), used to find your live stream
 //   YOUTUBE_CHANNEL_ID      or your channel id (starts with UC); either one works
 //   YOUTUBE_VIDEO_ID        optional, only if you want to pick a specific stream
+//   STREAMELEMENTS_JWT      optional, your StreamElements JWT (dashboard > avatar > your channel > copy token).
+//                           Reads the unified chat feed for every platform linked to that StreamElements account.
+//   STREAMELEMENTS_CHANNEL_ID  optional, your StreamElements channel id; the token already identifies the channel.
 //
 // Only "!quiz <answer>" messages sent while a question is running count. Scoring happens in the quiz page at reveal.
-import { answerFromChat, parseTwitchLine, toGuess } from "./chat-lib.mjs";
+import { answerFromChat, parseStreamElementsFrame, parseTwitchLine, toGuess } from "./chat-lib.mjs";
 
 const env = process.env;
 const OWNER = env.QC_OWNER_ID;
@@ -28,8 +31,8 @@ if (!OWNER || !SB_URL || !SB_KEY) {
   console.error("Set QC_OWNER_ID, QC_SUPABASE_URL and QC_SUPABASE_ANON_KEY first (see the top of this file).");
   process.exit(1);
 }
-if (!env.TWITCH_CHANNEL && !env.YOUTUBE_API_KEY) {
-  console.error("Set TWITCH_CHANNEL and/or YOUTUBE_API_KEY (with YOUTUBE_CHANNEL_ID or YOUTUBE_HANDLE).");
+if (!env.TWITCH_CHANNEL && !env.YOUTUBE_API_KEY && !env.STREAMELEMENTS_JWT) {
+  console.error("Set TWITCH_CHANNEL, YOUTUBE_API_KEY (with YOUTUBE_CHANNEL_ID or YOUTUBE_HANDLE) and/or STREAMELEMENTS_JWT.");
   process.exit(1);
 }
 
@@ -155,8 +158,44 @@ async function connectYouTube(apiKey) {
   }
 }
 
+// StreamElements: one websocket for every platform linked to your StreamElements account. Subscribes to the
+// unified channel.chat topic (scope overlays:read). The token is sent only in the subscribe frame, never logged.
+const SE_URL = "wss://astro.streamelements.com/";
+function connectStreamElements(token) {
+  const ws = new WebSocket(SE_URL);
+  ws.onmessage = (event) => {
+    let frame;
+    try {
+      frame = JSON.parse(String(event.data));
+    } catch {
+      return;
+    }
+    if (frame.type === "welcome") {
+      const data = { topic: "channel.chat", token, token_type: "jwt" };
+      if (env.STREAMELEMENTS_CHANNEL_ID) data.room = env.STREAMELEMENTS_CHANNEL_ID;
+      ws.send(JSON.stringify({ type: "subscribe", nonce: crypto.randomUUID(), data }));
+      console.log("StreamElements: subscribing to chat");
+    } else if (frame.type === "response") {
+      if (frame.error) console.error("StreamElements error:", frame.error, frame.data?.message ?? "");
+      else console.log("StreamElements: subscribed to chat");
+    } else if (frame.type === "reconnect") {
+      // Server is restarting; the close handler below reconnects.
+      ws.close();
+    } else {
+      const msg = parseStreamElementsFrame(frame);
+      if (msg) saveMessage(msg.name, msg.text).catch((err) => console.error(err.message));
+    }
+  };
+  ws.onclose = () => {
+    console.error("StreamElements connection closed; reconnecting in 5 seconds.");
+    setTimeout(() => connectStreamElements(token), 5000);
+  };
+  ws.onerror = () => {};
+}
+
 await watchRound();
 if (env.TWITCH_CHANNEL) connectTwitch(env.TWITCH_CHANNEL);
+if (env.STREAMELEMENTS_JWT) connectStreamElements(env.STREAMELEMENTS_JWT);
 if (env.YOUTUBE_API_KEY) {
   connectYouTube(env.YOUTUBE_API_KEY).catch((err) => console.error(err.message));
 }

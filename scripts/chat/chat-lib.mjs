@@ -21,6 +21,19 @@ export function parseTwitchLine(line) {
   return { type: "message", name, text: match[2] };
 }
 
+// StreamElements Astro websocket frame → { type: "message", name, text } | null.
+// Only "channel.chat" message events count (the unified feed for Twitch, YouTube, Kick and X).
+// Deletes, bans and welcome/response frames return null.
+export function parseStreamElementsFrame(frame) {
+  if (frame?.type !== "message" || frame.topic !== "channel.chat") return null;
+  const event = frame.data;
+  if (event?.event !== "message") return null;
+  const name = event.author?.name || event.author?.login;
+  const text = event.text;
+  if (!name || typeof text !== "string") return null;
+  return { type: "message", name, text, provider: event.provider };
+}
+
 // Clean up one chat message into a guess that fits quiz_guesses (name 1-24, guess 1-80 characters).
 export function toGuess(name, text) {
   const cleanName = String(name ?? "").replace(/\s+/g, " ").trim().slice(0, 24);
