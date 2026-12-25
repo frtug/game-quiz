@@ -4,6 +4,7 @@ import { Providers } from "@/components/providers";
 import { SITE, siteUrl } from "@/lib/site";
 import { SiteFooter } from "@/components/site-footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Analytics } from "@vercel/analytics/next";
 
 const base = siteUrl();
 
@@ -74,6 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <SiteFooter />
         </Providers>
         <SpeedInsights />
+        <Analytics />
       </body>
     </html>
   );
