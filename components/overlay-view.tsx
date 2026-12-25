@@ -14,26 +14,26 @@ const LEAVE_MS = 400;
 // How long the top chat answers stay on screen after the question has cleared.
 const POP_MS = 7000;
 
-// Up to three players for the question: correct answers first, then the rest, each in the order they answered.
-function topAnswers(guesses: Guess[]): Guess[] {
+// The players who got the question right, in the order they answered, one entry per player, up to five.
+// The first of them is the winner shown at reveal.
+function correctAnswers(guesses: Guess[]): Guess[] {
   const seen = new Set<string>();
-  const ordered = [...guesses.filter((g) => g.correct), ...guesses.filter((g) => !g.correct)];
   const out: Guess[] = [];
-  for (const g of ordered) {
-    if (seen.has(g.name)) continue;
+  for (const g of guesses) {
+    if (!g.correct || seen.has(g.name)) continue;
     seen.add(g.name);
     out.push(g);
-    if (out.length === 3) break;
+    if (out.length === 5) break;
   }
   return out;
 }
 
-// Top chat answers after the question clears. Each row pops in one after another.
+// The correct answers after the question clears. Each row pops in one after another.
 function Top3Pop({ rows }: { rows: Guess[] }) {
   return (
     <div className="overlay-stage">
-      <div className="top3-pop" aria-label="Chat answers">
-        <p className="top3-eyebrow">Chat answers</p>
+      <div className="top3-pop" aria-label="Correct answers">
+        <p className="top3-eyebrow">Got it</p>
         <ol>
           {rows.map((g, i) => (
             <li key={g.id} className={`top3-row${g.correct ? " is-correct" : ""}`} style={{ animationDelay: `${i * 350}ms` }}>
@@ -164,7 +164,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
 
   // Sequence after a reveal: answer and winner show, the question clears, then the top chat answers pop in.
   const winner = guesses.find((g) => g.correct) ?? null;
-  const top = topAnswers(guesses);
+  const top = correctAnswers(guesses);
   const sinceReveal = shownRevealed && revealedAt > 0 ? now - revealedAt : 0;
   const leaving = sinceReveal > ANSWER_VISIBLE_MS;
   if (sinceReveal > ANSWER_VISIBLE_MS + LEAVE_MS) {
