@@ -120,7 +120,9 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
           )}
 
           <div className="overlay-result">
-            <div className={`overlay-winner${values.winner ? " is-visible" : ""}`}>{values.winner ? `✓ ${values.winner} got it` : "\u00a0"}</div>
+            <div className={`overlay-winner${values.winner || values.answer ? " is-visible" : ""}${values.winner ? "" : " is-none"}`}>
+              {values.winner ? `✓ ${values.winner} got it` : values.answer ? "No winner" : "\u00a0"}
+            </div>
             <div
               className={`overlay-answer${values.answer ? " is-visible" : ""}`}
               style={{ borderColor: design.text.answer, background: hexToRgba(design.text.answer, 0.2) }}

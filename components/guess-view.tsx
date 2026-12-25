@@ -114,10 +114,13 @@ export function GuessView({ ownerId }: { ownerId: string }) {
         )}
 
         {state.status === "revealed" && state.answer && !winner && (
-          <div className="answer">
-            <span className="label">Answer</span>
-            <strong>{state.answer}</strong>
-          </div>
+          <>
+            <p className="no-winner">No winner</p>
+            <div className="answer">
+              <span className="label">Answer</span>
+              <strong>{state.answer}</strong>
+            </div>
+          </>
         )}
 
         {state.status === "running" && (

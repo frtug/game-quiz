@@ -2,12 +2,47 @@
 // person in a question scores. Wrong answers cost nothing.
 export const POINTS_PER_CORRECT = 10;
 
-// Letters and digits only, so "Leon S. Kennedy" and "leon s kennedy" match.
-export const normalizeAnswer = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+// Words of a text in lower case, accents removed, punctuation and spaces dropped.
+// "Leon S. Kennedy" → ["leon", "s", "kennedy"]; "Pokémon" → ["pokemon"].
+const words = (s: string) =>
+  String(s ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
 
+// Letters and digits only, so "Leon S. Kennedy" and "leon s kennedy" match.
+export const normalizeAnswer = (s: string) => words(s).join("");
+
+// Levenshtein distance: how many single-letter edits turn one string into the other.
+export function editDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+// Typos allowed for an answer of this length: none for very short answers, so "ada" does not match "ana".
+export const allowedTypos = (length: number) => (length <= 4 ? 0 : length <= 9 ? 1 : 2);
+
+const closeTo = (guess: string, target: string) => editDistance(guess, target) <= allowedTypos(target.length);
+
+// Fuzzy match: the whole answer with small typos, or any long word of the answer on its own (a surname, say).
+// "Leon Kenedy" matches "Leon Kennedy"; "Kennedy" matches "Leon Kennedy"; "Leon" alone does not.
 export function isCorrectGuess(guess: string, answer: string): boolean {
+  const g = normalizeAnswer(guess);
   const target = normalizeAnswer(answer);
-  return target.length > 0 && normalizeAnswer(guess) === target;
+  if (!g || !target) return false;
+  if (closeTo(g, target)) return true;
+  return words(answer).some((w) => w.length >= 5 && closeTo(g, w));
 }
 
 export type CorrectAnswer = { name: string; roundId: string; createdAt: string };
