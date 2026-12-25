@@ -1275,3 +1275,6 @@ html.is-overlay, html.is-overlay body { font-family: "Inter Variable", Inter, sy
 .top3-guess { color: #e2e8f0; }
 .reveal-answer { font-size: 20px; color: #e2e8f0; }
 .overlay-cta { font-size: 24px; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7); }
+
+.footer-link { display: inline-flex; align-items: center; gap: 6px; }
+.footer-icon { flex: none; }
