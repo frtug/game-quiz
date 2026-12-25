@@ -6,6 +6,7 @@ import { GAMES, type Game } from "@/lib/config";
 import { listQuestions } from "@/lib/store";
 import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth } from "./providers";
+import { GameCover } from "./game-cover";
 
 
 // Streamer dashboard: pick a game to go live and see how many questions each game has.
@@ -63,7 +64,7 @@ function DashGame({ game, library, count }: { game: Game; library: ReturnType<ty
   return (
     <article className={`dash-card${live ? "" : " is-disabled"}`} style={{ ["--accent" as string]: game.accent }}>
       <div className="dash-art">
-        {art.length === 0 && <img className="game-cover" src={`/games/${game.id}.svg`} alt="" />}
+        {art.length === 0 && <GameCover id={game.id} />}
         {art.map((src, i) => (
           // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
           <img key={src} src={src} alt="" className={`art-${i}`} />
