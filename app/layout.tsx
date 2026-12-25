@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/inter";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { SITE, siteUrl } from "@/lib/site";
