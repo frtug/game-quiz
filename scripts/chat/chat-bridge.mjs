@@ -54,13 +54,14 @@ async function watchRound() {
 }
 
 async function saveMessage(name, text) {
-  if (!liveRound) return;
+  // Every chat line is logged so you can see what the bridge received and why it was kept or skipped.
+  if (!liveRound) return console.log(`[skipped, no question running] ${name}: ${text}`);
   const answer = answerFromChat(text);
-  if (!answer) return; // only "!quiz <answer>" counts
+  if (!answer) return console.log(`[skipped, not a !quiz answer] ${name}: ${text}`);
   const guess = toGuess(name, answer);
   if (!guess) return;
   const key = `${liveRound}|${guess.name}|${guess.guess.toLowerCase()}`;
-  if (seen.has(key)) return;
+  if (seen.has(key)) return console.log(`[skipped, already saved] ${guess.name}: ${guess.guess}`);
   seen.add(key);
   const res = await fetch(`${SB_URL}/rest/v1/quiz_guesses`, {
     method: "POST",
@@ -68,7 +69,7 @@ async function saveMessage(name, text) {
     body: JSON.stringify({ owner_id: OWNER, round_id: liveRound, name: guess.name, guess: guess.guess }),
   });
   if (!res.ok) console.error("Could not save a chat answer:", res.status, await res.text());
-  else console.log(`[${guess.name}] ${guess.guess}`);
+  else console.log(`[saved] ${guess.name}: ${guess.guess}`);
 }
 
 // Twitch: anonymous read-only login (justinfan) over the IRC WebSocket. No token needed to read.
