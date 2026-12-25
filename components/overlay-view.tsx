@@ -1,48 +1,84 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { fetchDesign, fetchOverlay, isCloud, listGuesses, subscribeDesign, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
 import { DEFAULT_DESIGN, mergeDesign, overlayValues, type OverlayDesign } from "@/lib/design";
+import { matchDistance } from "@/lib/scoring";
 import { OverlayScene } from "./overlay-scene";
 
-// Transparent page for an OBS Browser Source. Shows nothing while the quiz is idle.
-// How long the revealed answer stays on screen before the overlay pops out.
-const ANSWER_VISIBLE_MS = 3000;
-// Length of the pop-out animation before the overlay is cleared (matches CSS).
-const LEAVE_MS = 400;
-// How long the top chat answers stay on screen after the question has cleared.
-const POP_MS = 7000;
+// How long the reveal panel stays on screen once the timer has ended.
+const REVEAL_MS = 9000;
+// When the answers that did not match fade out, and when the winner pops in (both after the list appears).
+const FILTER_AT_MS = 2600;
+const WINNER_AT_MS = 3200;
 
-// The players who got the question right, in the order they answered, one entry per player, up to five.
-// The first of them is the winner shown at reveal.
-function correctAnswers(guesses: Guess[]): Guess[] {
-  const seen = new Set<string>();
-  const out: Guess[] = [];
-  for (const g of guesses) {
-    if (!g.correct || seen.has(g.name)) continue;
-    seen.add(g.name);
-    out.push(g);
-    if (out.length === 5) break;
+// The five latest chat answers for the question. Each is checked against the answer with fuzzy matching.
+// The winner is the matching answer closest to the real answer; on a tie, the one sent first.
+function latestAnswers(guesses: Guess[], answer: string | null) {
+  const rows = guesses.slice(-5);
+  const matchedIds = new Set<string>();
+  let winner: Guess | null = null;
+  let best = Infinity;
+  if (answer) {
+    for (const g of rows) {
+      const d = matchDistance(g.guess, answer);
+      if (d === null) continue;
+      matchedIds.add(g.id);
+      if (d < best) {
+        best = d;
+        winner = g;
+      }
+    }
   }
-  return out;
+  return { rows, matchedIds, winner };
 }
 
-// The correct answers after the question clears. Each row pops in one after another.
-function Top3Pop({ rows }: { rows: Guess[] }) {
+// Shown once the timer ends: the latest five answers, the ones that did not match fade out,
+// and the winner pops in with a celebration.
+function RevealPanel({ roundId, answer, guesses }: { roundId: string; answer: string | null; guesses: Guess[] }) {
+  const { rows, matchedIds, winner } = latestAnswers(guesses, answer);
   return (
-    <div className="overlay-stage">
-      <div className="top3-pop" aria-label="Correct answers">
-        <p className="top3-eyebrow">Got it</p>
-        <ol>
-          {rows.map((g, i) => (
-            <li key={g.id} className={`top3-row${g.correct ? " is-correct" : ""}`} style={{ animationDelay: `${i * 350}ms` }}>
-              <span className="top3-pos">{i + 1}</span>
-              <span className="top3-name">{g.name}</span>
-              <span className="top3-guess">{g.guess}</span>
-            </li>
-          ))}
-        </ol>
+    <div className="overlay-stage" key={roundId}>
+      <div className="top3-pop" aria-label="Latest answers">
+        <p className="top3-eyebrow">Latest answers</p>
+        {rows.length === 0 ? (
+          <p className="board-empty">No chat answers for this question</p>
+        ) : (
+          <ol>
+            {rows.map((g, i) => {
+              const ok = matchedIds.has(g.id);
+              return (
+                <li
+                  key={g.id}
+                  className={`top3-row${ok ? " is-correct" : " is-wrong"}`}
+                  style={{ animationDelay: ok ? `${i * 250}ms` : `${i * 250}ms, ${FILTER_AT_MS}ms` }}
+                >
+                  <span className="top3-name">{g.name}</span>
+                  <span className="top3-guess">{g.guess}</span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+        {winner ? (
+          <div className="reveal-winner" style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
+            <span className="winner-name">
+              <span className="party" aria-hidden="true">🎉</span>
+              {winner.name}
+              <span className="confetti" aria-hidden="true">
+                {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                  <i key={deg} style={{ "--a": `${deg}deg` } as CSSProperties} />
+                ))}
+              </span>
+            </span>
+          </div>
+        ) : (
+          <div className="reveal-winner reveal-none" style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
+            No winner
+          </div>
+        )}
+        {answer && <p className="reveal-answer">Answer: {answer}</p>}
       </div>
     </div>
   );
@@ -85,7 +121,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   const timeUp = !!state && state.status === "running" && state.endAt > 0 && now >= state.endAt;
   const shownRevealed = !!state && (state.status === "revealed" || timeUp);
 
-  // Remember when the answer appeared, so it can pop out a few seconds later.
+  // Remember when the reveal started, so the panel can clear a few seconds later.
   useEffect(() => {
     if (!shownRevealed) {
       setRevealedAt(0);
@@ -126,7 +162,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     };
   }, [ownerId]);
 
-  // All chat answers for the live question. The winner and the top answers are read from these.
+  // All chat answers for the live question. The reveal panel reads its five latest from these.
   useEffect(() => {
     if (!isCloud || !state?.roundId) return setGuesses([]);
     let active = true;
@@ -162,17 +198,15 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     );
   }
 
-  // Sequence after a reveal: answer and winner show, the question clears, then the top chat answers pop in.
-  const winner = guesses.find((g) => g.correct) ?? null;
-  const top = correctAnswers(guesses);
-  const sinceReveal = shownRevealed && revealedAt > 0 ? now - revealedAt : 0;
-  const leaving = sinceReveal > ANSWER_VISIBLE_MS;
-  if (sinceReveal > ANSWER_VISIBLE_MS + LEAVE_MS) {
-    if (top.length === 0 || sinceReveal > ANSWER_VISIBLE_MS + LEAVE_MS + POP_MS) return <div className="overlay-empty" />;
-    return <Top3Pop key={state.roundId} rows={top} />;
+  // While the question runs, show it with the !quiz instruction.
+  if (!shownRevealed) {
+    const left = state.status === "running" ? Math.max(0, (state.endAt - now) / 1000) : 0;
+    const values = overlayValues(state, { showAnswer: false, timeUp: false, secondsLeft: left });
+    return <OverlayScene design={design} values={values} leaving={false} />;
   }
 
-  const left = state.status === "running" ? Math.max(0, (state.endAt - now) / 1000) : 0;
-  const values = overlayValues(state, { winner: winner?.name, showAnswer: shownRevealed && !!state.answer, timeUp: timeUp, secondsLeft: left });
-  return <OverlayScene design={design} values={values} leaving={leaving} />;
+  // Timer ended: the question is gone, and the reveal panel takes over until it clears.
+  const sinceReveal = revealedAt > 0 ? now - revealedAt : 0;
+  if (sinceReveal > REVEAL_MS) return <div className="overlay-empty" />;
+  return <RevealPanel roundId={state.roundId} answer={state.answer} guesses={guesses} />;
 }

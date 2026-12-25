@@ -33,16 +33,25 @@ export function editDistance(a: string, b: string): number {
 // Typos allowed for an answer of this length: none for very short answers, so "ada" does not match "ana".
 export const allowedTypos = (length: number) => (length <= 4 ? 0 : length <= 9 ? 1 : 2);
 
-const closeTo = (guess: string, target: string) => editDistance(guess, target) <= allowedTypos(target.length);
-
-// Fuzzy match: the whole answer with small typos, or any long word of the answer on its own (a surname, say).
-// "Leon Kenedy" matches "Leon Kennedy"; "Kennedy" matches "Leon Kennedy"; "Leon" alone does not.
-export function isCorrectGuess(guess: string, answer: string): boolean {
+// Fuzzy match score: how many edits the guess is from the answer (0 is exact), or null when it does not match.
+// Matches the whole answer with small typos, or any long word of the answer on its own (a surname, say).
+// "Leon Kenedy" scores 1 against "Leon Kennedy"; "Kennedy" matches "Leon Kennedy"; "Leon" alone does not match.
+export function matchDistance(guess: string, answer: string): number | null {
   const g = normalizeAnswer(guess);
   const target = normalizeAnswer(answer);
-  if (!g || !target) return false;
-  if (closeTo(g, target)) return true;
-  return words(answer).some((w) => w.length >= 5 && closeTo(g, w));
+  if (!g || !target) return null;
+  let best: number | null = null;
+  const consider = (t: string) => {
+    const d = editDistance(g, t);
+    if (d <= allowedTypos(t.length) && (best === null || d < best)) best = d;
+  };
+  consider(target);
+  for (const w of words(answer)) if (w.length >= 5) consider(w);
+  return best;
+}
+
+export function isCorrectGuess(guess: string, answer: string): boolean {
+  return matchDistance(guess, answer) !== null;
 }
 
 export type CorrectAnswer = { name: string; roundId: string; createdAt: string };
