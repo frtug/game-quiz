@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Chat viewer (Twitch + StreamElements)</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #0b1020; color: #e5e7eb; }
+  header { padding: 12px 16px; background: #111827; border-bottom: 1px solid #1f2937; display: flex; flex-wrap: wrap; gap: 8px; align-items: end; position: sticky; top: 0; }
+  label { display: grid; gap: 4px; font-size: 12px; color: #9ca3af; }
+  input, select { background: #0b1020; color: #e5e7eb; border: 1px solid #374151; border-radius: 6px; padding: 7px 9px; }
+  input { min-width: 240px; }
+  button { background: #2563eb; color: white; border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.stop { background: #b91c1c; }
+  #status { width: 100%; font-size: 13px; color: #9ca3af; white-space: pre-line; }
+  #count { font-size: 13px; color: #9ca3af; }
+  #log { padding: 12px 16px; }
+  .row { padding: 6px 8px; border-radius: 6px; margin-bottom: 4px; background: #111827; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
+  .tw { background: #7c3aed; color: white; }
+  .se { background: #d97706; color: white; }
+  .name { font-weight: 700; margin-right: 6px; }
+  .quiz { border: 1px solid #22c55e; background: rgba(34, 197, 94, 0.12); }
+</style>
+</head>
+<body>
+<header>
+  <label>Twitch channel (TWITCH_CHANNEL)
+    <input id="twitch" placeholder="your_channel" autocomplete="off" />
+  </label>
+  <label>StreamElements overlay token (STREAMELEMENTS_OVERLAY_TOKEN)
+    <input id="seToken" type="password" placeholder="paste the overlay token" autocomplete="off" />
+  </label>
+  <button id="start">Start</button>
+  <button id="stop" class="stop" disabled>Stop</button>
+  <span id="count">0 messages</span>
+  <div id="status">Enter your Twitch channel and/or your StreamElements overlay token, then press Start.
+The status lines below show each connection step, so you can see where it stops.</div>
+</header>
+<main id="log"></main>
+<script>
+const $ = (id) => document.getElementById(id);
+const log = $("log");
+let running = false;
+let twWs = null;
+let seWs = null;
+let twRetry = null;
+let seRetry = null;
+let count = 0;
+const statusLines = { twitch: "Twitch: not started", se: "StreamElements: not started" };
+
+function setStatus(key, text) {
+  statusLines[key] = text;
+  $("status").textContent = statusLines.twitch + "\n" + statusLines.se;
+}
+
+// Adds one chat line, newest at the bottom. Text is set with textContent, so chat cannot inject HTML.
+function show(source, name, text) {
+  count++;
+  $("count").textContent = count + " messages";
+  const row = document.createElement("div");
+  row.className = "row" + (/!quiz\b/i.test(text) ? " quiz" : "");
+  const tag = document.createElement("span");
+  tag.className = "tag " + (source === "Twitch" ? "tw" : "se");
+  tag.textContent = source === "Twitch" ? "TWITCH" : "SE";
+  const who = document.createElement("span");
+  who.className = "name";
+  who.textContent = name;
+  const msg = document.createElement("span");
+  msg.textContent = text;
+  row.append(tag, who, msg);
+  log.appendChild(row);
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+// Twitch: anonymous read-only IRC over websocket (no token needed to read a public channel).
+function connectTwitch(channel) {
+  if (!running) return;
+  const ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443");
+  twWs = ws;
+  ws.onopen = () => {
+    setStatus("twitch", "Twitch: socket open, logging in anonymously...");
+    ws.send("CAP REQ :twitch.tv/tags");
+    ws.send("PASS SCHMOOPIIE");
+    ws.send("NICK justinfan" + Math.floor(10000 + Math.random() * 80000));
+    ws.send("JOIN #" + channel.toLowerCase());
+  };
+  ws.onmessage = (event) => {
+    for (const line of String(event.data).split("\r\n")) {
+      if (!line) continue;
+      if (line.startsWith("PING")) { ws.send("PONG :tmi.twitch.tv"); continue; }
+      if (line.includes(" NOTICE ")) { setStatus("twitch", "Twitch notice: " + line); continue; }
+      // 366 = end of the channel's user list: the join worked.
+      if (line.includes(" 366 ")) { setStatus("twitch", "Twitch: joined #" + channel + ". Waiting for chat messages..."); continue; }
+      let rest = line;
+      const tags = {};
+      if (rest.startsWith("@")) {
+        const space = rest.indexOf(" ");
+        for (const pair of rest.slice(1, space).split(";")) {
+          const eq = pair.indexOf("=");
+          if (eq > 0) tags[pair.slice(0, eq)] = pair.slice(eq + 1);
+        }
+        rest = rest.slice(space + 1);
+      }
+      const m = rest.match(/^:([^!]+)!\S+ PRIVMSG #\S+ :(.*)$/);
+      if (m) show("Twitch", tags["display-name"] || m[1], m[2]);
+    }
+  };
+  ws.onerror = () => setStatus("twitch", "Twitch: could not open the IRC socket. Check your internet connection.");
+  ws.onclose = (event) => {
+    if (!running) return;
+    setStatus("twitch", "Twitch: connection closed (code " + event.code + "). Reconnecting in 5 seconds...");
+    twRetry = setTimeout(() => connectTwitch(channel), 5000);
+  };
+}
+
+// StreamElements: subscribes to the unified channel.chat topic with the overlay token (token_type apikey).
+function connectStreamElements(token) {
+  if (!running) return;
+  const ws = new WebSocket("wss://astro.streamelements.com/");
+  seWs = ws;
+  ws.onopen = () => setStatus("se", "StreamElements: socket open, waiting for welcome...");
+  ws.onmessage = (event) => {
+    let frame;
+    try { frame = JSON.parse(String(event.data)); } catch { return; }
+    if (frame.type === "welcome") {
+      ws.send(JSON.stringify({
+        type: "subscribe",
+        nonce: crypto.randomUUID(),
+        data: { topic: "channel.chat", token: token, token_type: "apikey" },
+      }));
+      setStatus("se", "StreamElements: welcome received, subscribing with the overlay token...");
+    } else if (frame.type === "response") {
+      if (frame.error) setStatus("se", "StreamElements rejected the subscription: " + frame.error + " " + (frame.data?.message ?? ""));
+      else setStatus("se", "StreamElements: subscribed to chat. Waiting for messages...");
+    } else if (frame.type === "reconnect") {
+      ws.close();
+    } else if (frame.type === "message" && frame.topic === "channel.chat" && frame.data?.event === "message") {
+      const d = frame.data;
+      show("StreamElements", d.author?.name || d.author?.login || "viewer", d.text ?? "");
+    }
+  };
+  ws.onerror = () => setStatus("se", "StreamElements: could not open the socket. Check your internet connection.");
+  ws.onclose = (event) => {
+    if (!running) return;
+    setStatus("se", "StreamElements: connection closed (code " + event.code + "). Reconnecting in 5 seconds...");
+    seRetry = setTimeout(() => connectStreamElements(token), 5000);
+  };
+}
+
+$("start").onclick = () => {
+  const channel = $("twitch").value.trim().replace(/^#/, "");
+  const token = $("seToken").value.trim();
+  if (!channel && !token) {
+    setStatus("twitch", "Enter a Twitch channel, a StreamElements overlay token, or both.");
+    return;
+  }
+  running = true;
+  $("start").disabled = true;
+  $("stop").disabled = false;
+  if (channel) { setStatus("twitch", "Twitch: connecting..."); connectTwitch(channel); }
+  else setStatus("twitch", "Twitch: not set (no channel entered)");
+  if (token) { setStatus("se", "StreamElements: connecting..."); connectStreamElements(token); }
+  else setStatus("se", "StreamElements: not set (no token entered)");
+};
+
+$("stop").onclick = () => {
+  running = false;
+  clearTimeout(twRetry);
+  clearTimeout(seRetry);
+  if (twWs) twWs.close();
+  if (seWs) seWs.close();
+  twWs = null;
+  seWs = null;
+  $("start").disabled = false;
+  $("stop").disabled = true;
+  setStatus("twitch", "Twitch: stopped");
+  setStatus("se", "StreamElements: stopped");
+};
+</script>
+</body>
+</html>
