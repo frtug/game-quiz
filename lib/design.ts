@@ -127,6 +127,8 @@ export function overlayValues(
     timer: state.status === "running" ? Math.ceil(extra.secondsLeft) : "",
     timer_pct: state.status === "running" ? pct : "",
     winner: extra.winner ?? "",
+    // Chat instruction shown while the question runs.
+    cta: state.status === "running" ? "Type !quiz <answer> in chat" : "",
     answer: extra.showAnswer ? state.answer ?? "" : "",
     answer_label: extra.timeUp || state.timedOut ? "Time's up" : "Answer",
     answer_image: extra.showAnswer ? state.answerImage ?? "" : "",

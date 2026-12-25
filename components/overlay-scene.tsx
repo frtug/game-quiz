@@ -86,6 +86,7 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
 
           {values.kind && <p className="overlay-kind" style={{ color: design.text.accent }}>{String(values.kind)}</p>}
           <p className="overlay-title" style={{ fontSize: design.text.title }}>{String(values.prompt)}</p>
+          {values.cta && <p className="overlay-cta" style={{ color: design.text.accent }}>{String(values.cta)}</p>}
           {values.image && values.prompt && (
             // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
             <img className="overlay-img" src={String(values.image)} alt="" />
