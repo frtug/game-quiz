@@ -24,8 +24,14 @@
 </head>
 <body>
 <header>
-  <label>StreamElements JWT
-    <input id="jwt" type="password" placeholder="paste your StreamElements JWT" autocomplete="off" />
+  <label>Token type
+    <select id="tokenType" style="background:#0b1020;color:#e5e7eb;border:1px solid #374151;border-radius:6px;padding:7px 9px;">
+      <option value="apikey">Overlay token (apikey)</option>
+      <option value="jwt">JWT</option>
+    </select>
+  </label>
+  <label>StreamElements token
+    <input id="jwt" type="password" placeholder="paste the token" autocomplete="off" />
   </label>
   <button id="start">Start</button>
   <button id="stop" class="stop" disabled>Stop</button>
@@ -64,47 +70,55 @@ function show(provider, name, text) {
 }
 
 // Reads StreamElements' Astro websocket and subscribes to the unified channel.chat topic.
-function connect(token) {
+function connect(token, tokenType) {
   if (!running) return;
   const socket = new WebSocket("wss://astro.streamelements.com/");
   ws = socket;
+  let frames = 0;
+  socket.onopen = () => setStatus("Socket open. Waiting for StreamElements welcome...");
   socket.onmessage = (event) => {
     let frame;
-    try { frame = JSON.parse(String(event.data)); } catch { return; }
+    try { frame = JSON.parse(String(event.data)); } catch { setStatus("Got a frame that is not JSON."); return; }
+    frames++;
     if (frame.type === "welcome") {
       socket.send(JSON.stringify({
         type: "subscribe",
         nonce: crypto.randomUUID(),
-        data: { topic: "channel.chat", token: token, token_type: "jwt" },
+        data: { topic: "channel.chat", token: token, token_type: tokenType },
       }));
-      setStatus("Connected. Subscribing to chat...");
+      setStatus("Welcome received. Subscribing to chat with a " + tokenType + " token...");
     } else if (frame.type === "response") {
-      if (frame.error) setStatus("StreamElements error: " + frame.error + " " + (frame.data?.message ?? ""));
-      else setStatus("Subscribed. Waiting for chat messages...");
+      if (frame.error) setStatus("StreamElements rejected the subscription: " + frame.error + " " + (frame.data?.message ?? ""));
+      else setStatus("Subscribed to chat. Waiting for messages...");
     } else if (frame.type === "reconnect") {
       socket.close();
     } else if (frame.type === "message" && frame.topic === "channel.chat" && frame.data?.event === "message") {
       const d = frame.data;
       const name = d.author?.name || d.author?.login || "viewer";
       show(d.provider, name, d.text ?? "");
+    } else if (frames <= 5) {
+      setStatus("Frame received: " + frame.type + (frame.topic ? " (" + frame.topic + ")" : ""));
     }
   };
-  socket.onclose = () => {
+  socket.onclose = (event) => {
     if (!running) return;
-    setStatus("Connection closed. Reconnecting in 5 seconds...");
-    retry = setTimeout(() => connect(token), 5000);
+    setStatus("Connection closed (code " + event.code + "). Reconnecting in 5 seconds...");
+    retry = setTimeout(() => connect(token, tokenType), 5000);
   };
-  socket.onerror = () => {};
+  socket.onerror = () => {
+    setStatus("Could not open the StreamElements socket. Check your internet connection.");
+  };
 }
 
 $("start").onclick = () => {
   const token = $("jwt").value.trim();
-  if (!token) { setStatus("Paste your StreamElements JWT first."); return; }
+  const tokenType = $("tokenType").value;
+  if (!token) { setStatus("Paste your token first."); return; }
   running = true;
   $("start").disabled = true;
   $("stop").disabled = false;
   setStatus("Connecting to StreamElements...");
-  connect(token);
+  connect(token, tokenType);
 };
 
 $("stop").onclick = () => {
