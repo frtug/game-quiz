@@ -202,6 +202,47 @@ export const GAMES: Game[] = [
       { id: "history", label: "History and publisher", noun: "fact" },
     ],
   },
+  {
+    id: "fortnite",
+    name: "Fortnite",
+    short: "Fortnite",
+    status: "live",
+    accent: "#7c3aed",
+    desc: "Battle royale, items, islands and the company.",
+    modes: [
+      { id: "battle", label: "Battle royale", noun: "match" },
+      { id: "places", label: "Places and islands", noun: "place" },
+      { id: "items", label: "Items and building", noun: "item" },
+      { id: "history", label: "History and company", noun: "fact" },
+    ],
+  },
+  {
+    id: "dota2",
+    name: "Dota 2",
+    short: "Dota 2",
+    status: "live",
+    accent: "#991b1b",
+    desc: "Heroes, objectives and esports history.",
+    modes: [
+      { id: "heroes", label: "Heroes", noun: "hero" },
+      { id: "gameplay", label: "Gameplay and objectives", noun: "fact" },
+      { id: "history", label: "History and esports", noun: "fact" },
+    ],
+  },
+  {
+    id: "dragonquest",
+    name: "Dragon Quest",
+    short: "Dragon Quest",
+    status: "live",
+    accent: "#b45309",
+    desc: "Monsters, places, creators and the series.",
+    modes: [
+      { id: "history", label: "History and creators", noun: "fact" },
+      { id: "monsters", label: "Monsters", noun: "monster" },
+      { id: "places", label: "Places", noun: "place" },
+      { id: "games", label: "Games in the series", noun: "game" },
+    ],
+  },
   { id: "apex", name: "Apex Legends", short: "APEX", status: "soon", accent: "#c2410c", desc: "Legends, weapons, abilities and maps.", modes: [] },
 ];
 

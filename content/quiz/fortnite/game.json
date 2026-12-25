@@ -1,0 +1,29 @@
+{
+  "id": "fortnite",
+  "name": "Fortnite",
+  "short": "Fortnite",
+  "developer": "Epic Games",
+  "categories": [
+    {
+      "id": "battle",
+      "label": "Battle royale"
+    },
+    {
+      "id": "places",
+      "label": "Places and islands"
+    },
+    {
+      "id": "items",
+      "label": "Items and building"
+    },
+    {
+      "id": "history",
+      "label": "History and company"
+    }
+  ],
+  "sources": [
+    "https://www.fortnite.com/",
+    "https://fortnite.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Epic Games press assets need a usage check first. Items, seasons and map names change often: keep questions to the core facts."
+}

@@ -1,0 +1,29 @@
+{
+  "id": "dragonquest",
+  "name": "Dragon Quest",
+  "short": "Dragon Quest",
+  "developer": "Square Enix",
+  "categories": [
+    {
+      "id": "history",
+      "label": "History and creators"
+    },
+    {
+      "id": "monsters",
+      "label": "Monsters"
+    },
+    {
+      "id": "places",
+      "label": "Places"
+    },
+    {
+      "id": "games",
+      "label": "Games in the series"
+    }
+  ],
+  "sources": [
+    "https://www.dragonquest.com/",
+    "https://dragonquest.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Square Enix press assets need a usage check first. Series details vary by release: keep questions to the core facts."
+}

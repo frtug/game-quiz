@@ -1,0 +1,91 @@
+[
+  {
+    "q": "Which company develops Dota 2?",
+    "a": "Valve",
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "In which year was Dota 2 released?",
+    "a": "2013",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "Dota 2 started as a mod of which real-time strategy game?",
+    "a": "Warcraft III",
+    "alt": [
+      "Warcraft 3",
+      "Warcraft III: Reign of Chaos"
+    ],
+    "d": "medium",
+    "m": "history"
+  },
+  {
+    "q": "Which two teams fight each other in Dota 2?",
+    "a": "Radiant and Dire",
+    "alt": [
+      "Dire and Radiant"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "How many players are on each team?",
+    "a": "5",
+    "alt": [
+      "five"
+    ],
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "What is the name of the large neutral monster that drops the Aegis of the Immortal?",
+    "a": "Roshan",
+    "d": "easy",
+    "m": "gameplay"
+  },
+  {
+    "q": "What is the name of the main base building each team must protect?",
+    "a": "Ancient",
+    "alt": [
+      "The Ancient"
+    ],
+    "d": "medium",
+    "m": "gameplay"
+  },
+  {
+    "q": "Which hero is known for a hook and a meat-grinder style ability?",
+    "a": "Pudge",
+    "d": "medium",
+    "m": "heroes",
+    "verify": true
+  },
+  {
+    "q": "Which hero is a mage known for summoning spells by combining three orbs?",
+    "a": "Invoker",
+    "d": "medium",
+    "m": "heroes",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the annual world championship for Dota 2?",
+    "a": "The International",
+    "alt": [
+      "TI"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "What is the name of the item that revives a hero once after death when you pick it up from Roshan?",
+    "a": "Aegis of the Immortal",
+    "alt": [
+      "Aegis"
+    ],
+    "d": "hard",
+    "m": "gameplay",
+    "verify": true
+  }
+]

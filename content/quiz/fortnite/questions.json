@@ -1,0 +1,103 @@
+[
+  {
+    "q": "Which company develops Fortnite?",
+    "a": "Epic Games",
+    "alt": [
+      "Epic"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "In which year was the Battle Royale mode of Fortnite released?",
+    "a": "2017",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the bus that drops players onto the island at the start of a match?",
+    "a": "Battle Bus",
+    "alt": [
+      "Battle bus"
+    ],
+    "d": "easy",
+    "m": "battle"
+  },
+  {
+    "q": "What is the name of the victory message shown when a player wins a match?",
+    "a": "Victory Royale",
+    "d": "easy",
+    "m": "battle"
+  },
+  {
+    "q": "How many players are in a standard Battle Royale match?",
+    "a": "100",
+    "alt": [
+      "one hundred"
+    ],
+    "d": "easy",
+    "m": "battle"
+  },
+  {
+    "q": "What is the name of the creature that drops loot chests in the game?",
+    "a": "Loot Llama",
+    "alt": [
+      "Llama",
+      "Loot llama"
+    ],
+    "d": "medium",
+    "m": "items",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the in-game currency players buy with?",
+    "a": "V-Bucks",
+    "alt": [
+      "V Bucks",
+      "Vbucks"
+    ],
+    "d": "easy",
+    "m": "items"
+  },
+  {
+    "q": "Which building material is the first one most players use in the game?",
+    "a": "Wood",
+    "d": "easy",
+    "m": "items",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the tool used to harvest resources and fight?",
+    "a": "Pickaxe",
+    "d": "easy",
+    "m": "items"
+  },
+  {
+    "q": "Which location is famous for its tilted tower?",
+    "a": "Tilted Towers",
+    "alt": [
+      "Tilted Towers"
+    ],
+    "d": "medium",
+    "m": "places",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the lake in the middle of the island?",
+    "a": "Loot Lake",
+    "d": "medium",
+    "m": "places",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the game mode where players build defences against zombie-like monsters?",
+    "a": "Save the World",
+    "alt": [
+      "Fortnite: Save the World"
+    ],
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "id": "dota2",
+  "name": "Dota 2",
+  "short": "Dota 2",
+  "developer": "Valve",
+  "categories": [
+    {
+      "id": "heroes",
+      "label": "Heroes"
+    },
+    {
+      "id": "gameplay",
+      "label": "Gameplay and objectives"
+    },
+    {
+      "id": "history",
+      "label": "History and esports"
+    }
+  ],
+  "sources": [
+    "https://www.dota2.com/",
+    "https://dota2.fandom.com/ (CC BY-SA)"
+  ],
+  "images": "No picture questions yet. Valve press assets need a usage check first. Hero abilities change with patches: keep questions to the core facts."
+}

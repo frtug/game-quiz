@@ -1,0 +1,84 @@
+[
+  {
+    "q": "Which company publishes the Dragon Quest series?",
+    "a": "Square Enix",
+    "alt": [
+      "Enix"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "Who created the Dragon Quest series?",
+    "a": "Yuji Horii",
+    "alt": [
+      "Horii"
+    ],
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "Who draws the character art for Dragon Quest?",
+    "a": "Akira Toriyama",
+    "alt": [
+      "Toriyama"
+    ],
+    "d": "easy",
+    "m": "history"
+  },
+  {
+    "q": "In which year was the first Dragon Quest released in Japan?",
+    "a": "1986",
+    "d": "medium",
+    "m": "history",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the series' well-known mascot monster that looks like a blue blob?",
+    "a": "Slime",
+    "alt": [
+      "Slimes"
+    ],
+    "d": "easy",
+    "m": "monsters"
+  },
+  {
+    "q": "What is the name of the Dragon Quest monster that is a dragon king with a crown?",
+    "a": "Dragonlord",
+    "alt": [
+      "Dragon Lord"
+    ],
+    "d": "hard",
+    "m": "monsters",
+    "verify": true
+  },
+  {
+    "q": "Which numbered Dragon Quest game was released in 2017 in Japan?",
+    "a": "Dragon Quest XI",
+    "alt": [
+      "Dragon Quest 11",
+      "XI"
+    ],
+    "d": "hard",
+    "m": "games",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the kingdom that is the main setting of the first Dragon Quest?",
+    "a": "Alefgard",
+    "d": "hard",
+    "m": "places",
+    "verify": true
+  },
+  {
+    "q": "What is the name of the spin-off series that focuses on building and monsters?",
+    "a": "Dragon Quest Builders",
+    "alt": [
+      "Builders"
+    ],
+    "d": "medium",
+    "m": "games",
+    "verify": true
+  }
+]
