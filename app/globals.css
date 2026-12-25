@@ -457,6 +457,20 @@ html.is-overlay body { overflow: hidden; }
 
 /* ---------- Overlay: winner badge ---------- */
 .overlay-winner.is-none { background: rgba(248, 113, 113, 0.2); border-color: rgba(248, 113, 113, 0.6); color: #fecaca; }
+.winner-name { position: relative; display: inline-flex; align-items: center; gap: 10px; }
+.winner-name .party { display: inline-block; animation: party-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+.winner-name .confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.winner-name .confetti i { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 2px; background: #facc15; animation: confetti-burst 0.9s ease-out both; }
+.winner-name .confetti i:nth-child(3n) { background: #f472b6; }
+.winner-name .confetti i:nth-child(3n + 1) { background: #60a5fa; }
+@keyframes party-pop { from { transform: scale(0.3) rotate(-30deg); } to { transform: none; } }
+@keyframes confetti-burst {
+  from { transform: rotate(var(--a)) translateY(0); opacity: 1; }
+  to { transform: rotate(var(--a)) translateY(-70px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winner-name .party, .winner-name .confetti i { animation: none; }
+}
 .no-winner { margin: 8px 0 0; font-weight: 800; color: #fecaca; }
 .overlay-winner { justify-self: start; font-size: 22px; font-weight: 800; padding: 8px 16px; border-radius: 999px; background: rgba(34, 197, 94, 0.2); border: 1px solid rgba(34, 197, 94, 0.6); color: #bbf7d0; }
 

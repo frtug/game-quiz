@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { buildCustomDocument, hintLockLabel, staticSignature, type OverlayDesign, type OverlayValues } from "@/lib/design";
 
 function hexToRgba(hex: string, a: number) {
@@ -120,8 +120,23 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
           )}
 
           <div className="overlay-result">
-            <div className={`overlay-winner${values.winner || values.answer ? " is-visible" : ""}${values.winner ? "" : " is-none"}`}>
-              {values.winner ? `✓ ${values.winner} got it` : values.answer ? "No winner" : "\u00a0"}
+            {/* Winner appears only after the reveal: party popper, the name, and a short confetti burst. */}
+            <div className={`overlay-winner${values.answer ? " is-visible" : ""}${values.answer && !values.winner ? " is-none" : ""}`}>
+              {values.answer && values.winner ? (
+                <span className="winner-name">
+                  <span className="party" aria-hidden="true">🎉</span>
+                  {String(values.winner)}
+                  <span className="confetti" aria-hidden="true">
+                    {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                      <i key={deg} style={{ "--a": `${deg}deg` } as CSSProperties} />
+                    ))}
+                  </span>
+                </span>
+              ) : values.answer ? (
+                "No winner"
+              ) : (
+                "\u00a0"
+              )}
             </div>
             <div
               className={`overlay-answer${values.answer ? " is-visible" : ""}`}
