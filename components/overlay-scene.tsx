@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { buildCustomDocument, designVars, hintLockLabel, staticSignature, type OverlayDesign, type OverlayValues } from "@/lib/design";
-import { POINTS_PER_CORRECT } from "@/lib/scoring";
+import { COINS_CORRECT, COINS_WRONG, signedCoins } from "@/lib/scoring";
 import { Lamps } from "./lamps";
 
 // A burst of confetti around the winner's name.
@@ -95,7 +95,7 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
         {values.cta && (
           <p className="overlay-cta">
             <span><ChatCta text={String(values.cta)} /></span>
-            {values.chat !== "off" && <span className="overlay-prize">Correct = {POINTS_PER_CORRECT} points</span>}
+            {values.chat !== "off" && <span className="overlay-prize">Right {signedCoins(COINS_CORRECT)} · Wrong {signedCoins(COINS_WRONG)} Auric coins</span>}
           </p>
         )}
       </div>

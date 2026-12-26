@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchOverlay, isCloud, listCorrectAnswers, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import { fetchOverlay, isCloud, listScoredAnswers, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import { CHAT_CTA, designVars } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
-import { leaderboard, POINTS_PER_CORRECT, type ScoreRow } from "@/lib/scoring";
+import { COINS_CORRECT, COINS_WRONG, formatCoins, leaderboard, signedCoins, type ScoreRow } from "@/lib/scoring";
 import type { Guess, OverlayState } from "@/lib/types";
 import { ChatCta } from "./overlay-scene";
 import { EmptyState } from "./empty-state";
@@ -16,7 +16,7 @@ function useScores(ownerId: string): ScoreRow[] {
     if (!isCloud) return;
     let active = true;
     const load = () =>
-      listCorrectAnswers(ownerId)
+      listScoredAnswers(ownerId)
         .then((answers) => active && setRows(leaderboard(answers)))
         .catch(() => {});
     load();
@@ -37,7 +37,7 @@ function useOverlayPage() {
   }, []);
 }
 
-// Top three players by points. Shows on stream all the time.
+// Top three players by Auric coins. Shows on stream all the time.
 export function Top3Overlay({ ownerId }: { ownerId: string }) {
   useOverlayPage();
   const rows = useScores(ownerId).slice(0, 3);
@@ -45,14 +45,14 @@ export function Top3Overlay({ ownerId }: { ownerId: string }) {
   if (!isCloud) return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   return (
     <div className="board board-top3" aria-label="Top 3 players" style={designVars(design)}>
-      <p className="board-eyebrow">Top 3</p>
-      {rows.length === 0 && <p className="board-empty">No points yet</p>}
+      <p className="board-eyebrow">Top 3 <span>Auric coins</span></p>
+      {rows.length === 0 && <p className="board-empty">No coins won yet</p>}
       <ol>
         {rows.map((r, i) => (
           <li key={r.name} className={`board-rank-${i + 1}`}>
             <span className="board-pos">{i + 1}</span>
             <span className="board-name">{r.name}</span>
-            <span className="board-points">{r.points} pts</span>
+            <span className="board-points">{formatCoins(r.coins)}</span>
           </li>
         ))}
       </ol>
@@ -60,7 +60,7 @@ export function Top3Overlay({ ownerId }: { ownerId: string }) {
   );
 }
 
-// Right-side panel: who answered the live question, and who was awarded points.
+// Right-side panel: who answered the live question, and the Auric coins each answer won or lost.
 export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   useOverlayPage();
   const design = useDesign(ownerId);
@@ -102,15 +102,8 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   if (!isCloud) return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   if (!state || (state.status !== "running" && state.status !== "revealed")) return <div className="overlay-empty" />;
 
-  // Only the first correct answer from each person earns points; the newest 12 entries are shown.
-  const awarded = new Set<string>();
-  const firstCorrect = new Set<string>();
-  for (const g of guesses) {
-    if (g.correct && !firstCorrect.has(g.name)) {
-      firstCorrect.add(g.name);
-      awarded.add(g.id);
-    }
-  }
+  // Coins appear once the question is scored. The newest 12 entries are shown.
+  const coinsFor = (g: Guess) => g.coins ?? (g.correct ? COINS_CORRECT : 0);
   const shown = [...guesses].reverse().slice(0, 12);
   return (
     <aside className="board board-answers" aria-label="Chat answers" style={designVars(design)}>
@@ -120,7 +113,7 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
           <li key={g.id} className={g.correct ? "is-correct" : ""}>
             <span className="board-name">{g.name}</span>
             <span className="board-guess">{g.guess}</span>
-            {awarded.has(g.id) && <span className="board-points">+{POINTS_PER_CORRECT}</span>}
+            {coinsFor(g) !== 0 && <span className="board-points">{signedCoins(coinsFor(g))}</span>}
           </li>
         ))}
       </ul>
@@ -131,20 +124,20 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   );
 }
 
-// Public scoreboard: everyone who has earned points for this streamer.
+// Public scoreboard: everyone who has Auric coins from this streamer.
 export function ScoreboardView({ ownerId }: { ownerId: string }) {
   const rows = useScores(ownerId);
   if (!isCloud) return <EmptyState icon="!" title="Scoreboard unavailable" body="The scoreboard needs Supabase to be configured." />;
   return (
     <main className="container board-page">
       <h1>Scoreboard</h1>
-      <p className="muted">{POINTS_PER_CORRECT} points for each correct chat answer. One award per person per question. Wrong answers cost nothing.</p>
+      <p className="muted">Everyone who answers a question correctly in chat wins {formatCoins(COINS_CORRECT)} Auric coins. Each wrong answer costs {formatCoins(-COINS_WRONG)}, and totals never drop below zero.</p>
       {rows.length === 0 ? (
-        <EmptyState icon="?" title="No points yet" body="Answer a question in chat to get on the board." />
+        <EmptyState icon="?" title="No coins won yet" body="Answer a question in chat to get on the board." />
       ) : (
         <table className="board-table">
           <thead>
-            <tr><th>#</th><th>Name</th><th>Questions</th><th>Points</th></tr>
+            <tr><th>#</th><th>Name</th><th>Questions</th><th>Auric coins</th></tr>
           </thead>
           <tbody>
             {rows.map((r, i) => (
@@ -152,7 +145,7 @@ export function ScoreboardView({ ownerId }: { ownerId: string }) {
                 <td>{i + 1}</td>
                 <td>{r.name}</td>
                 <td>{r.rounds}</td>
-                <td>{r.points}</td>
+                <td>{formatCoins(r.coins)}</td>
               </tr>
             ))}
           </tbody>

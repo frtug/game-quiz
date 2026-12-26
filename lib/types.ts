@@ -51,5 +51,6 @@ export type Guess = {
   name: string;
   guess: string;
   correct: boolean;
+  coins?: number | null; // Auric coins won or lost, null until the question is scored
   createdAt: string;
 };

@@ -94,9 +94,12 @@ create policy "guesses_select_public" on public.quiz_guesses
   for select using (true);
 
 -- Anyone may guess (no sign-in). Length limits above keep entries small.
+-- Coins stay empty until the streamer's quiz page scores the answer, and viewers cannot set them.
+alter table public.quiz_guesses add column if not exists coins integer;
+
 drop policy if exists "guesses_insert_public" on public.quiz_guesses;
 create policy "guesses_insert_public" on public.quiz_guesses
-  for insert with check (true);
+  for insert with check (correct = false and coins is null);
 
 drop policy if exists "guesses_update_owner" on public.quiz_guesses;
 create policy "guesses_update_owner" on public.quiz_guesses

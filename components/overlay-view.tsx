@@ -114,7 +114,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   }
 
   // While the question runs, show it with the !quiz instruction.
-  // It looks the same without a chat connection, minus the points note.
+  // It looks the same without a chat connection, minus the Auric coins note.
   const chatOn = state.chatEnabled !== false;
   if (!shownRevealed) {
     const left = state.status === "running" ? Math.max(0, (state.endAt - now) / 1000) : 0;

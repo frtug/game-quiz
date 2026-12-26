@@ -72,7 +72,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
     );
   }, [chatTokens, user, toast]);
 
-  // When a question is revealed, the first correct chat answer from each person gets its point award.
+  // When a question is revealed, every chat answer to it is scored in Auric coins.
   useEffect(() => {
     if (!round.revealed || !round.answer || !round.roundId || !user || !isCloud) return;
     if (markedRound.current === round.roundId) return;

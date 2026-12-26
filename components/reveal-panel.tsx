@@ -1,5 +1,5 @@
 import { designVars, type OverlayDesign } from "@/lib/design";
-import { matchDistance } from "@/lib/scoring";
+import { COINS_CORRECT, matchDistance, signedCoins } from "@/lib/scoring";
 import { WinnerName } from "./overlay-scene";
 
 export type ChatAnswer = { id: string; name: string; guess: string };
@@ -10,7 +10,7 @@ const FILTER_AT_MS = 2600;
 const WINNER_AT_MS = 3200;
 
 // The three chat answers to show, one per person. Correct answers come first: closest to the real answer,
-// then whoever sent theirs first. Any places left go to the latest other answers. The winner is the top correct one.
+// then whoever sent theirs first. Any places left go to the latest other answers. Everyone with a correct answer is a winner.
 export function topAnswers<T extends ChatAnswer>(guesses: T[], answer: string | null) {
   const best = new Map<string, { row: T; distance: number; order: number }>();
   guesses.forEach((row, order) => {
@@ -24,14 +24,14 @@ export function topAnswers<T extends ChatAnswer>(guesses: T[], answer: string | 
   const others = all.filter((x) => x.distance === Infinity).sort((a, b) => b.order - a.order);
   return {
     rows: [...correct, ...others].slice(0, SHOWN).map((x) => ({ ...x.row, ok: x.distance !== Infinity })),
-    winner: correct[0]?.row ?? null,
+    winners: correct.map((x) => x.row.name),
   };
 }
 
 // Shown in place of the question once it ends: the answer with its picture. With chat connected it also shows
-// three chat answers and the winner. Pass guesses as null when chat is not connected.
+// three chat answers and the winners. Pass guesses as null when chat is not connected.
 export function RevealPanel({ design, answer, image, guesses }: { design: OverlayDesign; answer: string | null; image: string; guesses: ChatAnswer[] | null }) {
-  const { rows, winner } = topAnswers(guesses ?? [], answer);
+  const { rows, winners } = topAnswers(guesses ?? [], answer);
   const art = design.art.show && image;
   return (
     <div className="overlay-stage" style={designVars(design)}>
@@ -67,8 +67,15 @@ export function RevealPanel({ design, answer, image, guesses }: { design: Overla
                 ))}
               </ol>
             )}
-            <div className={`reveal-winner${winner ? "" : " reveal-none"}`} style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
-              {winner ? <WinnerName name={winner.name} /> : "No winner"}
+            <div className={`reveal-winner${winners.length ? "" : " reveal-none"}`} style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
+              {winners.length ? (
+                <>
+                  <WinnerName name={winners.slice(0, SHOWN).join(", ") + (winners.length > SHOWN ? ` +${winners.length - SHOWN} more` : "")} />
+                  <span className="reveal-prize">{signedCoins(COINS_CORRECT)} Auric coins{winners.length > 1 ? " each" : ""}</span>
+                </>
+              ) : (
+                "No winner"
+              )}
             </div>
           </>
         )}

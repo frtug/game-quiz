@@ -43,7 +43,7 @@ export default function HomePage() {
       <FamilyTools />
       <section className="home-soon" aria-labelledby="live-chat-title">
         <h2 id="live-chat-title">Winners picked automatically from YouTube and Twitch chat</h2>
-        <p className="muted">QuizCast reads your YouTube and Twitch chat during each question, picks the closest correct answer as the winner, and shows the winner and the correct answers on your overlay.</p>
+        <p className="muted">QuizCast reads your YouTube and Twitch chat during each question, accepts small typos, and shows everyone who got it right on your overlay. Each correct answer wins 1,000 Auric coins and each wrong one costs 250.</p>
         <ol className="muted">
           <li>Sign in and open Account settings, then Chat connection.</li>
           <li>Add your StreamElements overlay token, one for each channel (Twitch, YouTube). Press Test chat to check messages arrive.</li>

@@ -76,6 +76,7 @@ lib/
   use-stored-state.ts        localStorage-backed state for settings
   types.ts, utils.ts
 supabase/schema.sql          Table and RLS policies
+supabase/auric-coins.sql     Auric coins for databases created before they existed
 ```
 
 ## Adding a game or question type

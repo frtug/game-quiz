@@ -95,6 +95,7 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 @keyframes row-out { to { opacity: 0.25; transform: scale(0.97); } }
 .reveal-winner { margin-top: 12px; padding: 0.45em 0.8em; border-radius: calc(var(--ov-radius) * 0.7); background: var(--ov-accent); color: var(--ov-on-accent); text-align: center; text-shadow: none; font: 900 1.55em/1.2 var(--ov-display); font-stretch: 112%; opacity: 0; transform: scale(0.7); animation: row-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) forwards; }
 .reveal-winner .party, .reveal-winner .confetti i { animation-delay: 3.2s; }
+.reveal-prize { display: block; font: 700 0.62em/1.4 var(--ov-font); }
 .reveal-winner.reveal-none { background: rgba(255, 255, 255, 0.12); color: var(--ov-text); font-size: 1.2em; }
 
 /* Side boards: top 3 (left) and live chat answers (right) */
@@ -102,6 +103,7 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .board-top3 { left: 32px; width: 330px; }
 .board-answers { right: 32px; width: 340px; }
 .board-eyebrow { margin: 0; padding: 0.45em 0.9em; background: var(--ov-accent); color: var(--ov-on-accent); text-shadow: none; font: 900 1.05em/1.2 var(--ov-display); font-stretch: 112%; }
+.board-eyebrow span { font: 600 0.8em/1.2 var(--ov-font); }
 .board ol, .board ul { list-style: none; margin: 0; padding: 8px; display: grid; gap: 5px; }
 .board ol:empty { display: none; }
 .board li { display: grid; align-items: center; gap: 0 12px; padding: 0.35em 0.65em; border-radius: calc(var(--ov-radius) * 0.5); background: rgba(255, 255, 255, 0.08); }

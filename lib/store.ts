@@ -1,7 +1,7 @@
 import { getSupabase, isCloud, sharedLogin } from "./supabase";
 import type { Question, QuestionInput, QuestionStatus, OverlayState, Guess } from "./types";
 import type { Difficulty, QuestionKind } from "./config";
-import { isCorrectGuess, type CorrectAnswer } from "./scoring";
+import { COINS_CORRECT, COINS_WRONG, scoreRound, type ScoredAnswer } from "./scoring";
 
 export { isCloud, sharedLogin };
 const LOCAL_KEY = "gamequiz:questions";
@@ -313,7 +313,7 @@ export function subscribeOverlay(ownerId: string, cb: (state: OverlayState | nul
 }
 
 // ---------- Chat guesses ----------
-type GuessRow = { id: string; owner_id: string; round_id: string; name: string; guess: string; correct: boolean; created_at: string };
+type GuessRow = { id: string; owner_id: string; round_id: string; name: string; guess: string; correct: boolean; coins?: number | null; created_at: string };
 const guessFromRow = (r: GuessRow): Guess => ({
   id: r.id,
   ownerId: r.owner_id,
@@ -321,6 +321,7 @@ const guessFromRow = (r: GuessRow): Guess => ({
   name: r.name,
   guess: r.guess,
   correct: r.correct,
+  coins: r.coins ?? null,
   createdAt: r.created_at,
 });
 
@@ -345,47 +346,59 @@ export async function listGuesses(ownerId: string, roundId: string): Promise<Gue
   return (data as GuessRow[]).map(guessFromRow);
 }
 
-export async function setGuessCorrect(id: string, correct: boolean) {
+// Databases that have not run supabase/auric-coins.sql have no coins column. Correct answers still count there,
+// but wrong ones cannot be charged.
+const noCoinsColumn = (error: { message: string } | null) => !!error && /\bcoins\b/.test(error.message);
+
+async function setResult(ids: string[], correct: boolean, coins: number) {
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase is not configured.");
-  const { error } = await sb.from(GUESSES).update({ correct }).eq("id", id);
-  if (error) throw error;
-}
-
-// Marks the first matching guess from each person in a question as correct (one point award each).
-// Runs once when the question is revealed. Guesses already marked by hand are left alone.
-export async function markRoundAnswers(ownerId: string, roundId: string, answer: string) {
-  const sb = getSupabase();
-  if (!sb || !roundId) return;
-  const rows = await listGuesses(ownerId, roundId);
-  const seen = new Set<string>();
-  for (const g of rows) {
-    if (seen.has(g.name)) continue;
-    if (!isCorrectGuess(g.guess, answer)) continue;
-    seen.add(g.name);
-    if (!g.correct) await setGuessCorrect(g.id, true);
+  // Ids go in the URL, so send them in batches.
+  for (let i = 0; i < ids.length; i += 100) {
+    const batch = ids.slice(i, i + 100);
+    let { error } = await sb.from(GUESSES).update({ correct, coins }).in("id", batch);
+    if (noCoinsColumn(error)) ({ error } = await sb.from(GUESSES).update({ correct }).in("id", batch));
+    if (error) throw error;
   }
 }
 
-// Every correct answer for this streamer, for the scoreboard and the top-3 overlay.
-export async function listCorrectAnswers(ownerId: string): Promise<CorrectAnswer[]> {
+export async function setGuessCorrect(id: string, correct: boolean) {
+  await setResult([id], correct, correct ? COINS_CORRECT : COINS_WRONG);
+}
+
+// Scores every answer to a question once it is revealed. Everyone with a correct answer is a winner.
+// Answers already marked correct by hand are left alone.
+export async function markRoundAnswers(ownerId: string, roundId: string, answer: string) {
+  const rows = await listGuesses(ownerId, roundId);
+  const result = scoreRound(rows, answer);
+  const withCoins = (coins: number) => rows.filter((g) => !g.correct && result.get(g.id) === coins).map((g) => g.id);
+  await setResult(withCoins(COINS_CORRECT), true, COINS_CORRECT);
+  await setResult(withCoins(COINS_WRONG), false, COINS_WRONG);
+}
+
+// Every scored answer for this streamer, for the scoreboard and the top-3 overlay.
+export async function listScoredAnswers(ownerId: string): Promise<ScoredAnswer[]> {
   const sb = getSupabase();
   if (!sb) return [];
   // The API returns at most 1000 rows per request, so page through the results.
-  const out: CorrectAnswer[] = [];
+  const out: ScoredAnswer[] = [];
   const PAGE = 1000;
-  for (let from = 0; ; from += PAGE) {
-    const { data, error } = await sb
-      .from(GUESSES)
-      .select("name, round_id, created_at")
-      .eq("owner_id", ownerId)
-      .eq("correct", true)
+  let coins = true;
+  for (let from = 0; ; ) {
+    const query = sb.from(GUESSES).select("*").eq("owner_id", ownerId);
+    const { data, error } = await (coins ? query.or("correct.eq.true,coins.lt.0") : query.eq("correct", true))
       .order("created_at")
+      .order("id")
       .range(from, from + PAGE - 1);
+    if (coins && noCoinsColumn(error)) {
+      coins = false;
+      continue;
+    }
     if (error) throw error;
-    const rows = data as { name: string; round_id: string; created_at: string }[];
-    for (const r of rows) out.push({ name: r.name, roundId: r.round_id, createdAt: r.created_at });
+    const rows = data as GuessRow[];
+    for (const r of rows) out.push({ name: r.name, roundId: r.round_id, createdAt: r.created_at, coins: r.coins ?? null });
     if (rows.length < PAGE) break;
+    from += PAGE;
   }
   return out;
 }
