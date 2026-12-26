@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { GAMES, type Game } from "@/lib/config";
 import { listQuestions } from "@/lib/store";
-import { modeArt, useLibrary } from "@/lib/use-library";
+import { useLibrary } from "@/lib/use-library";
 import { useAuth } from "./providers";
-import { GameCover } from "./game-cover";
+import { GameTile } from "./game-cover";
 
 
 // Streamer dashboard: pick a game to go live and see how many questions each game has.
@@ -33,7 +33,6 @@ export function DashboardView() {
     <main className="container dash">
       <section className="home-top">
         <div className="home-title">
-          <p className="eyebrow">Streamer dashboard</p>
           <h1>Pick a game and go live.</h1>
         </div>
       </section>
@@ -60,17 +59,9 @@ export function DashboardView() {
 
 function DashGame({ game, library, count }: { game: Game; library: ReturnType<typeof useLibrary>; count: number | undefined }) {
   const live = game.status === "live";
-  const art = game.modes.map((m) => modeArt(library, m.id)).filter(Boolean).slice(0, 3);
   return (
     <article className={`dash-card${live ? "" : " is-disabled"}`} style={{ ["--accent" as string]: game.accent }}>
-      <div className="dash-art">
-        {art.length === 0 && <GameCover id={game.id} />}
-        {art.map((src, i) => (
-          // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
-          <img key={src} src={src} alt="" className={`art-${i}`} />
-        ))}
-        <span>{game.short}</span>
-      </div>
+      <GameTile game={game} library={library} />
       <div className="dash-body">
         <h3>{game.name}</h3>
         <p className="muted small">{game.desc}</p>

@@ -1,4 +1,5 @@
-import { hintUnlockAt } from "./config";
+import type { CSSProperties } from "react";
+import { QUESTION_KINDS, hintUnlockAt } from "./config";
 import type { OverlayState } from "./types";
 
 // ---------- Overlay design (one per streamer) ----------
@@ -14,7 +15,7 @@ export type OverlayDesign = {
   shadow: boolean;
   text: { color: string; accent: string; hint: string; answer: string; font: string; title: number; body: number };
   hints: { layout: "stack" | "row" | "hidden"; scratch: boolean; locked: boolean };
-  timer: { style: "ring" | "number" | "bar"; color: string };
+  timer: { style: "lamps" | "ring" | "number" | "bar"; color: string };
   art: { show: boolean; size: number };
   custom: { on: boolean; html: string; css: string };
 };
@@ -39,27 +40,95 @@ export const DEFAULT_CSS = `.my-card { background: rgba(8,10,24,.7); border-radi
 export const DEFAULT_DESIGN: OverlayDesign = {
   position: { x: "left", y: "bottom" },
   orientation: "stack",
-  width: 760,
-  radius: 22,
+  width: 840,
+  radius: 14,
   padding: 26,
-  gap: 12,
-  bg: { color: "#080a18", opacity: 72, blur: 0 },
-  border: { color: "#ffffff", opacity: 35 },
+  gap: 16,
+  bg: { color: "#17122b", opacity: 95, blur: 0 },
+  border: { color: "#ff6b35", opacity: 100 },
   shadow: true,
-  text: { color: "#ffffff", accent: "#7dd3fc", hint: "#fde047", answer: "#4ade80", font: "Inter", title: 38, body: 20 },
-  hints: { layout: "stack", scratch: true, locked: true },
-  timer: { style: "ring", color: "#38bdf8" },
+  text: { color: "#f8f3ea", accent: "#ff6b35", hint: "#ffc24b", answer: "#4fe08a", font: "Anybody", title: 40, body: 22 },
+  hints: { layout: "row", scratch: true, locked: true },
+  timer: { style: "lamps", color: "#ffc24b" },
   art: { show: true, size: 132 },
   custom: { on: false, html: DEFAULT_HTML, css: DEFAULT_CSS },
 };
 
-// Clear-glass look, solid dark, neon and minimal bar. Each only changes the colours and background.
-export const PRESETS: Record<string, { label: string; patch: Partial<OverlayDesign> }> = {
+// Starting points for the designer. Each changes colours and background only; layout, font and sizes stay.
+type Preset = {
+  label: string;
+  patch: Pick<OverlayDesign, "bg" | "border" | "shadow"> & { text?: Partial<OverlayDesign["text"]>; timer?: Partial<OverlayDesign["timer"]> };
+};
+const { color, accent, hint, answer } = DEFAULT_DESIGN.text;
+export const PRESETS: Record<string, Preset> = {
+  buzzer: { label: "Buzzer (default)", patch: { bg: DEFAULT_DESIGN.bg, border: DEFAULT_DESIGN.border, shadow: true, text: { color, accent, hint, answer }, timer: { color: DEFAULT_DESIGN.timer.color } } },
+  classic: { label: "Classic blue", patch: { bg: { color: "#080a18", opacity: 72, blur: 0 }, border: { color: "#ffffff", opacity: 35 }, shadow: true, text: { color: "#ffffff", accent: "#7dd3fc", hint: "#fde047", answer: "#4ade80" }, timer: { color: "#38bdf8" } } },
   glass: { label: "Clean glass", patch: { bg: { color: "#080a18", opacity: 22, blur: 0 }, border: { color: "#ffffff", opacity: 35 }, shadow: true } },
   solid: { label: "Solid dark", patch: { bg: { color: "#080a18", opacity: 92, blur: 0 }, border: { color: "#6d8dff", opacity: 60 }, shadow: true } },
-  neon: { label: "Neon", patch: { bg: { color: "#1a0030", opacity: 70, blur: 6 }, border: { color: "#f472b6", opacity: 90 }, shadow: true, text: { ...DEFAULT_DESIGN.text, accent: "#22d3ee", hint: "#f0abfc", answer: "#a3e635" } } },
+  neon: { label: "Neon", patch: { bg: { color: "#1a0030", opacity: 70, blur: 6 }, border: { color: "#f472b6", opacity: 90 }, shadow: true, text: { color: "#ffffff", accent: "#22d3ee", hint: "#f0abfc", answer: "#a3e635" }, timer: { color: "#f472b6" } } },
   minimal: { label: "Minimal bar", patch: { bg: { color: "#000000", opacity: 50, blur: 0 }, border: { color: "#ffffff", opacity: 0 }, shadow: false } },
 };
+
+export function applyPresetTo(d: OverlayDesign, p: Preset): OverlayDesign {
+  return { ...d, ...p.patch, text: { ...d.text, ...p.patch.text }, timer: { ...d.timer, ...p.patch.timer } };
+}
+
+// Fonts offered in the designer. Anybody is a headline face, so its small text is set in Onest.
+const ANYBODY = '"Anybody Variable", Anybody, "Arial Black", sans-serif';
+const ONEST = '"Onest Variable", Onest, system-ui, sans-serif';
+const INTER = '"Inter Variable", Inter, system-ui, sans-serif';
+export const OVERLAY_FONTS: Record<string, { display: string; body: string }> = {
+  Anybody: { display: ANYBODY, body: ONEST },
+  Onest: { display: ONEST, body: ONEST },
+  Inter: { display: INTER, body: INTER },
+  Georgia: { display: "Georgia, serif", body: "Georgia, serif" },
+  "Courier New": { display: '"Courier New", monospace', body: '"Courier New", monospace' },
+  Impact: { display: "Impact, sans-serif", body: "Impact, sans-serif" },
+};
+// Imported designs can name any font installed on the streamer's computer.
+const fontsFor = (name: string) => OVERLAY_FONTS[name] ?? { display: `${name}, sans-serif`, body: `${name}, sans-serif` };
+
+function rgb(hex: string): [number, number, number] {
+  const h = hex.replace("#", "");
+  const n = parseInt(h.length === 3 ? h.split("").map((c) => c + c).join("") : h, 16) || 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+const rgba = (hex: string, opacity: number) => `rgba(${rgb(hex).join(", ")}, ${opacity / 100})`;
+
+// Dark or light text, whichever has more contrast on a solid plate of this colour.
+function inkOn(hex: string) {
+  const [r, g, b] = rgb(hex).map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.18 ? "#17100c" : "#ffffff";
+}
+
+// The design as CSS variables. Every overlay (question, reveal, top 3, chat answers) is styled from these.
+export function designVars(d: OverlayDesign): CSSProperties {
+  const font = fontsFor(d.text.font);
+  return {
+    "--ov-bg": rgba(d.bg.color, d.bg.opacity),
+    "--ov-solid": d.bg.color,
+    "--ov-blur": d.bg.blur ? `blur(${d.bg.blur}px)` : "none",
+    "--ov-border": rgba(d.border.color, d.border.opacity),
+    "--ov-shadow": d.shadow ? "0 14px 40px rgba(0, 0, 0, 0.45)" : "none",
+    // See-through cards need a shadow behind the text to stay readable over gameplay.
+    "--ov-text-shadow": d.bg.opacity < 80 ? "0 2px 6px rgba(0, 0, 0, 0.9)" : "none",
+    "--ov-text": d.text.color,
+    "--ov-accent": d.text.accent,
+    "--ov-on-accent": inkOn(d.text.accent),
+    "--ov-hint": d.text.hint,
+    "--ov-answer": d.text.answer,
+    "--ov-on-answer": inkOn(d.text.answer),
+    "--ov-timer": d.timer.color,
+    "--ov-display": font.display,
+    "--ov-font": font.body,
+    "--ov-title": `${d.text.title}px`,
+    "--ov-body": `${d.text.body}px`,
+    "--ov-width": `${d.width}px`,
+    "--ov-radius": `${d.radius}px`,
+    "--ov-pad": `${d.padding}px`,
+    "--ov-gap": `${d.gap}px`,
+  } as CSSProperties;
+}
 
 // Merge a saved (possibly partial or older) design over the defaults.
 export function mergeDesign(saved: unknown): OverlayDesign {
@@ -118,7 +187,7 @@ export function overlayValues(
     index: state.index + 1,
     total: state.total,
     mode: state.modeLabel,
-    kind: live && state.kind ? (state.kind === "icon" ? "Identify by picture" : "Guess from description") : "",
+    kind: live && state.kind ? QUESTION_KINDS[state.kind].label : "",
     prompt: state.prompt,
     description: state.description,
     image: state.imageUrl,
@@ -212,7 +281,7 @@ export function buildCustomDocument(html: string, css: string, design: OverlayDe
   const align = { left: "flex-start", center: "center", right: "flex-end" }[design.position.x];
   const valign = { top: "flex-start", middle: "center", bottom: "flex-end" }[design.position.y];
   const bootstrapCss = `html,body{margin:0;background:transparent;width:100%;height:100%;overflow:hidden}
-body{display:flex;justify-content:${align};align-items:${valign};padding:${design.padding}px;box-sizing:border-box;font-family:${design.text.font},sans-serif;color:${design.text.color}}
+body{display:flex;justify-content:${align};align-items:${valign};padding:${design.padding}px;box-sizing:border-box;font-family:${fontsFor(design.text.font).body};color:${design.text.color}}
 .ql-root{width:min(${design.width}px,100%);max-width:100%;box-sizing:border-box}`;
 
   const boot = `window.addEventListener('message',function(e){var d=e.data;if(!d||d.type!=='ql-values')return;var v=d.values||{};document.querySelectorAll('[data-ph]').forEach(function(n){var k=n.getAttribute('data-ph');if(k in v)n.textContent=String(v[k]);});});`;

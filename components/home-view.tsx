@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useState } from "react";
 import { GAMES, type Game } from "@/lib/config";
-import { modeArt, useLibrary } from "@/lib/use-library";
+import { useLibrary } from "@/lib/use-library";
 import { useAuth } from "./providers";
 import { isCloud } from "@/lib/store";
-import { GameCover } from "./game-cover";
+import { GameTile } from "./game-cover";
+import { OverlayDemo } from "./overlay-demo";
 
 type Filter = "all" | "live" | "soon";
 
@@ -27,21 +28,16 @@ export function HomeView() {
 
   return (
     <main className="container home">
-      <div className="home-orbs" aria-hidden="true"><span /><span /><span /></div>
-      <section className="home-top">
-        <div className="home-title">
-          <p className="eyebrow">Live quiz arcade</p>
-          <h1>Quiz your chat, <span className="grad-text">live.</span></h1>
-          <p className="muted home-lede">Pick a game, run the quiz on stream, and let chat guess along.</p>
+      <section className="home-hero">
+        <div className="home-hero-text">
+          <h1>Quiz your chat, live.</h1>
+          <p>Pick a game, run the quiz on stream, and let chat guess along. The overlay goes straight into OBS.</p>
+          <div className="home-hero-actions">
+            <Link href="/dashboard" className="btn btn-ink btn-lg">Go live</Link>
+            <a href="#games" className="btn btn-outline btn-lg">Browse games</a>
+          </div>
         </div>
-        <input
-          type="search"
-          className="input home-search"
-          placeholder="Search games"
-          aria-label="Search games"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
+        <OverlayDemo />
       </section>
 
       {isCloud && ready && !user && (
@@ -54,24 +50,34 @@ export function HomeView() {
         </section>
       )}
 
-      <div className="chip-row" role="tablist" aria-label="Filter games">
-        {(
-          [
-            ["all", "All"],
-            ["live", "Playable now"],
-            ["soon", "Coming soon"],
-          ] as [Filter, string][]
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            role="tab"
-            aria-selected={filter === id}
-            className={`mode-chip${filter === id ? " is-active" : ""}`}
-            onClick={() => setFilter(id)}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="home-toolbar" id="games">
+        <div className="chip-row" role="tablist" aria-label="Filter games">
+          {(
+            [
+              ["all", "All"],
+              ["live", "Playable now"],
+              ["soon", "Coming soon"],
+            ] as [Filter, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              role="tab"
+              aria-selected={filter === id}
+              className={`mode-chip${filter === id ? " is-active" : ""}`}
+              onClick={() => setFilter(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <input
+          type="search"
+          className="input home-search"
+          placeholder="Search games"
+          aria-label="Search games"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </div>
 
       {showLive && live.length > 0 && (
@@ -116,17 +122,10 @@ export function HomeView() {
 }
 
 function LiveCard({ game, library }: { game: Game; library: ReturnType<typeof useLibrary> }) {
-  const art = game.modes.map((m) => modeArt(library, m.id)).filter(Boolean).slice(0, 3);
   return (
     <article className="live-card" style={{ ["--accent" as string]: game.accent }}>
-      <span className="live-badge"><span className="live-dot" aria-hidden="true" />Live</span>
-      <Link href={`/games/${game.id}`} className="live-art" aria-label={`Play ${game.name}`}>
-        {art.length === 0 && <GameCover id={game.id} />}
-        {art.map((src, i) => (
-          // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
-          <img key={src} src={src} alt="" className={`art-${i}`} />
-        ))}
-        <span className="live-short">{game.short}</span>
+      <Link href={`/games/${game.id}`} className="tile-link" aria-label={`Play ${game.name}`}>
+        <GameTile game={game} library={library} />
       </Link>
       <div className="live-body">
         <h3>{game.name}</h3>
@@ -139,7 +138,7 @@ function LiveCard({ game, library }: { game: Game; library: ReturnType<typeof us
           ))}
         </div>
       </div>
-      <Link className="btn btn-primary btn-sm live-play" href={`/games/${game.id}`}>
+      <Link className="btn btn-sm live-play" href={`/games/${game.id}`}>
         Play
       </Link>
     </article>

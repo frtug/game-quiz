@@ -115,9 +115,8 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
     <main className="container game-centered">
       <section className="hero" style={{ ["--accent" as string]: game.accent }}>
         <div className="hero-text">
-          <p className="eyebrow">{game.short} quiz</p>
-          <h1>{game.name}</h1>
-          <p className="muted">Run a live quiz on stream, one question at a time, or manage the questions it uses.</p>
+          <h1>{game.name} quiz</h1>
+          <p>Run a live quiz on stream, one question at a time, or manage the questions it uses.</p>
         </div>
         <div className="tabs" role="tablist" aria-label="Sections">
           <button className={`tab${tab === "play" ? " is-active" : ""}`} role="tab" aria-selected={tab === "play"} onClick={() => setTab("play")}>

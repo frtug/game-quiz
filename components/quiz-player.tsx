@@ -6,6 +6,7 @@ import { DIFFICULTIES, QUESTION_KINDS, hintUnlockAt, type Game, type GameMode } 
 import type { Question, OverlayState } from "@/lib/types";
 import { shuffle } from "@/lib/utils";
 import { findArt, useLibrary } from "@/lib/use-library";
+import { Lamps } from "./lamps";
 import { useToast } from "./providers";
 import type { QuizSettings } from "./filters-drawer";
 import { QuestionDrawer } from "./question-drawer";
@@ -177,6 +178,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, chatEnab
   });
 
   const pct = settings.seconds ? Math.max(0, Math.min(1, ps.left / settings.seconds)) : 0;
+  const low = ps.status === "running" && ps.left <= 10;
   const scopeName = mode ? mode.label : game.name;
 
   return (
@@ -220,20 +222,17 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, chatEnab
             )}
           </div>
           {showCard && (
-            <div
-              className={`timer${ps.left <= 10 && ps.status === "running" ? " is-low" : ""}`}
-              style={{ ["--p" as string]: pct.toFixed(4) }}
-            >
-              <span className="timer-ring" aria-hidden="true" />
+            <div className={`timer${low ? " is-low" : ""}`}>
               <span className="timer-text">{Math.ceil(ps.left)}s</span>
             </div>
           )}
         </div>
 
+        {showCard && <Lamps share={pct} low={low} />}
+
         <div className="quiz-body" key={`${ps.index}-${ps.queue.length}`}>
           {ps.status === "idle" && (
             <>
-              <p className="eyebrow">{scopeName}</p>
               <p className="q-prompt">One question at a time</p>
               <p className="muted">
                 {pool.length

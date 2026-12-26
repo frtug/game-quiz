@@ -97,7 +97,7 @@ export function GuessView({ ownerId }: { ownerId: string }) {
           // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
           <img className="guess-img" src={state.imageUrl} alt="Picture to identify" />
         )}
-        {state.description && <blockquote className="q-desc">{state.description}</blockquote>}
+        {state.description && state.description !== state.prompt && <blockquote className="q-desc">{state.description}</blockquote>}
         {state.hints.length > 0 && (
           <ol className="hints">
             {state.hints.map((h, i) => (
@@ -107,7 +107,7 @@ export function GuessView({ ownerId }: { ownerId: string }) {
         )}
 
         {winner && (
-          <div className="answer">
+          <div className="answer is-visible">
             <span className="label">Got it</span>
             <strong>{winner.name}</strong>
           </div>
@@ -116,7 +116,7 @@ export function GuessView({ ownerId }: { ownerId: string }) {
         {state.status === "revealed" && state.answer && !winner && (
           <>
             <p className="no-winner">No winner</p>
-            <div className="answer">
+            <div className="answer is-visible">
               <span className="label">Answer</span>
               <strong>{state.answer}</strong>
             </div>
@@ -146,7 +146,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="guess-shell">
       <header className="guess-head">
-        <span className="brand-mark">GQ</span>
+        <span className="brand-mark">QC</span>
         <span>QuizCast · Chat guess</span>
       </header>
       {children}

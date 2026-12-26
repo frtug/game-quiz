@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { fetchDesign, fetchOverlay, isCloud, listGuesses, subscribeDesign, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import { useEffect, useRef, useState } from "react";
+import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
-import { DEFAULT_DESIGN, mergeDesign, overlayValues, type OverlayDesign } from "@/lib/design";
+import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
+import { useDesign } from "@/lib/use-design";
 import { matchDistance } from "@/lib/scoring";
-import { OverlayScene } from "./overlay-scene";
+import { OverlayScene, WinnerName } from "./overlay-scene";
 
 // How long the reveal panel stays on screen once the timer has ended.
 const REVEAL_MS = 9000;
@@ -38,12 +39,20 @@ function latestAnswers(guesses: Guess[], answer: string | null) {
 
 // Shown once the timer ends: the latest five answers, the ones that did not match fade out,
 // and the winner pops in with a celebration.
-function RevealPanel({ roundId, answer, guesses }: { roundId: string; answer: string | null; guesses: Guess[] }) {
+function RevealPanel({ design, roundId, answer, guesses }: { design: OverlayDesign; roundId: string; answer: string | null; guesses: Guess[] }) {
   const { rows, matchedIds, winner } = latestAnswers(guesses, answer);
   return (
-    <div className="overlay-stage" key={roundId}>
+    <div className="overlay-stage" key={roundId} style={designVars(design)}>
       <div className="top3-pop" aria-label="Latest answers">
-        <p className="top3-eyebrow">Latest answers</p>
+        {answer && (
+          <div className="overlay-answer">
+            <div>
+              <span>Answer</span>
+              <strong>{answer}</strong>
+            </div>
+          </div>
+        )}
+        <p className="top3-eyebrow">Latest answers from chat</p>
         {rows.length === 0 ? (
           <p className="board-empty">No chat answers for this question</p>
         ) : (
@@ -65,22 +74,13 @@ function RevealPanel({ roundId, answer, guesses }: { roundId: string; answer: st
         )}
         {winner ? (
           <div className="reveal-winner" style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
-            <span className="winner-name">
-              <span className="party" aria-hidden="true">🎉</span>
-              {winner.name}
-              <span className="confetti" aria-hidden="true">
-                {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
-                  <i key={deg} style={{ "--a": `${deg}deg` } as CSSProperties} />
-                ))}
-              </span>
-            </span>
+            <WinnerName name={winner.name} />
           </div>
         ) : (
           <div className="reveal-winner reveal-none" style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
             No winner
           </div>
         )}
-        {answer && <p className="reveal-answer">Answer: {answer}</p>}
       </div>
     </div>
   );
@@ -116,7 +116,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [revealedAt, setRevealedAt] = useState(0);
   const poppedRound = useRef<string | null>(null);
-  const [design, setDesign] = useState<OverlayDesign>(DEFAULT_DESIGN);
+  const design = useDesign(ownerId);
 
   // The overlay reveals on its own when the timer runs out, so it does not depend on the
   // quiz page being open or in the foreground (browsers slow timers in background tabs).
@@ -140,18 +140,6 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     document.documentElement.classList.add("is-overlay");
     return () => document.documentElement.classList.remove("is-overlay");
   }, []);
-
-  // The streamer's design: loaded once, then updated live when they save it in the designer.
-  useEffect(() => {
-    if (!isCloud) return;
-    let active = true;
-    fetchDesign(ownerId).then((d) => active && setDesign(mergeDesign(d))).catch(() => {});
-    const unsubscribe = subscribeDesign(ownerId, (d) => setDesign(mergeDesign(d)));
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, [ownerId]);
 
   useEffect(() => {
     if (!isCloud) return;
@@ -191,9 +179,9 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   if (!state || state.status === "idle") return <div className="overlay-empty" />;
   if (state.status === "done") {
     return (
-      <div className="overlay-stage">
+      <div className="overlay-stage" style={designVars(design)}>
         <div className="overlay-card overlay-card-compact">
-          <p className="overlay-eyebrow">{state.modeLabel}</p>
+          <header className="overlay-top"><span className="overlay-mode">{state.modeLabel}</span></header>
           <p className="overlay-title">Quiz complete</p>
         </div>
       </div>
@@ -220,5 +208,5 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   // Timer ended: the question is gone, and the reveal panel takes over until it clears.
   const sinceReveal = revealedAt > 0 ? now - revealedAt : 0;
   if (sinceReveal > REVEAL_MS) return <div className="overlay-empty" />;
-  return <RevealPanel roundId={state.roundId} answer={state.answer} guesses={guesses} />;
+  return <RevealPanel design={design} roundId={state.roundId} answer={state.answer} guesses={guesses} />;
 }

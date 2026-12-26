@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { fetchOverlay, isCloud, listCorrectAnswers, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import { designVars } from "@/lib/design";
+import { useDesign } from "@/lib/use-design";
 import { leaderboard, POINTS_PER_CORRECT, type ScoreRow } from "@/lib/scoring";
 import type { Guess, OverlayState } from "@/lib/types";
 import { EmptyState } from "./empty-state";
@@ -38,9 +40,10 @@ function useOverlayPage() {
 export function Top3Overlay({ ownerId }: { ownerId: string }) {
   useOverlayPage();
   const rows = useScores(ownerId).slice(0, 3);
+  const design = useDesign(ownerId);
   if (!isCloud) return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   return (
-    <div className="board-top3" aria-label="Top 3 players">
+    <div className="board board-top3" aria-label="Top 3 players" style={designVars(design)}>
       <p className="board-eyebrow">Top 3</p>
       {rows.length === 0 && <p className="board-empty">No points yet</p>}
       <ol>
@@ -59,6 +62,7 @@ export function Top3Overlay({ ownerId }: { ownerId: string }) {
 // Right-side panel: who answered the live question, and who was awarded points.
 export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   useOverlayPage();
+  const design = useDesign(ownerId);
   const [state, setState] = useState<OverlayState | null>(null);
   const [guesses, setGuesses] = useState<Guess[]>([]);
 
@@ -102,7 +106,7 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   }
   const shown = [...guesses].reverse().slice(0, 12);
   return (
-    <aside className="board-answers" aria-label="Chat answers">
+    <aside className="board board-answers" aria-label="Chat answers" style={designVars(design)}>
       <p className="board-eyebrow">Chat answers</p>
       <ul>
         {shown.map((g) => (
@@ -123,8 +127,7 @@ export function ScoreboardView({ ownerId }: { ownerId: string }) {
   if (!isCloud) return <EmptyState icon="!" title="Scoreboard unavailable" body="The scoreboard needs Supabase to be configured." />;
   return (
     <main className="container board-page">
-      <p className="eyebrow">Scoreboard</p>
-      <h1>Points</h1>
+      <h1>Scoreboard</h1>
       <p className="muted">{POINTS_PER_CORRECT} points for each correct chat answer. One award per person per question. Wrong answers cost nothing.</p>
       {rows.length === 0 ? (
         <EmptyState icon="?" title="No points yet" body="Answer a question in chat to get on the board." />
@@ -135,7 +138,7 @@ export function ScoreboardView({ ownerId }: { ownerId: string }) {
           </thead>
           <tbody>
             {rows.map((r, i) => (
-              <tr key={r.name}>
+              <tr key={r.name} className={i < 3 ? `board-rank-${i + 1}` : ""}>
                 <td>{i + 1}</td>
                 <td>{r.name}</td>
                 <td>{r.rounds}</td>

@@ -42,7 +42,6 @@ export default function HomePage() {
       <HomeView />
       <FamilyTools />
       <section className="home-soon" aria-labelledby="live-chat-title">
-        <span className="badge badge-ok">Live</span>
         <h2 id="live-chat-title">Winners picked automatically from YouTube and Twitch chat</h2>
         <p className="muted">QuizCast reads your YouTube and Twitch chat during each question, picks the closest correct answer as the winner, and shows the winner and the correct answers on your overlay.</p>
         <ol className="muted">
@@ -53,7 +52,6 @@ export default function HomePage() {
         </ol>
       </section>
       <section className="home-faq" aria-labelledby="faq-title">
-        <p className="eyebrow">Questions and answers</p>
         <h2 id="faq-title">About QuizCast</h2>
         <div className="faq-list">
           {FAQ.map((item) => (

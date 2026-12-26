@@ -14,7 +14,6 @@ export default function DonatePage() {
     <>
       <SiteHeader />
       <main className="container donate-page">
-        <p className="eyebrow">Free, no ads</p>
         <h1>Support QuizCast</h1>
         <p className="muted">
           QuizCast is free to use. A small tip keeps new games, questions and tools coming.

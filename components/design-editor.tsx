@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_DESIGN, PLACEHOLDERS, PRESETS, mergeDesign, type OverlayDesign, type OverlayValues } from "@/lib/design";
+import { DEFAULT_DESIGN, OVERLAY_FONTS, PLACEHOLDERS, PRESETS, applyPresetTo, mergeDesign, type OverlayDesign, type OverlayValues } from "@/lib/design";
 import { fetchDesign, isCloud, saveDesign } from "@/lib/store";
 import { OverlayScene } from "./overlay-scene";
 import { useAuth, useToast } from "./providers";
@@ -105,7 +105,7 @@ export function DesignEditor() {
   function applyPreset(key: string) {
     const p = PRESETS[key];
     if (!p) return;
-    setDraft((d) => ({ ...d, ...p.patch, bg: { ...d.bg, ...p.patch.bg }, border: { ...d.border, ...p.patch.border } }));
+    setDraft((d) => applyPresetTo(d, p));
   }
 
   async function reset() {
@@ -226,12 +226,12 @@ export function DesignEditor() {
 
           <Section title="Text" open={open === "Text"} onToggle={() => toggle("Text")}>
             <Row label="Text"><input type="color" value={draft.text.color} onChange={(e) => update("text.color", e.target.value)} /></Row>
-            <Row label="Topic line"><input type="color" value={draft.text.accent} onChange={(e) => update("text.accent", e.target.value)} /></Row>
+            <Row label="Header plate"><input type="color" value={draft.text.accent} onChange={(e) => update("text.accent", e.target.value)} /></Row>
             <Row label="Hints"><input type="color" value={draft.text.hint} onChange={(e) => update("text.hint", e.target.value)} /></Row>
             <Row label="Answer"><input type="color" value={draft.text.answer} onChange={(e) => update("text.answer", e.target.value)} /></Row>
             <Row label="Font">
               <select className="input select-sm" value={draft.text.font} onChange={(e) => update("text.font", e.target.value)}>
-                <option>Inter</option><option>Georgia</option><option>Courier New</option><option>Impact</option>
+                {Object.keys(OVERLAY_FONTS).map((f) => <option key={f}>{f}</option>)}
               </select>
             </Row>
             <Slider label="Title size" value={draft.text.title} min={20} max={64} unit="px" onChange={(v) => update("text.title", v)} />
@@ -245,7 +245,7 @@ export function DesignEditor() {
           </Section>
 
           <Section title="Timer & answer" open={open === "Timer & answer"} onToggle={() => toggle("Timer & answer")}>
-            <Row label="Timer style"><Seg value={draft.timer.style} options={[["ring", "Ring"], ["number", "Number"], ["bar", "Bar"]]} onChange={(v) => update("timer.style", v)} /></Row>
+            <Row label="Timer style"><Seg value={draft.timer.style} options={[["lamps", "Lamps"], ["ring", "Ring"], ["number", "Number"], ["bar", "Bar"]]} onChange={(v) => update("timer.style", v)} /></Row>
             <Row label="Timer colour"><input type="color" value={draft.timer.color} onChange={(e) => update("timer.color", e.target.value)} /></Row>
             <Row label="Show answer picture"><input type="checkbox" checked={draft.art.show} onChange={(e) => update("art.show", e.target.checked)} /></Row>
             <Slider label="Picture size" value={draft.art.size} min={60} max={220} unit="px" onChange={(v) => update("art.size", v)} />
@@ -335,7 +335,7 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
   return (
     <span className="seg">
       {options.map(([v, label]) => (
-        <button key={v} type="button" className={v === value ? "is-on" : ""} onClick={() => onChange(v)}>{label}</button>
+        <button key={v} type="button" className={v === value ? "is-on" : ""} aria-pressed={v === value} onClick={() => onChange(v)}>{label}</button>
       ))}
     </span>
   );
