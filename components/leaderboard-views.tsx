@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { fetchOverlay, isCloud, listCorrectAnswers, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
-import { designVars } from "@/lib/design";
+import { CHAT_CTA, designVars } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
 import { leaderboard, POINTS_PER_CORRECT, type ScoreRow } from "@/lib/scoring";
 import type { Guess, OverlayState } from "@/lib/types";
+import { ChatCta } from "./overlay-scene";
 import { EmptyState } from "./empty-state";
 
 // Loads the streamer's scores and refreshes them whenever a guess changes.
@@ -65,6 +66,12 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   const design = useDesign(ownerId);
   const [state, setState] = useState<OverlayState | null>(null);
   const [guesses, setGuesses] = useState<Guess[]>([]);
+  // The timer can end while the quiz page is in the background, so the panel checks the clock itself.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!isCloud) return;
@@ -117,6 +124,9 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
           </li>
         ))}
       </ul>
+      {state.status === "running" && state.endAt > now && state.chatEnabled !== false && (
+        <p className="overlay-cta"><span><ChatCta text={CHAT_CTA} /></span></p>
+      )}
     </aside>
   );
 }

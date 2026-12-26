@@ -14,11 +14,11 @@ export function parseStreamElementsFrame(frame: unknown): ChatMessage | null {
   return { provider: d.provider ?? "", name, text: d.text };
 }
 
-// "!quiz <answer>" → "<answer>". Surrounding quotes are dropped. Any other message returns null.
+// "!quiz <answer>" → "<answer>". Surrounding quotes and < > are dropped (viewers copy them from the overlay). Any other message returns null.
 export function answerFromChat(text: string): string | null {
   const match = String(text ?? "").trim().match(/^!quiz\s+(.+)$/i);
   if (!match) return null;
-  return match[1].trim().replace(/^["'“”]+|["'“”]+$/g, "").trim() || null;
+  return match[1].trim().replace(/^["'“”<]+|["'“”>]+$/g, "").trim() || null;
 }
 
 // Clean up a chat answer into a guess that fits the guess table (name 1-24, guess 1-80 characters).

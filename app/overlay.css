@@ -55,8 +55,11 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .overlay-hints.is-row .overlay-hint { display: grid; gap: 0; align-content: start; }
 
 /* What to type: always at the foot of the card */
-.overlay-cta { margin: 0; padding: 0.6em var(--ov-pad); background: rgba(0, 0, 0, 0.32); font-weight: 600; }
-.overlay-cta kbd { padding: 0.18em 0.5em; border: 0; border-radius: 5px; background: var(--ov-text); color: var(--ov-solid); font: 700 0.95em/1.3 var(--mono); text-shadow: none; }
+.overlay-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 16px; margin: 0; padding: 0.6em var(--ov-pad); background: rgba(0, 0, 0, 0.32); font-weight: 600; }
+.overlay-prize { color: var(--ov-hint); }
+.board .overlay-cta { padding: 0.7em 0.9em; line-height: 1.7; }
+.board ul:empty { display: none; }
+.overlay-cta kbd { white-space: nowrap; padding: 0.18em 0.5em; border: 0; border-radius: 5px; background: var(--ov-text); color: var(--ov-solid); font: 700 0.95em/1.3 var(--mono); text-shadow: none; }
 
 /* Answer and winner */
 .overlay-answer { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 0.7em 1em; border-radius: calc(var(--ov-radius) * 0.7); background: var(--ov-answer); color: var(--ov-on-answer); text-align: center; text-shadow: none; animation: ov-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
@@ -116,7 +119,7 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 
 @media (max-width: 640px) {
   .overlay-stage { padding: 16px; }
-  .overlay-demo .overlay-kind { display: none; }
+  .overlay-demo .overlay-prize, .overlay-demo .overlay-kind { display: none; }
   .overlay-demo .overlay-title { font-size: 21px; }
 }
 @media (prefers-reduced-motion: reduce) {

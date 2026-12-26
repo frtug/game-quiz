@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { hintUnlockAt } from "@/lib/config";
-import { DEFAULT_DESIGN, type OverlayDesign, type OverlayValues } from "@/lib/design";
+import { CHAT_CTA, DEFAULT_DESIGN, type OverlayDesign, type OverlayValues } from "@/lib/design";
 import { OverlayScene } from "./overlay-scene";
 
 // Home page demo: the real overlay card, running short sample rounds on a loop.
@@ -45,7 +45,7 @@ export function OverlayDemo() {
     hint1_status: status(0), hint2_status: status(1), hint3_status: status(2),
     timer: done ? "" : left, timer_pct: done ? "" : (left / SECONDS) * 100, seconds: SECONDS,
     winner: done ? round.winner : "", answer: done ? round.answer : "", answer_label: "Answer", answer_image: "",
-    cta: done ? "" : "Type !quiz <answer> in chat", chat: "on",
+    cta: done ? "" : CHAT_CTA, chat: "on",
   };
 
   return (

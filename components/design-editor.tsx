@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_DESIGN, OVERLAY_FONTS, PLACEHOLDERS, PRESETS, applyPresetTo, mergeDesign, type OverlayDesign, type OverlayValues } from "@/lib/design";
+import { CHAT_CTA, DEFAULT_DESIGN, OVERLAY_FONTS, PLACEHOLDERS, PRESETS, applyPresetTo, mergeDesign, type OverlayDesign, type OverlayValues } from "@/lib/design";
 import { fetchDesign, isCloud, saveDesign } from "@/lib/store";
 import { OverlayScene } from "./overlay-scene";
 import { useAuth, useToast } from "./providers";
@@ -26,9 +26,9 @@ const SAMPLE: OverlayValues = {
   description: "Champion of Light activates while you're holding a Flashlight. When shining it, you move faster.",
   image: "", hint1: "Starts with a D", hint2: "", hint3: "",
   hint1_status: "shown", hint2_status: "locked", hint3_status: "locked",
-  timer: 29, timer_pct: 29, winner: "Viewer got it", answer: "", answer_label: "Answer", answer_image: "", seconds: 100,
+  timer: 29, timer_pct: 29, winner: "Viewer got it", answer: "", answer_label: "Answer", answer_image: "", seconds: 100, cta: CHAT_CTA,
 };
-const SAMPLE_REVEALED: OverlayValues = { ...SAMPLE, answer: "Dead Hard" };
+const SAMPLE_REVEALED: OverlayValues = { ...SAMPLE, answer: "Dead Hard", cta: "" };
 
 const SECTIONS = ["Layout", "Background", "Text", "Hints", "Timer & answer", "Custom template"] as const;
 type Section = (typeof SECTIONS)[number];

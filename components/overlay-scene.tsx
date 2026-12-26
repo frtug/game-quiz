@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { buildCustomDocument, designVars, hintLockLabel, staticSignature, type OverlayDesign, type OverlayValues } from "@/lib/design";
+import { POINTS_PER_CORRECT } from "@/lib/scoring";
 import { Lamps } from "./lamps";
 
 // A burst of confetti around the winner's name.
@@ -111,14 +112,19 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
           </div>
         </div>
 
-        {values.cta && <p className="overlay-cta">{withCommand(String(values.cta))}</p>}
+        {values.cta && (
+          <p className="overlay-cta">
+            <span><ChatCta text={String(values.cta)} /></span>
+            <span className="overlay-prize">Correct = {POINTS_PER_CORRECT} points</span>
+          </p>
+        )}
       </div>
     </div>
   );
 }
 
 // Shows the chat command as a key-like chip so viewers can see exactly what to type.
-function withCommand(text: string) {
+export function ChatCta({ text }: { text: string }) {
   return text.split(/(!quiz <answer>)/).map((part, i) => (part.startsWith("!quiz") ? <kbd key={i}>{part}</kbd> : part));
 }
 
