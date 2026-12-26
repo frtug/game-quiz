@@ -1,5 +1,12 @@
 // Live chat through StreamElements, used by the quiz page with the streamer's own overlay token.
-// One connection covers every platform linked to that StreamElements account (Twitch, YouTube, Kick, X).
+// A token only covers the platform account it was copied from: a Twitch token never carries YouTube chat.
+// So a streamer on both saves one token for each, and every token gets its own connection.
+
+// Opens one connection per token. onStatus also says which token the text is about.
+export function openChat(tokens: string[], onMessage: (msg: ChatMessage) => void, onStatus: (index: number, text: string) => void): () => void {
+  const closers = tokens.map((token, i) => openStreamElements(token, onMessage, (text) => onStatus(i, text)));
+  return () => closers.forEach((close) => close());
+}
 
 export type ChatMessage = { provider: string; name: string; text: string };
 

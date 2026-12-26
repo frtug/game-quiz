@@ -46,7 +46,7 @@ export default function HomePage() {
         <p className="muted">QuizCast reads your YouTube and Twitch chat during each question, picks the closest correct answer as the winner, and shows the winner and the correct answers on your overlay.</p>
         <ol className="muted">
           <li>Sign in and open Account settings, then Chat connection.</li>
-          <li>Paste your StreamElements overlay token and press Save token. Press Test chat to check messages arrive.</li>
+          <li>Add your StreamElements overlay token, one for each channel (Twitch, YouTube). Press Test chat to check messages arrive.</li>
           <li>Keep the quiz page open while you run a quiz. Viewers type <strong>!quiz your answer</strong> in chat.</li>
           <li>Add your overlay page as a browser source in OBS.</li>
         </ol>

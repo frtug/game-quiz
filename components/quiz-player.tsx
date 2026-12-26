@@ -109,7 +109,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, chatEnab
       toast(err instanceof Error ? err.message : "Could not update overlay", "error")
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- publish only on discrete changes
-  }, [sendToOverlay, chatEnabled, ps.status, ps.index, ps.hintsShown, ps.endAt, ps.timedOut]);
+  }, [sendToOverlay, chatEnabled, overlayArt, ps.status, ps.index, ps.hintsShown, ps.endAt, ps.timedOut]);
 
   function begin(list: Question[], index: number) {
     setPs({

@@ -37,7 +37,6 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 
 /* Question */
 .overlay-main { padding: var(--ov-pad); }
-.overlay-main.is-split { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--ov-pad); align-items: center; }
 .overlay-body { display: grid; gap: var(--ov-gap); min-width: 0; }
 .overlay-title { margin: 0; font: 800 var(--ov-title)/1.12 var(--ov-display); font-stretch: 104%; text-wrap: balance; overflow-wrap: break-word; }
 .overlay-desc { margin: 0; font-size: 1.08em; }
@@ -62,10 +61,11 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .overlay-cta kbd { white-space: nowrap; padding: 0.18em 0.5em; border: 0; border-radius: 5px; background: var(--ov-text); color: var(--ov-solid); font: 700 0.95em/1.3 var(--mono); text-shadow: none; }
 
 /* Answer and winner */
-.overlay-answer { display: flex; align-items: center; justify-content: center; gap: 20px; padding: 0.7em 1em; border-radius: calc(var(--ov-radius) * 0.7); background: var(--ov-answer); color: var(--ov-on-answer); text-align: center; text-shadow: none; animation: ov-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+.overlay-answer { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px 22px; padding: 0.7em 1em; border-radius: calc(var(--ov-radius) * 0.7); background: var(--ov-answer); color: var(--ov-on-answer); text-align: center; text-shadow: none; animation: ov-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+.overlay-answer.is-split { flex-direction: row; }
+.overlay-answer.is-split:has(img) { text-align: left; }
 .overlay-answer span { display: block; font-weight: 600; font-size: 0.86em; }
 .overlay-answer strong { display: block; font: 900 calc(var(--ov-title) * 1.05)/1.05 var(--ov-display); font-stretch: 114%; overflow-wrap: anywhere; }
-.overlay-winner { justify-self: center; font: 850 1.3em/1.2 var(--ov-display); text-align: center; }
 .winner-name { position: relative; display: inline-flex; align-items: center; gap: 0.45em; overflow-wrap: anywhere; }
 .winner-name .party { animation: ov-pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
 .winner-name .confetti { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
@@ -81,7 +81,7 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .overlay-card-compact { width: auto; }
 .overlay-card-compact .overlay-title { padding: var(--ov-pad); }
 
-/* Reveal: answer first, then the last five guesses; wrong ones fade and the winner lands */
+/* Reveal: answer first, then three guesses; wrong ones fade and the winner lands */
 .top3-pop { width: min(660px, 100%); margin: auto; padding: 14px 14px 16px; animation: ov-enter 0.4s ease-out; }
 .top3-eyebrow { margin: 14px 6px 8px; font-weight: 600; font-size: 0.9em; }
 .top3-pop ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

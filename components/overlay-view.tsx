@@ -3,88 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
-import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
+import { designVars, overlayValues } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
-import { matchDistance } from "@/lib/scoring";
-import { OverlayScene, WinnerName } from "./overlay-scene";
+import { OverlayScene } from "./overlay-scene";
+import { RevealPanel } from "./reveal-panel";
 
 // How long the reveal panel stays on screen once the timer has ended.
 const REVEAL_MS = 9000;
-// With no chat connected, the answer stays on screen this long, then the overlay clears.
-const ANSWER_ONLY_MS = 8000;
-// When the answers that did not match fade out, and when the winner pops in (both after the list appears).
-const FILTER_AT_MS = 2600;
-const WINNER_AT_MS = 3200;
-
-// The five latest chat answers for the question. Each is checked against the answer with fuzzy matching.
-// The winner is the matching answer closest to the real answer; on a tie, the one sent first.
-function latestAnswers(guesses: Guess[], answer: string | null) {
-  const rows = guesses.slice(-5);
-  const matchedIds = new Set<string>();
-  let winner: Guess | null = null;
-  let best = Infinity;
-  if (answer) {
-    for (const g of rows) {
-      const d = matchDistance(g.guess, answer);
-      if (d === null) continue;
-      matchedIds.add(g.id);
-      if (d < best) {
-        best = d;
-        winner = g;
-      }
-    }
-  }
-  return { rows, matchedIds, winner };
-}
-
-// Shown once the timer ends: the latest five answers, the ones that did not match fade out,
-// and the winner pops in with a celebration.
-function RevealPanel({ design, roundId, answer, guesses }: { design: OverlayDesign; roundId: string; answer: string | null; guesses: Guess[] }) {
-  const { rows, matchedIds, winner } = latestAnswers(guesses, answer);
-  return (
-    <div className="overlay-stage" key={roundId} style={designVars(design)}>
-      <div className="top3-pop" aria-label="Latest answers">
-        {answer && (
-          <div className="overlay-answer">
-            <div>
-              <span>Answer</span>
-              <strong>{answer}</strong>
-            </div>
-          </div>
-        )}
-        <p className="top3-eyebrow">Latest answers from chat</p>
-        {rows.length === 0 ? (
-          <p className="board-empty">No chat answers for this question</p>
-        ) : (
-          <ol>
-            {rows.map((g, i) => {
-              const ok = matchedIds.has(g.id);
-              return (
-                <li
-                  key={g.id}
-                  className={`top3-row${ok ? " is-correct" : " is-wrong"}`}
-                  style={{ animationDelay: ok ? `${i * 250}ms` : `${i * 250}ms, ${FILTER_AT_MS}ms` }}
-                >
-                  <span className="top3-name">{g.name}</span>
-                  <span className="top3-guess">{g.guess}</span>
-                </li>
-              );
-            })}
-          </ol>
-        )}
-        {winner ? (
-          <div className="reveal-winner" style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
-            <WinnerName name={winner.name} />
-          </div>
-        ) : (
-          <div className="reveal-winner reveal-none" style={{ animationDelay: `${WINNER_AT_MS}ms` }}>
-            No winner
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 // A short two-tone "pop" played when the answer appears. Generated with Web Audio, no file needed.
 function playPop() {
@@ -152,7 +77,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     };
   }, [ownerId]);
 
-  // All chat answers for the live question. The reveal panel reads its five latest from these.
+  // All chat answers for the live question. The reveal panel picks its three from these.
   useEffect(() => {
     if (!isCloud || !state?.roundId) return setGuesses([]);
     let active = true;
@@ -189,7 +114,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   }
 
   // While the question runs, show it with the !quiz instruction.
-  // Without a chat connection the overlay shows only the question and the answer: no !quiz prompt and no winner.
+  // It looks the same without a chat connection, minus the points note.
   const chatOn = state.chatEnabled !== false;
   if (!shownRevealed) {
     const left = state.status === "running" ? Math.max(0, (state.endAt - now) / 1000) : 0;
@@ -197,16 +122,21 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
     return <OverlayScene design={design} values={values} leaving={false} />;
   }
 
-  // Timer ended with no chat connected: show the answer for a few seconds, then clear.
-  if (!chatOn) {
-    const sinceAnswer = revealedAt > 0 ? now - revealedAt : 0;
-    if (sinceAnswer > ANSWER_ONLY_MS) return <div className="overlay-empty" />;
-    const values = overlayValues(state, { showAnswer: true, timeUp, secondsLeft: 0, chatOn: false });
-    return <OverlayScene design={design} values={values} leaving={false} />;
-  }
-
   // Timer ended: the question is gone, and the reveal panel takes over until it clears.
   const sinceReveal = revealedAt > 0 ? now - revealedAt : 0;
   if (sinceReveal > REVEAL_MS) return <div className="overlay-empty" />;
-  return <RevealPanel design={design} roundId={state.roundId} answer={state.answer} guesses={guesses} />;
+  // A custom template draws its own answer when there is no chat to show.
+  if (!chatOn && design.custom.on && design.custom.html.trim()) {
+    const values = overlayValues(state, { showAnswer: true, timeUp, secondsLeft: 0, chatOn: false });
+    return <OverlayScene design={design} values={values} />;
+  }
+  return (
+    <RevealPanel
+      key={state.roundId}
+      design={design}
+      answer={state.answer}
+      image={state.answerImage || (state.kind === "icon" ? state.imageUrl : "")}
+      guesses={chatOn ? guesses : null}
+    />
+  );
 }

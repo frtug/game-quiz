@@ -442,27 +442,29 @@ export function subscribeDesign(ownerId: string, cb: (design: unknown) => void) 
   };
 }
 
-// The streamer's StreamElements overlay token. Only the signed-in owner can read or change it (row-level security).
+// The streamer's StreamElements overlay tokens, one per platform account, kept one per line in the same column.
+// Only the signed-in owner can read or change them (row-level security).
 const CHAT_CONNECTIONS = "streamelements_connections";
 
-export async function fetchChatToken(ownerId: string): Promise<string | null> {
+export async function fetchChatTokens(ownerId: string): Promise<string[]> {
   const sb = getSupabase();
-  if (!sb || !ownerId) return null;
+  if (!sb || !ownerId) return [];
   const { data, error } = await sb.from(CHAT_CONNECTIONS).select("overlay_token").eq("owner_id", ownerId).maybeSingle();
   if (error) throw error;
-  return (data?.overlay_token as string) ?? null;
+  return String(data?.overlay_token ?? "").split(/\s+/).filter(Boolean);
 }
 
-export async function saveChatToken(ownerId: string, token: string) {
+export async function saveChatTokens(ownerId: string, tokens: string[]) {
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase is not configured.");
+  if (tokens.length === 0) return removeChatTokens(ownerId);
   const { error } = await sb
     .from(CHAT_CONNECTIONS)
-    .upsert({ owner_id: ownerId, overlay_token: token.trim(), updated_at: new Date().toISOString() });
+    .upsert({ owner_id: ownerId, overlay_token: tokens.join("\n"), updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 
-export async function removeChatToken(ownerId: string) {
+async function removeChatTokens(ownerId: string) {
   const sb = getSupabase();
   if (!sb) throw new Error("Supabase is not configured.");
   const { error } = await sb.from(CHAT_CONNECTIONS).delete().eq("owner_id", ownerId);

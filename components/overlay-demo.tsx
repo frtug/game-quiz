@@ -4,14 +4,15 @@ import { useEffect, useState } from "react";
 import { hintUnlockAt } from "@/lib/config";
 import { CHAT_CTA, DEFAULT_DESIGN, type OverlayDesign, type OverlayValues } from "@/lib/design";
 import { OverlayScene } from "./overlay-scene";
+import { RevealPanel } from "./reveal-panel";
 
 // Home page demo: the real overlay card, running short sample rounds on a loop.
 const SECONDS = 20;
-const REVEAL = 5;
+const REVEAL = 7;
 const ROUNDS = [
-  { mode: "Mobs", prompt: "Which hostile mob explodes when it gets close to a player?", answer: "Creeper", hints: ["Starts with a C", "One word", "7 letters"], winner: "pixelmoth" },
-  { mode: "Places", prompt: "What is the name of the fictional city in Resident Evil 2 and 3?", answer: "Raccoon City", hints: ["Starts with an R", "Two words", "11 letters"], winner: "gravelpit" },
-  { mode: "Gameplay", prompt: "What is the name of the bomb in VALORANT?", answer: "Spike", hints: ["Starts with an S", "One word", "5 letters"], winner: "tomas_r" },
+  { mode: "Mobs", prompt: "Which hostile mob explodes when it gets close to a player?", answer: "Creeper", hints: ["Starts with a C", "One word", "7 letters"], guesses: [["pixelmoth", "creeper"], ["ines", "zombie"], ["gravelpit", "enderman"]] },
+  { mode: "Places", prompt: "What is the name of the fictional city in Resident Evil 2 and 3?", answer: "Raccoon City", hints: ["Starts with an R", "Two words", "11 letters"], guesses: [["gravelpit", "racoon city"], ["pixelmoth", "umbrella"], ["tomas_r", "silent hill"]] },
+  { mode: "Gameplay", prompt: "What is the name of the bomb in VALORANT?", answer: "Spike", hints: ["Starts with an S", "One word", "5 letters"], guesses: [["tomas_r", "spike"], ["ines", "c4"], ["pixelmoth", "the bomb"]] },
 ];
 
 const DESIGN: OverlayDesign = {
@@ -44,13 +45,16 @@ export function OverlayDemo() {
     hint1: round.hints[0], hint2: round.hints[1], hint3: round.hints[2],
     hint1_status: status(0), hint2_status: status(1), hint3_status: status(2),
     timer: done ? "" : left, timer_pct: done ? "" : (left / SECONDS) * 100, seconds: SECONDS,
-    winner: done ? round.winner : "", answer: done ? round.answer : "", answer_label: "Answer", answer_image: "",
-    cta: done ? "" : CHAT_CTA, chat: "on",
+    winner: "", answer: "", answer_label: "Answer", answer_image: "", cta: CHAT_CTA, chat: "on",
   };
 
   return (
     <div className="overlay-demo" role="img" aria-label="Example of the stream overlay: a question with a countdown, hints, the answer and the winner from chat">
-      <OverlayScene key={index} design={DESIGN} values={values} />
+      {done ? (
+        <RevealPanel key={index} design={DESIGN} answer={round.answer} image="" guesses={round.guesses.map(([name, guess]) => ({ id: name, name, guess }))} />
+      ) : (
+        <OverlayScene key={index} design={DESIGN} values={values} />
+      )}
     </div>
   );
 }

@@ -20,7 +20,7 @@ export function WinnerName({ name }: { name: string }) {
   );
 }
 
-// Draws the overlay for the given values and design. Pure: the overlay page, the designer preview
+// Draws the question card for the given values and design. Pure: the overlay page, the designer preview
 // and the home page demo all use it.
 export function OverlayScene({ design, values, leaving = false }: { design: OverlayDesign; values: OverlayValues; leaving?: boolean }) {
   const stageStyle = {
@@ -42,11 +42,6 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
   const share = (Number(values.timer_pct) || 0) / 100;
   const low = running && Number(values.timer) <= 10;
   const timer = design.timer.style;
-  const split = design.orientation === "split";
-  const art = design.art.show && values.answer_image ? (
-    // eslint-disable-next-line @next/next/no-img-element -- official CDN URLs
-    <img className="overlay-art" src={String(values.answer_image)} alt="" style={{ width: design.art.size, height: design.art.size }} />
-  ) : null;
 
   return (
     <div className="overlay-stage" style={stageStyle}>
@@ -69,8 +64,7 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
           <span className={`overlay-bar${low ? " is-low" : ""}`}><i style={{ width: `${share * 100}%` }} /></span>
         )}
 
-        <div className={`overlay-main${split && art ? " is-split" : ""}`}>
-          {split && art}
+        <div className="overlay-main">
           <div className="overlay-body">
             <p className="overlay-title">{String(values.prompt)}</p>
             {values.image && values.prompt && (
@@ -95,27 +89,13 @@ export function OverlayScene({ design, values, leaving = false }: { design: Over
               </ol>
             )}
 
-            {values.answer && (
-              <div className="overlay-answer">
-                {!split && art}
-                <div>
-                  <span>{String(values.answer_label)}</span>
-                  <strong>{String(values.answer)}</strong>
-                </div>
-              </div>
-            )}
-            {values.answer && values.chat !== "off" && (
-              <div className={`overlay-winner${values.winner ? "" : " is-none"}`}>
-                {values.winner ? <WinnerName name={String(values.winner)} /> : "No winner"}
-              </div>
-            )}
           </div>
         </div>
 
         {values.cta && (
           <p className="overlay-cta">
             <span><ChatCta text={String(values.cta)} /></span>
-            <span className="overlay-prize">Correct = {POINTS_PER_CORRECT} points</span>
+            {values.chat !== "off" && <span className="overlay-prize">Correct = {POINTS_PER_CORRECT} points</span>}
           </p>
         )}
       </div>

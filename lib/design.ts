@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { QUESTION_KINDS, hintUnlockAt } from "./config";
 import type { OverlayState } from "./types";
 
-// How viewers take part. Shown on the overlays whenever chat answers are being read.
+// How viewers take part. Shown on the question card with or without a chat connection.
 export const CHAT_CTA = "To play, type !quiz <answer> in chat";
 
 // ---------- Overlay design (one per streamer) ----------
@@ -169,7 +169,7 @@ export const PLACEHOLDERS: { name: string; help: string }[] = [
   { name: "hint3_status", help: '"shown" or "locked"' },
   { name: "timer", help: "Seconds left (text only, not inside attributes)" },
   { name: "timer_pct", help: "Seconds left as 0–100 (text only)" },
-  { name: "cta", help: "How to play: To play, type !quiz <answer> in chat (empty when chat is not connected)" },
+  { name: "cta", help: "How to play: To play, type !quiz <answer> in chat (empty once the answer shows)" },
   { name: "winner", help: "Name of the first correct guess" },
   { name: "answer", help: "Answer, only after reveal" },
   { name: "answer_label", help: '"Answer" or "Time\'s up"' },
@@ -204,7 +204,7 @@ export function overlayValues(
     // "off" when the streamer has no chat connected: the overlay then shows no winner.
     chat: extra.chatOn === false ? "off" : "on",
     // Chat instruction shown while the question runs.
-    cta: state.status === "running" && extra.chatOn !== false ? CHAT_CTA : "",
+    cta: state.status === "running" ? CHAT_CTA : "",
     answer: extra.showAnswer ? state.answer ?? "" : "",
     answer_label: extra.timeUp || state.timedOut ? "Time's up" : "Answer",
     answer_image: extra.showAnswer ? state.answerImage ?? "" : "",

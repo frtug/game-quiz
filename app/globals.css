@@ -458,8 +458,9 @@ input[type="color"] { width: 48px; height: 30px; padding: 2px; border: 1.5px sol
 .account-facts dd { margin: 0; font-weight: 600; }
 .chat-connection-form { display: flex; flex-wrap: wrap; gap: 12px; }
 .chat-connection-form input { flex: 1 1 260px; }
-.chat-connection .btn { margin-left: 6px; }
-.chat-connection-form .btn { margin: 0; }
+.chat-accounts { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
+.chat-accounts li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 14px; border-radius: var(--radius-sm); background: #120d22; }
+.chat-accounts .btn { margin-left: auto; }
 .chat-test { display: grid; gap: 8px; padding: 14px; border-radius: var(--radius-sm); background: #120d22; }
 .chat-test-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 260px; overflow-y: auto; font-size: 15px; }
 .questions-page, .donate-page, .board-page { max-width: 1040px; }
