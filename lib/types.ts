@@ -51,6 +51,7 @@ export type Guess = {
   name: string;
   guess: string;
   correct: boolean;
+  viewer?: string; // chat account ("twitch:123"), empty for the guess page
   coins?: number | null; // Auric coins won or lost, null until the question is scored
   createdAt: string;
 };

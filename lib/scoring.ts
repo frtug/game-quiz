@@ -71,13 +71,15 @@ export function isCorrectGuess(guess: string, answer: string): boolean {
 
 // Coins for each answer to one question, in the order they were sent: every wrong answer costs coins until the
 // person gets it right, and nothing they send after that counts.
-export function scoreRound<T extends { id: string; name: string; guess: string }>(guesses: T[], answer: string): Map<string, number> {
+export function scoreRound<T extends { id: string; name: string; guess: string; viewer?: string }>(guesses: T[], answer: string): Map<string, number> {
   const coins = new Map<string, number>();
   const done = new Set<string>();
   for (const g of guesses) {
-    if (done.has(g.name)) coins.set(g.id, 0);
+    // Two people can share a display name, so go by chat account when there is one.
+    const who = g.viewer || g.name;
+    if (done.has(who)) coins.set(g.id, 0);
     else if (isCorrectGuess(g.guess, answer)) {
-      done.add(g.name);
+      done.add(who);
       coins.set(g.id, COINS_CORRECT);
     } else coins.set(g.id, COINS_WRONG);
   }

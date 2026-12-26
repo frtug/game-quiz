@@ -119,6 +119,15 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .board-answers .board-points { grid-area: 1 / 2 / span 2; font: 800 1.2em/1.2 var(--ov-font); }
 .board-answers li.is-correct { background: var(--ov-answer); color: var(--ov-on-answer); text-shadow: none; }
 
+/* Replies to !coins and !redeem */
+.coin-notice { position: fixed; z-index: 2; top: 32px; left: 50%; display: flex; align-items: center; gap: 16px; max-width: 760px; padding: 12px 22px 12px 14px; border: 3px solid var(--ov-border); border-radius: var(--ov-radius); background: var(--ov-solid); box-shadow: var(--ov-shadow); color: var(--ov-text); font: 600 var(--ov-body)/1.35 var(--ov-font); translate: -50% 0; animation: ov-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+.coin-notice.is-bottom { top: auto; bottom: 32px; }
+.coin-notice.is-no { border-color: rgba(255, 255, 255, 0.35); }
+.coin-notice img { flex: none; width: 72px; height: 72px; object-fit: contain; }
+.coin-notice p { margin: 0 0 0 8px; overflow-wrap: anywhere; }
+.coin-notice strong { color: var(--ov-hint); font-weight: 800; }
+.coin-notice span { display: block; font-size: 0.86em; }
+
 @media (max-width: 640px) {
   .overlay-stage { padding: 16px; }
   .overlay-demo .overlay-prize, .overlay-demo .overlay-kind { display: none; }

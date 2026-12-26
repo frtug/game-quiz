@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
-import { designVars, overlayValues } from "@/lib/design";
+import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
+import { CoinNotices } from "./coin-notices";
 import { OverlayScene } from "./overlay-scene";
 import { RevealPanel } from "./reveal-panel";
 
@@ -35,13 +36,23 @@ function playPop() {
   }
 }
 
+// The quiz overlay, plus replies to !coins and !redeem on top of it.
 export function OverlayView({ ownerId }: { ownerId: string }) {
+  const design = useDesign(ownerId);
+  return (
+    <>
+      <QuizOverlay ownerId={ownerId} design={design} />
+      <CoinNotices ownerId={ownerId} design={design} />
+    </>
+  );
+}
+
+function QuizOverlay({ ownerId, design }: { ownerId: string; design: OverlayDesign }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [revealedAt, setRevealedAt] = useState(0);
   const poppedRound = useRef<string | null>(null);
-  const design = useDesign(ownerId);
 
   // The overlay reveals on its own when the timer runs out, so it does not depend on the
   // quiz page being open or in the foreground (browsers slow timers in background tabs).

@@ -474,6 +474,14 @@ input[type="color"] { width: 48px; height: 30px; padding: 2px; border: 1.5px sol
 .donate-id:hover { background: var(--line); }
 .donate-copy { color: var(--brand-lit); font-weight: 700; white-space: nowrap; }
 .donate-mobile { display: none; }
+.reward-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.reward-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 14px; border-radius: var(--radius-sm); background: #120d22; }
+.reward-list li.is-off .reward-img, .reward-list li.is-off .reward-text { opacity: 0.55; }
+.reward-text { flex: 1 1 180px; display: grid; min-width: 0; overflow-wrap: anywhere; }
+.reward-img { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-sm); background: var(--surface-2); object-fit: contain; font: 900 1.4rem/1 var(--display); }
+.reward-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.reward-shop { display: grid; gap: 12px; margin-top: 40px; }
+.reward-shop .reward-list li { background: var(--surface); }
 .board-table { width: 100%; margin-top: 28px; border-collapse: separate; border-spacing: 0 6px; }
 .board-table th { padding: 4px 18px; text-align: left; color: var(--muted); font-size: 14px; font-weight: 600; }
 .board-table td { padding: 14px 18px; background: var(--surface); font-weight: 600; overflow-wrap: anywhere; }

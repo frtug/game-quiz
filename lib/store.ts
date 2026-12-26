@@ -313,7 +313,7 @@ export function subscribeOverlay(ownerId: string, cb: (state: OverlayState | nul
 }
 
 // ---------- Chat guesses ----------
-type GuessRow = { id: string; owner_id: string; round_id: string; name: string; guess: string; correct: boolean; coins?: number | null; created_at: string };
+type GuessRow = { id: string; owner_id: string; round_id: string; name: string; guess: string; correct: boolean; coins?: number | null; provider?: string | null; viewer_id?: string | null; created_at: string };
 const guessFromRow = (r: GuessRow): Guess => ({
   id: r.id,
   ownerId: r.owner_id,
@@ -321,15 +321,21 @@ const guessFromRow = (r: GuessRow): Guess => ({
   name: r.name,
   guess: r.guess,
   correct: r.correct,
+  viewer: r.viewer_id ? `${r.provider}:${r.viewer_id}` : "",
   coins: r.coins ?? null,
   createdAt: r.created_at,
 });
 
 // Anyone can guess (no sign-in). Only the streamer can mark a guess correct.
-export async function submitGuess(ownerId: string, roundId: string, name: string, guess: string) {
+export async function submitGuess(ownerId: string, roundId: string, name: string, guess: string, viewer?: { provider: string; id: string }) {
   const sb = getSupabase();
   if (!sb) throw new Error("Guessing needs Supabase to be configured.");
-  const { error } = await sb.from(GUESSES).insert({ owner_id: ownerId, round_id: roundId, name, guess });
+  const row = { owner_id: ownerId, round_id: roundId, name, guess };
+  // The chat account is what lets a viewer spend coins later. The guess page has none.
+  const account = viewer?.provider && viewer.id ? { provider: viewer.provider, viewer_id: viewer.id } : {};
+  let { error } = await sb.from(GUESSES).insert({ ...row, ...account });
+  // Databases that have not run supabase/coin-wallet.sql have no account columns.
+  if (error?.code === "PGRST204") ({ error } = await sb.from(GUESSES).insert(row));
   if (error) throw error;
 }
 
@@ -372,8 +378,9 @@ export async function markRoundAnswers(ownerId: string, roundId: string, answer:
   const rows = await listGuesses(ownerId, roundId);
   const result = scoreRound(rows, answer);
   const withCoins = (coins: number) => rows.filter((g) => !g.correct && result.get(g.id) === coins).map((g) => g.id);
-  await setResult(withCoins(COINS_CORRECT), true, COINS_CORRECT);
+  // Wrong first, as they were sent before the right one: that way a new wallet at zero ends on the full award.
   await setResult(withCoins(COINS_WRONG), false, COINS_WRONG);
+  await setResult(withCoins(COINS_CORRECT), true, COINS_CORRECT);
 }
 
 // Every scored answer for this streamer, for the scoreboard and the top-3 overlay.

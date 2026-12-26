@@ -56,6 +56,9 @@ export function SiteMenu() {
               <Link href="/questions" className="menu-link" onClick={() => setOpen(false)}>
                 Question dashboard
               </Link>
+              <Link href="/rewards" className="menu-link" onClick={() => setOpen(false)}>
+                Rewards
+              </Link>
               <Link href="/design" className="menu-link" onClick={() => setOpen(false)}>
                 Overlay designer
               </Link>

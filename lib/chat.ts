@@ -8,17 +8,17 @@ export function openChat(tokens: string[], onMessage: (msg: ChatMessage) => void
   return () => closers.forEach((close) => close());
 }
 
-export type ChatMessage = { provider: string; name: string; text: string };
+export type ChatMessage = { id: string; provider: string; viewerId: string; name: string; text: string }; // id and viewerId are "" when the platform sends none
 
 // StreamElements Astro frame → a chat message, or null for anything else (welcome, responses, deletes, other topics).
 export function parseStreamElementsFrame(frame: unknown): ChatMessage | null {
-  const f = frame as { type?: string; topic?: string; data?: { event?: string; provider?: string; text?: unknown; author?: { name?: string; login?: string } } } | null;
+  const f = frame as { type?: string; topic?: string; data?: { event?: string; provider?: string; id?: string; text?: unknown; author?: { id?: string; name?: string; login?: string } } } | null;
   if (f?.type !== "message" || f.topic !== "channel.chat") return null;
   const d = f.data;
   if (d?.event !== "message" || typeof d.text !== "string") return null;
   const name = d.author?.name || d.author?.login;
   if (!name) return null;
-  return { provider: d.provider ?? "", name, text: d.text };
+  return { id: String(d.id ?? ""), provider: d.provider ?? "", viewerId: String(d.author?.id ?? ""), name, text: d.text };
 }
 
 // "!quiz <answer>" → "<answer>". Surrounding quotes and < > are dropped (viewers copy them from the overlay). Any other message returns null.

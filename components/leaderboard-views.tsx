@@ -7,6 +7,7 @@ import { useDesign } from "@/lib/use-design";
 import { COINS_CORRECT, COINS_WRONG, formatCoins, leaderboard, signedCoins, type ScoreRow } from "@/lib/scoring";
 import type { Guess, OverlayState } from "@/lib/types";
 import { ChatCta } from "./overlay-scene";
+import { ShopList } from "./rewards-view";
 import { EmptyState } from "./empty-state";
 
 // Loads the streamer's scores and refreshes them whenever a guess changes.
@@ -151,6 +152,7 @@ export function ScoreboardView({ ownerId }: { ownerId: string }) {
           </tbody>
         </table>
       )}
+      <ShopList ownerId={ownerId} />
     </main>
   );
 }
