@@ -78,7 +78,7 @@ lib/
 supabase/schema.sql          Table and RLS policies
 supabase/auric-coins.sql     Auric coins for databases created before they existed
 supabase/coin-wallet.sql     Viewer wallets, collectibles and !redeem (run after auric-coins.sql)
-supabase/coin-badges.sql     Badges worn next to viewer names (run after coin-wallet.sql)
+supabase/coin-badges.sql     Badges viewers reach by winning coins (run after coin-wallet.sql)
 ```
 
 ## Adding a game or question type

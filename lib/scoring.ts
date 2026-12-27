@@ -87,15 +87,14 @@ export function scoreRound<T extends { id: string; name: string; guess: string; 
 }
 
 // `coins` is null for answers from before Auric coins existed: a correct one counts as a full award.
-export type ScoredAnswer = { name: string; roundId: string; createdAt: string; coins: number | null; viewer?: string };
-export type ScoreRow = { name: string; coins: number; rounds: number; firstAt: string; viewer: string }; // viewer: latest chat account behind the name
+export type ScoredAnswer = { name: string; roundId: string; createdAt: string; coins: number | null };
+export type ScoreRow = { name: string; coins: number; best: number; rounds: number; firstAt: string }; // best: the highest total they ever reached
 
 // Totals per person, oldest answer first. One award per question, and a total never drops below zero.
 export function leaderboard(answers: ScoredAnswer[]): ScoreRow[] {
-  const byName = new Map<string, { coins: number; rounds: Set<string>; firstAt: string; viewer: string }>();
+  const byName = new Map<string, { coins: number; best: number; rounds: Set<string>; firstAt: string }>();
   for (const a of [...answers].sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : 0))) {
-    const row = byName.get(a.name) ?? { coins: 0, rounds: new Set<string>(), firstAt: a.createdAt, viewer: "" };
-    if (a.viewer) row.viewer = a.viewer;
+    const row = byName.get(a.name) ?? { coins: 0, best: 0, rounds: new Set<string>(), firstAt: a.createdAt };
     byName.set(a.name, row);
     const coins = a.coins ?? COINS_CORRECT;
     if (coins > 0) {
@@ -103,9 +102,9 @@ export function leaderboard(answers: ScoredAnswer[]): ScoreRow[] {
       row.rounds.add(a.roundId);
     }
     row.coins = Math.max(0, row.coins + coins);
+    row.best = Math.max(row.best, row.coins);
   }
   return [...byName.entries()]
-    .map(([name, r]) => ({ name, coins: r.coins, rounds: r.rounds.size, firstAt: r.firstAt, viewer: r.viewer }))
-    .filter((r) => r.coins > 0)
+    .map(([name, r]) => ({ name, coins: r.coins, best: r.best, rounds: r.rounds.size, firstAt: r.firstAt }))
     .sort((a, b) => b.coins - a.coins || (a.firstAt < b.firstAt ? -1 : a.firstAt > b.firstAt ? 1 : 0));
 }

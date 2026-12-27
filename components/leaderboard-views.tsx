@@ -1,25 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchOverlay, isCloud, listScoredAnswers, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import { CHAT_CTA, designVars } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
-import { COINS_CORRECT, COINS_WRONG, formatCoins, leaderboard, signedCoins, type ScoreRow } from "@/lib/scoring";
+import { COINS_CORRECT, COINS_WRONG, formatCoins, signedCoins, type ScoreRow } from "@/lib/scoring";
 import type { Guess, OverlayState } from "@/lib/types";
 import { ChatCta } from "./overlay-scene";
-import { useBadges, ViewerBadge } from "./viewer-badge";
+import { loadBoard, type Badges } from "@/lib/coins";
+import { NO_BADGES, useBadges, ViewerBadge } from "./viewer-badge";
 import { ShopList } from "./rewards-view";
 import { EmptyState } from "./empty-state";
 
 // Loads the streamer's scores and refreshes them whenever a guess changes.
-function useScores(ownerId: string): ScoreRow[] {
-  const [rows, setRows] = useState<ScoreRow[]>([]);
+function useScores(ownerId: string): { rows: ScoreRow[]; badges: Badges } {
+  const [board, setBoard] = useState<{ rows: ScoreRow[]; badges: Badges }>({ rows: [], badges: NO_BADGES });
   useEffect(() => {
     if (!isCloud) return;
     let active = true;
     const load = () =>
-      listScoredAnswers(ownerId)
-        .then((answers) => active && setRows(leaderboard(answers)))
+      loadBoard(ownerId)
+        .then((b) => active && setBoard(b))
         .catch(() => {});
     load();
     const unsubscribe = subscribeGuesses(ownerId, load);
@@ -28,7 +29,7 @@ function useScores(ownerId: string): ScoreRow[] {
       unsubscribe();
     };
   }, [ownerId]);
-  return rows;
+  return board;
 }
 
 // Makes the page transparent for an OBS Browser Source.
@@ -42,8 +43,8 @@ function useOverlayPage() {
 // Top three players by Auric coins. Shows on stream all the time.
 export function Top3Overlay({ ownerId }: { ownerId: string }) {
   useOverlayPage();
-  const rows = useScores(ownerId).slice(0, 3);
-  const badges = useBadges(ownerId);
+  const { rows: all, badges } = useScores(ownerId);
+  const rows = all.slice(0, 3);
   const design = useDesign(ownerId);
   if (!isCloud) return <div className="overlay-note">Overlay needs Supabase configured.</div>;
   return (
@@ -54,7 +55,7 @@ export function Top3Overlay({ ownerId }: { ownerId: string }) {
         {rows.map((r, i) => (
           <li key={r.name} className={`board-rank-${i + 1}`}>
             <span className="board-pos">{i + 1}</span>
-            <span className="board-name"><ViewerBadge badge={badges.get(r.viewer)} />{r.name}</span>
+            <span className="board-name"><ViewerBadge badge={badges.get(r.name)} />{r.name}</span>
             <span className="board-points">{formatCoins(r.coins)}</span>
           </li>
         ))}
@@ -67,9 +68,9 @@ export function Top3Overlay({ ownerId }: { ownerId: string }) {
 export function AnswersOverlay({ ownerId }: { ownerId: string }) {
   useOverlayPage();
   const design = useDesign(ownerId);
-  const badges = useBadges(ownerId);
   const [state, setState] = useState<OverlayState | null>(null);
   const [guesses, setGuesses] = useState<Guess[]>([]);
+  const badges = useBadges(ownerId, state?.roundId ?? "", guesses);
   // The timer can end while the quiz page is in the background, so the panel checks the clock itself.
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -115,7 +116,7 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
       <ul>
         {shown.map((g) => (
           <li key={g.id} className={g.correct ? "is-correct" : ""}>
-            <span className="board-name"><ViewerBadge badge={badges.get(g.viewer ?? "")} />{g.name}</span>
+            <span className="board-name"><ViewerBadge badge={badges.get(g.name)} />{g.name}</span>
             <span className="board-guess">{g.guess}</span>
             {coinsFor(g) !== 0 && <span className="board-points">{signedCoins(coinsFor(g))}</span>}
           </li>
@@ -130,8 +131,7 @@ export function AnswersOverlay({ ownerId }: { ownerId: string }) {
 
 // Public scoreboard: everyone who has Auric coins from this streamer.
 export function ScoreboardView({ ownerId }: { ownerId: string }) {
-  const rows = useScores(ownerId);
-  const badges = useBadges(ownerId);
+  const { rows, badges } = useScores(ownerId);
   if (!isCloud) return <EmptyState icon="!" title="Scoreboard unavailable" body="The scoreboard needs Supabase to be configured." />;
   return (
     <main className="container board-page">
@@ -148,7 +148,7 @@ export function ScoreboardView({ ownerId }: { ownerId: string }) {
             {rows.map((r, i) => (
               <tr key={r.name} className={i < 3 ? `board-rank-${i + 1}` : ""}>
                 <td>{i + 1}</td>
-                <td><ViewerBadge badge={badges.get(r.viewer)} />{r.name}</td>
+                <td><ViewerBadge badge={badges.get(r.name)} />{r.name}</td>
                 <td>{r.rounds}</td>
                 <td>{formatCoins(r.coins)}</td>
               </tr>

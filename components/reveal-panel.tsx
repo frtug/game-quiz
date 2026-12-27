@@ -63,7 +63,7 @@ export function RevealPanel({ design, answer, image, guesses, badges = NO_BADGES
                     className={`top3-row${g.ok ? " is-correct" : " is-wrong"}`}
                     style={{ animationDelay: g.ok ? `${i * 250}ms` : `${i * 250}ms, ${FILTER_AT_MS}ms` }}
                   >
-                    <span className="top3-name"><ViewerBadge badge={badges.get(g.viewer ?? "")} />{g.name}</span>
+                    <span className="top3-name"><ViewerBadge badge={badges.get(g.name)} />{g.name}</span>
                     <span className="top3-guess">{g.guess}</span>
                   </li>
                 ))}
@@ -74,7 +74,7 @@ export function RevealPanel({ design, answer, image, guesses, badges = NO_BADGES
                 <>
                   <WinnerName>
                     {winners.slice(0, SHOWN).map((w, i) => (
-                      <span key={w.id} className="winner-one"><ViewerBadge badge={badges.get(w.viewer ?? "")} />{w.name}{i < Math.min(winners.length, SHOWN) - 1 && ","}</span>
+                      <span key={w.id} className="winner-one"><ViewerBadge badge={badges.get(w.name)} />{w.name}{i < Math.min(winners.length, SHOWN) - 1 && ","}</span>
                     ))}
                     {winners.length > SHOWN && <span>+{winners.length - SHOWN} more</span>}
                   </WinnerName>

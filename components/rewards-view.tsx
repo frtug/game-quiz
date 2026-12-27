@@ -65,7 +65,7 @@ export function RewardsView() {
       name: form.name.replace(/\s+/g, " ").trim(),
       image_url: form.image.trim(),
       price: Number(form.price),
-      stock: form.stock === "" ? null : Number(form.stock),
+      stock: form.kind === "badge" || form.stock === "" ? null : Number(form.stock),
       active: form.active,
       kind: form.kind,
       emoji: form.kind === "badge" ? form.emoji.trim() : "",
@@ -97,7 +97,7 @@ export function RewardsView() {
             <button type="button" aria-pressed={form.kind === "badge"} className={form.kind === "badge" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "badge" })}>Badge</button>
             <button type="button" aria-pressed={form.kind === "item"} className={form.kind === "item" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "item" })}>Something you deliver</button>
           </div>
-          <p className="muted small">{form.kind === "badge" ? "Shows next to the viewer's name on your overlays and scoreboard. They get it the moment they buy it." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
+          <p className="muted small">{form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
           {form.kind === "badge" && (
             <div className="field">
               <span id="emoji-label">Emoji</span>
@@ -109,9 +109,9 @@ export function RewardsView() {
           )}
           <div className="form-grid">
             <label className="field"><span>Name</span><input className="input" value={form.name} maxLength={40} required placeholder="Golden badge" onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-            <label className="field"><span>Price in Auric coins</span><input className="input" type="number" min={1} max={100000000} step={1} required value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>
+            <label className="field"><span>{form.kind === "badge" ? "Auric coins needed" : "Price in Auric coins"}</span><input className="input" type="number" min={1} max={100000000} step={1} required value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} /></label>
             <label className="field"><span>{form.kind === "badge" ? "Picture link (optional, replaces the emoji)" : "Picture link (optional)"}</span><input className="input" type="url" pattern="https://.*" maxLength={500} title="A link starting with https://" value={form.image} placeholder="https://" onChange={(e) => setForm({ ...form, image: e.target.value })} /></label>
-            <label className="field"><span>How many are available</span><input className="input" type="number" min={0} max={1000000} step={1} value={form.stock} placeholder="Unlimited" onChange={(e) => setForm({ ...form, stock: e.target.value })} /></label>
+            {form.kind === "item" && <label className="field"><span>How many are available</span><input className="input" type="number" min={0} max={1000000} step={1} value={form.stock} placeholder="Unlimited" onChange={(e) => setForm({ ...form, stock: e.target.value })} /></label>}
           </div>
           {form.kind === "badge" && (
             <p className="reward-preview"><span className="muted small">How it looks</span><strong><ViewerBadge badge={{ name: form.name, emoji: form.emoji.trim(), image: form.image.trim().startsWith("https://") ? form.image.trim() : "" }} />pixelmoth</strong></p>
@@ -124,20 +124,20 @@ export function RewardsView() {
       </section>
 
       <section className="panel">
-        <h2>Your shop</h2>
-        {data.items.length === 0 ? <p className="muted">No items yet. Viewers can redeem once you add one.</p> : (
+        <h2>Your badges and shop</h2>
+        {data.items.length === 0 ? <p className="muted">Nothing here yet. Add a badge or an item above.</p> : (
           <ul className="reward-list">
             {data.items.map((item) => (
               <li key={item.id} className={item.active ? "" : "is-off"}>
                 <ItemPicture item={item} />
                 <div className="reward-text">
                   <strong>{item.name}</strong>
-                  <span className="muted small">{item.kind === "badge" ? "Badge · " : ""}{formatCoins(item.price)} coins · {stockLabel(item)}{item.active ? "" : " · Hidden"}</span>
+                  <span className="muted small">{item.kind === "badge" ? `Badge at ${formatCoins(item.price)} coins` : `${formatCoins(item.price)} coins · ${stockLabel(item)}`}{item.active ? "" : " · Hidden"}</span>
                 </div>
                 <div className="reward-actions">
                   <button className="btn btn-sm" type="button" onClick={() => setForm({ id: item.id, name: item.name, image: item.image_url, price: String(item.price), stock: item.stock === null ? "" : String(item.stock), active: item.active, kind: item.kind, emoji: item.emoji })}>Edit</button>
                   <button className="btn btn-sm" type="button" disabled={busy} onClick={() => run(() => saveItem({ ...pick(item), active: !item.active }), item.active ? "Item hidden" : "Item is in the shop")}>{item.active ? "Hide" : "Show"}</button>
-                  <button className="btn btn-sm btn-danger" type="button" disabled={busy} onClick={() => confirm(item.kind === "badge" ? `Delete ${item.name}? Everyone who bought it loses it. To only stop selling it, use Hide.` : `Delete ${item.name}? Past redemptions stay in the list.`) && run(() => deleteItem(item.id), "Item deleted")}>Delete</button>
+                  <button className="btn btn-sm btn-danger" type="button" disabled={busy} onClick={() => confirm(item.kind === "badge" ? `Delete ${item.name}? Viewers who reached it drop to the badge below it.` : `Delete ${item.name}? Past redemptions stay in the list.`) && run(() => deleteItem(item.id), "Item deleted")}>Delete</button>
                 </div>
               </li>
             ))}
@@ -204,21 +204,41 @@ export function ShopList({ ownerId }: { ownerId: string }) {
   useEffect(() => {
     if (isCloud) listItems(ownerId, true).then(setItems).catch(() => {});
   }, [ownerId]);
-  if (items.length === 0) return null;
+  const badges = items.filter((i) => i.kind === "badge");
+  const shop = items.filter((i) => i.kind === "item");
   return (
-    <section className="reward-shop">
-      <h2>Spend your coins</h2>
-      <p className="muted">During a quiz, type <strong>!redeem</strong> and the item name in chat. Type <strong>!coins</strong> to see what you can spend. Only coins won in chat can be spent. Badges show next to your name: switch with <strong>!equip</strong> and the badge name, or <strong>!equip none</strong>.</p>
-      <ul className="reward-list">
-        {items.map((item) => (
-          <li key={item.id}>
-            <ItemPicture item={item} />
-            <div className="reward-text"><strong>{item.name}</strong><span className="muted small">{item.kind === "badge" ? "Badge · " : ""}{stockLabel(item)}</span></div>
-            <strong>{formatCoins(item.price)}</strong>
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      {badges.length > 0 && (
+        <section className="reward-shop">
+          <h2>Badges to reach</h2>
+          <p className="muted">Win enough Auric coins and the badge appears next to your name. It costs nothing, and you keep it if your coins go down.</p>
+          <ul className="reward-list">
+            {badges.map((item) => (
+              <li key={item.id}>
+                <ItemPicture item={item} />
+                <div className="reward-text"><strong>{item.name}</strong></div>
+                <strong>{formatCoins(item.price)}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {shop.length > 0 && (
+        <section className="reward-shop">
+          <h2>Spend your coins</h2>
+          <p className="muted">During a quiz, type <strong>!redeem</strong> and the item name in chat. Type <strong>!coins</strong> to see what you can spend. Only coins won in chat can be spent.</p>
+          <ul className="reward-list">
+            {shop.map((item) => (
+              <li key={item.id}>
+                <ItemPicture item={item} />
+                <div className="reward-text"><strong>{item.name}</strong><span className="muted small">{stockLabel(item)}</span></div>
+                <strong>{formatCoins(item.price)}</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
   );
 }
 
@@ -226,7 +246,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <main className="container questions-page">
       <h1>Rewards</h1>
-      <p className="muted">Collectibles your viewers buy with the Auric coins they win in your chat.</p>
+      <p className="muted">Badges your viewers reach, and items they buy, with the Auric coins they win in your chat.</p>
       <div className="questions-grid">{children}</div>
     </main>
   );
