@@ -1,18 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { subscribeNotices, type CoinNotice } from "@/lib/coins";
+import { subscribeNotices, type BadgeWinner, type CoinNotice } from "@/lib/coins";
 import { playFanfare } from "@/lib/sound";
 import { designVars, type OverlayDesign } from "@/lib/design";
 
+// What the quiz is showing: a question, the answer panel, or nothing.
+export type OverlayPhase = "question" | "reveal" | "clear";
+type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[] };
+
 const SHOW_MS = 5000;
-const CELEBRATE_MS = 7000;
+const CELEBRATE_MS = 8000;
+const LEAVE_MS = 400;
 const MAX_WAITING = 8;
 
-// Overlay replies to !coins and !redeem and badge celebrations, one at a time. They sit at the edge the question card is not using.
-export function CoinNotices({ ownerId, design, celebrations }: { ownerId: string; design: OverlayDesign; celebrations: CoinNotice[] }) {
-  const [queue, setQueue] = useState<CoinNotice[]>([]);
-  const current = queue[0];
+// Overlay replies to !coins and !redeem and badge celebrations, one at a time.
+// Replies sit at the edge the question card is not using. Celebrations wait for the answer panel to finish.
+export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: string; design: OverlayDesign; earned: BadgeWinner[]; phase: OverlayPhase }) {
+  const [queue, setQueue] = useState<Popup[]>([]);
+  const [current, setCurrent] = useState<Popup | null>(null);
 
   // Ids already shown, because two open quiz pages can send the same reply.
   const seen = useRef(new Set<string>());
@@ -22,30 +28,40 @@ export function CoinNotices({ ownerId, design, celebrations }: { ownerId: string
       subscribeNotices(ownerId, (n) => {
         if (seen.current.has(n.id)) return;
         seen.current.add(n.id);
-        setQueue((q) => (q.length < MAX_WAITING ? [...q, n] : q));
+        const popup: Popup = n.badge ? { id: n.id, winners: [{ name: n.name, badge: { name: n.text, emoji: n.emoji ?? "", image: n.image } }] } : { id: n.id, notice: n };
+        setQueue((q) => (q.length < MAX_WAITING ? [...q, popup] : q));
       }),
     [ownerId]
   );
-  // Celebrations go right after whatever is showing, and are never dropped.
+  // Celebrations go first and are never dropped.
   useEffect(() => {
-    if (celebrations.length) setQueue((q) => [...q.slice(0, 1), ...celebrations, ...q.slice(1)]);
-  }, [celebrations]);
+    if (earned.length) setQueue((q) => [{ id: crypto.randomUUID(), winners: earned }, ...q]);
+  }, [earned]);
+
+  useEffect(() => {
+    if (current) return;
+    const next = queue.find((p) => !(p.winners && phase === "reveal"));
+    if (!next) return;
+    setCurrent(next);
+    setQueue((q) => q.filter((p) => p !== next));
+  }, [queue, current, phase]);
   useEffect(() => {
     if (!current) return;
-    if (current.badge) playFanfare();
-    const id = setTimeout(() => setQueue((q) => q.slice(1)), current.badge ? CELEBRATE_MS : SHOW_MS);
+    if (current.winners) playFanfare();
+    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : SHOW_MS);
     return () => clearTimeout(id);
   }, [current]);
 
-  if (!current) return null;
-  if (current.badge) return <BadgeCelebration key={current.id} notice={current} design={design} />;
+  if (current?.winners) return <BadgeCelebration key={current.id} winners={current.winners} design={design} edge={phase !== "clear"} />;
+  const notice = current?.notice;
+  if (!notice) return null;
   return (
-    <div key={current.id} className={`coin-notice${design.position.y === "top" ? " is-bottom" : ""}${current.ok ? "" : " is-no"}`} style={designVars(design)} role="status">
+    <div key={notice.id} className={`coin-notice${design.position.y === "top" ? " is-bottom" : ""}${notice.ok ? "" : " is-no"}`} style={designVars(design)} role="status">
       {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
-      {current.image && <img src={current.image} alt="" />}
+      {notice.image && <img src={notice.image} alt="" />}
       <p>
-        <strong>{current.name}</strong> {current.text}
-        {current.detail && <span>{current.detail}</span>}
+        <strong>{notice.name}</strong> {notice.text}
+        {notice.detail && <span>{notice.detail}</span>}
       </p>
     </div>
   );
@@ -53,22 +69,40 @@ export function CoinNotices({ ownerId, design, celebrations }: { ownerId: string
 
 const CONFETTI = Array.from({ length: 28 }, (_, i) => i);
 
-// "Congratulations!" with the viewer's name and their new badge.
-function BadgeCelebration({ notice, design }: { notice: CoinNotice; design: OverlayDesign }) {
+// "Congratulations!" with everyone who earned a badge on the last question.
+// edge: a smaller card out of the way, for when the next question has already started.
+function BadgeCelebration({ winners, design, edge }: { winners: BadgeWinner[]; design: OverlayDesign; edge: boolean }) {
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setLeaving(true), CELEBRATE_MS - LEAVE_MS);
+    return () => clearTimeout(id);
+  }, []);
+  const shown = winners.slice(0, edge ? 4 : 8);
+  const more = winners.length - shown.length;
+  const cols = edge ? Math.min(2, shown.length) : shown.length > 4 ? Math.ceil(shown.length / 2) : shown.length;
   return (
-    <div className={`badge-party${design.position.y === "top" ? " is-bottom" : ""}`} style={designVars(design)} role="status">
+    <div
+      className={`badge-party${edge ? " is-edge" : ""}${edge && design.position.y === "top" ? " is-bottom" : ""}${leaving ? " is-leaving" : ""}`}
+      style={{ ...designVars(design), "--cols": cols } as CSSProperties}
+      role="status"
+    >
       <span className="badge-party-confetti" aria-hidden="true">
         {CONFETTI.map((i) => (
           <i key={i} style={{ "--x": `${((i * 137) % 100) - 50}`, "--d": `${(i % 7) * 0.09}s`, "--r": `${(i * 83) % 360}deg` } as CSSProperties} />
         ))}
       </span>
-      {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
-      <span className="badge-party-art" aria-hidden="true">{notice.image ? <img src={notice.image} alt="" /> : notice.emoji}</span>
-      <p>
-        <span className="badge-party-title">Congratulations!</span>
-        <strong>{notice.name}</strong>
-        <span>earned the badge <b>{notice.text}</b></span>
-      </p>
+      <p className="badge-party-title">Congratulations!</p>
+      <ul>
+        {shown.map((w, i) => (
+          <li key={w.name} className={winners.length === 1 ? "is-only" : undefined} style={{ "--d": `${i * 0.12}s` } as CSSProperties}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
+            <span className="badge-party-art" aria-hidden="true">{w.badge.image ? <img src={w.badge.image} alt="" /> : w.badge.emoji}</span>
+            <strong>{w.name}</strong>
+            <span>earned <b>{w.badge.name}</b></span>
+          </li>
+        ))}
+      </ul>
+      {more > 0 && <p className="badge-party-more">and {more} more</p>}
     </div>
   );
 }

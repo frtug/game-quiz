@@ -99,7 +99,7 @@ export function RewardsView({ site }: { site: string }) {
             <button type="button" aria-pressed={form.kind === "badge"} className={form.kind === "badge" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "badge" })}>Badge</button>
             <button type="button" aria-pressed={form.kind === "item"} className={form.kind === "item" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "item" })}>Something you deliver</button>
           </div>
-          <p className="muted small">{form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
+          <p className="muted small">{form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it, after the answer has been shown." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
           {form.kind === "badge" && (
             <div className="field">
               <span id="emoji-label">Emoji</span>

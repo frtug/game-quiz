@@ -133,19 +133,34 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .coin-notice strong { color: var(--ov-hint); font-weight: 800; }
 .coin-notice p span { display: block; font-size: 0.86em; }
 
-/* Somebody earned a badge */
-.badge-party { position: fixed; z-index: 3; top: 56px; left: 50%; display: flex; align-items: center; gap: 24px; width: max-content; max-width: min(900px, calc(100% - 32px)); padding: 24px 38px 24px 26px; color: var(--ov-text); font: 600 var(--ov-body)/1.35 var(--ov-font); translate: -50% 0; animation: ov-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, party-out 0.4s ease-in 6.6s forwards; }
+/* Somebody earned a badge. In the middle of the screen once the answer has gone, or at the free edge during a question. */
+.badge-party { position: fixed; z-index: 3; top: 50%; left: 50%; width: max-content; max-width: min(1280px, calc(100% - 32px)); padding: 34px 52px 40px; color: var(--ov-text); font: 600 var(--ov-body)/1.35 var(--ov-font); text-align: center; translate: -50% -50%; animation: ov-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+.badge-party.is-leaving { animation: party-out 0.4s ease-in forwards; }
 /* The card is drawn over the confetti, which bursts out around its edges. */
 .badge-party::before { content: ""; position: absolute; z-index: 1; inset: 0; border: 4px solid var(--ov-hint); border-radius: var(--ov-radius); background: var(--ov-solid); box-shadow: var(--ov-shadow); }
-.badge-party.is-bottom { top: auto; bottom: 48px; }
-.badge-party-art { flex: none; display: grid; place-items: center; width: 124px; height: 124px; border-radius: 50%; background: rgb(0 0 0 / 0.45); box-shadow: 0 0 0 4px var(--ov-hint); font-size: 72px; line-height: 1; animation: party-badge 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.5) 0.25s both; }
-.badge-party-art img { width: 92px; height: 92px; object-fit: contain; }
-.badge-party p, .badge-party-art { position: relative; z-index: 2; }
-.badge-party p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
-.badge-party p > * { display: block; }
-.badge-party-title { color: var(--ov-hint); font-weight: 800; }
-.badge-party strong { font: 900 calc(var(--ov-title) * 1.05)/1.15 var(--ov-display); font-stretch: 114%; }
-.badge-party b { color: var(--ov-hint); font-weight: 800; }
+.badge-party > :not(.badge-party-confetti) { position: relative; z-index: 2; }
+.badge-party-title { margin: 0; color: var(--ov-hint); font: 900 calc(var(--ov-title) * 1.25)/1.1 var(--ov-display); font-stretch: 114%; }
+.badge-party ul { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, max-content)); justify-content: center; gap: 28px 44px; margin: 28px 0 0; padding: 0; list-style: none; }
+.badge-party li { display: grid; justify-items: center; align-content: start; gap: 10px; min-width: 0; max-width: 270px; animation: row-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3) var(--d) both; }
+.badge-party:not(.is-edge) li.is-only { max-width: 720px; }
+.badge-party-art { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: rgb(0 0 0 / 0.45); box-shadow: 0 0 0 4px var(--ov-hint); font-size: 64px; line-height: 1; animation: party-badge 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.5) calc(0.2s + var(--d)) both; }
+.badge-party-art img { width: 80px; height: 80px; object-fit: contain; }
+.badge-party li strong { max-width: 100%; margin-top: 4px; font: 900 calc(var(--ov-title) * 0.78)/1.15 var(--ov-display); font-stretch: 110%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge-party:not(.is-edge) li.is-only .badge-party-art { width: 168px; height: 168px; font-size: 98px; }
+.badge-party:not(.is-edge) li.is-only .badge-party-art img { width: 122px; height: 122px; }
+.badge-party:not(.is-edge) li.is-only strong { font-size: calc(var(--ov-title) * 1.25); }
+.badge-party li b { color: var(--ov-hint); font-weight: 800; }
+.badge-party-more { margin: 22px 0 0; }
+/* Small version while a question is on screen */
+.badge-party.is-edge { top: 48px; padding: 16px 28px 18px; translate: -50% 0; }
+.badge-party.is-edge.is-bottom { top: auto; bottom: 48px; }
+.badge-party.is-edge .badge-party-title { font-size: calc(var(--ov-title) * 0.72); }
+.badge-party.is-edge ul { gap: 12px 26px; margin-top: 12px; }
+.badge-party.is-edge li { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 12px; row-gap: 0; max-width: 400px; text-align: left; }
+.badge-party.is-edge .badge-party-art { grid-row: span 2; width: 60px; height: 60px; font-size: 34px; box-shadow: 0 0 0 3px var(--ov-hint); }
+.badge-party.is-edge .badge-party-art img { width: 42px; height: 42px; }
+.badge-party.is-edge li strong { margin: 0; font-size: calc(var(--ov-title) * 0.66); }
+.badge-party.is-edge .badge-party-more { margin-top: 10px; }
 .badge-party-confetti { position: absolute; inset: 0; pointer-events: none; }
 .badge-party-confetti i { position: absolute; left: calc(50% + var(--x) * 1%); top: 0; width: 11px; height: 16px; border-radius: 2px; background: var(--ov-hint); opacity: 0; animation: party-fall 2.6s ease-in calc(0.3s + var(--d)) 2 both; }
 .badge-party-confetti i:nth-child(3n) { background: var(--ov-answer); }
@@ -163,5 +178,5 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
   .top3-row, .reveal-winner { opacity: 1; transform: none; }
   .top3-row.is-wrong { opacity: 0.3; }
   .confetti, .badge-party-confetti { display: none; }
-  .badge-party, .badge-party-art { animation: none; }
+  .badge-party, .badge-party li, .badge-party-art { animation: none; }
 }

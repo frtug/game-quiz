@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
-import type { CoinNotice } from "@/lib/coins";
+import type { BadgeWinner } from "@/lib/coins";
 import { playPop } from "@/lib/sound";
 import type { Guess, OverlayState } from "@/lib/types";
 import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
-import { CoinNotices } from "./coin-notices";
+import { CoinNotices, type OverlayPhase } from "./coin-notices";
 import { OverlayScene } from "./overlay-scene";
 import { useBadges } from "./viewer-badge";
 import { RevealPanel } from "./reveal-panel";
@@ -15,38 +15,36 @@ import { RevealPanel } from "./reveal-panel";
 // How long the reveal panel stays on screen once the timer has ended.
 const REVEAL_MS = 9000;
 
-// A badge celebration waits until the reveal panel has shown its winners, so it does not give them away.
-const CELEBRATE_AFTER_MS = 4500;
-
 // The quiz overlay, plus replies to !coins and !redeem and badge celebrations on top of it.
 export function OverlayView({ ownerId }: { ownerId: string }) {
   const design = useDesign(ownerId);
-  const [earned, setEarned] = useState<CoinNotice[]>([]);
+  const [earned, setEarned] = useState<BadgeWinner[]>([]);
+  const [phase, setPhase] = useState<OverlayPhase>("clear");
   return (
     <>
-      <QuizOverlay ownerId={ownerId} design={design} onEarned={setEarned} />
-      <CoinNotices ownerId={ownerId} design={design} celebrations={earned} />
+      <QuizOverlay ownerId={ownerId} design={design} onEarned={setEarned} onPhase={setPhase} />
+      <CoinNotices ownerId={ownerId} design={design} earned={earned} phase={phase} />
     </>
   );
 }
 
-function QuizOverlay({ ownerId, design, onEarned }: { ownerId: string; design: OverlayDesign; onEarned: (celebrations: CoinNotice[]) => void }) {
+function QuizOverlay({ ownerId, design, onEarned, onPhase }: { ownerId: string; design: OverlayDesign; onEarned: (winners: BadgeWinner[]) => void; onPhase: (phase: OverlayPhase) => void }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [revealedAt, setRevealedAt] = useState(0);
-  const waiting = useRef<ReturnType<typeof setTimeout>[]>([]);
-  useEffect(() => () => waiting.current.forEach(clearTimeout), []);
-  const badges = useBadges(ownerId, state?.roundId ?? "", guesses, (celebrations) => {
-    const wait = revealedAt ? Math.max(0, revealedAt + CELEBRATE_AFTER_MS - Date.now()) : 0;
-    waiting.current.push(setTimeout(() => onEarned(celebrations), wait));
-  });
+  const badges = useBadges(ownerId, state?.roundId ?? "", guesses, onEarned);
   const poppedRound = useRef<string | null>(null);
 
   // The overlay reveals on its own when the timer runs out, so it does not depend on the
   // quiz page being open or in the foreground (browsers slow timers in background tabs).
   const timeUp = !!state && state.status === "running" && state.endAt > 0 && now >= state.endAt;
   const shownRevealed = !!state && (state.status === "revealed" || timeUp);
+
+  // What fills the screen right now, so a badge celebration can wait for the answer panel and then use the middle.
+  const revealing = shownRevealed && (revealedAt === 0 || now - revealedAt <= REVEAL_MS);
+  const phase: OverlayPhase = revealing ? "reveal" : !state || state.status === "idle" || shownRevealed ? "clear" : "question";
+  useEffect(() => onPhase(phase), [phase, onPhase]);
 
   // Remember when the reveal started, so the panel can clear a few seconds later.
   useEffect(() => {

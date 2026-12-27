@@ -39,29 +39,23 @@ export function badgeFor(tiers: CoinItem[], best: number): Badge | undefined {
   return reached && { name: reached.name, emoji: reached.emoji, image: reached.image_url };
 }
 
-// Who moved up to a badge since `before` (each name's highest total then). Only winning coins counts: a badge the streamer
-// has just added is not news for the viewers who were already past it.
-export function earnedBadges(tiers: CoinItem[], before: Map<string, number>, rows: ScoreRow[]): { badge: CoinItem; names: string[] }[] {
+// Who moved up to a badge since `before` (each name's highest total then), highest badge first. Only winning coins counts:
+// a badge the streamer has just added is not news for the viewers who were already past it.
+export type BadgeWinner = { name: string; badge: Badge };
+export function earnedBadges(tiers: CoinItem[], before: Map<string, number>, rows: ScoreRow[]): BadgeWinner[] {
   const badges = tiers.filter((t) => t.kind === "badge" && t.active).sort((a, b) => b.price - a.price);
-  return badges
-    .map((badge, i) => {
-      const next = badges[i - 1]?.price ?? Infinity;
-      return { badge, names: rows.filter((r) => r.best >= badge.price && r.best < next && (before.get(r.name) ?? 0) < badge.price).map((r) => r.name) };
-    })
-    .filter((e) => e.names.length > 0)
-    .reverse();
-}
-
-// The overlay's celebration for one badge. Everyone who earned it at the same time shares it.
-export function badgeNotice(badge: CoinItem, names: string[]): CoinNotice {
-  const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : names;
-  const name = shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}` : shown[0] ?? "";
-  return { id: crypto.randomUUID(), name, text: badge.name, detail: "", image: badge.image_url, emoji: badge.emoji, ok: true, badge: true };
+  return badges.flatMap((b, i) => {
+    const next = badges[i - 1]?.price ?? Infinity;
+    return rows
+      .filter((r) => r.best >= b.price && r.best < next && (before.get(r.name) ?? 0) < b.price)
+      .map((r) => ({ name: r.name, badge: { name: b.name, emoji: b.emoji, image: b.image_url } }));
+  });
 }
 
 // Shows the celebration on the streamer's overlay with a made-up viewer, to see how it looks.
 export async function testCelebration(ownerId: string, badge: CoinItem) {
-  const { error } = await db().from("coin_notices").upsert({ owner_id: ownerId, notice: badgeNotice(badge, ["Test viewer"]), updated_at: new Date().toISOString() });
+  const notice: CoinNotice = { id: crypto.randomUUID(), name: "Test viewer", text: badge.name, detail: "", image: badge.image_url, emoji: badge.emoji, ok: true, badge: true };
+  const { error } = await db().from("coin_notices").upsert({ owner_id: ownerId, notice, updated_at: new Date().toISOString() });
   if (error) throw error;
 }
 
