@@ -1,4 +1,5 @@
 import { GAMES } from "./config";
+import { COINS_CORRECT, COINS_WRONG, formatCoins } from "./scoring";
 
 // Production address. Set NEXT_PUBLIC_SITE_URL on Vercel (for example https://quizcast.example.com);
 // without it, Vercel's production URL is used, and locally http://localhost:3000.
@@ -14,13 +15,18 @@ export const SITE = {
   name: "QuizCast",
   tagline: "Live quiz overlay for game streamers",
   description:
-    "QuizCast is a free live quiz hub for game streamers. Run a timed quiz on stream, viewers guess in chat, and an OBS overlay shows the question, hints and answer.",
+    "Free live quiz for Twitch and YouTube streamers. Viewers answer in chat, an OBS overlay shows the winners, and they earn coins, badges and rewards.",
   keywords: [
     "live quiz for streamers",
     "stream quiz overlay",
     "OBS quiz overlay",
     "Twitch quiz game",
     "chat quiz game",
+    "YouTube live chat quiz",
+    "Twitch chat trivia",
+    "stream loyalty points",
+    "viewer rewards for streamers",
+    "chat leaderboard overlay",
     "interactive stream game",
     "Dead by Daylight quiz",
     "viewer guessing game",
@@ -28,11 +34,34 @@ export const SITE = {
   locale: "en_US",
 };
 
+const right = formatCoins(COINS_CORRECT);
+const wrong = formatCoins(-COINS_WRONG);
+const liveGames = GAMES.filter((g) => g.status === "live");
+const soonGames = GAMES.filter((g) => g.status === "soon");
+
+// What viewers can type. Shown on the home page and in llms.txt.
+export const CHAT_COMMANDS: { command: string; does: string }[] = [
+  { command: "!quiz <answer>", does: "Answers the current question. Small typos are accepted." },
+  { command: "!coins", does: "Shows how many Auric coins the viewer can spend." },
+  { command: "!redeem <item>", does: "Spends coins on an item from the streamer's shop." },
+];
+
+export const FEATURES = [
+  "Live quiz with a timer and hints that unlock over time",
+  "OBS overlay for the question, answer and winners",
+  "Reads answers from Twitch and YouTube chat",
+  "Auric coins for correct answers, with several winners per question",
+  "Badges next to viewer names, reached automatically",
+  "Rewards shop viewers buy from in chat",
+  "Scoreboard page and top 3 overlay",
+  "Overlay editor for colours, fonts and layout",
+];
+
 // Answers shown on the home page and used for FAQPage structured data (AEO). Keep them factual.
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "What is QuizCast?",
-    a: "QuizCast is a free live quiz hub for game streamers. You pick a game, run a timed quiz on stream, and viewers guess in chat while an OBS overlay shows the question, hints and answer.",
+    a: "QuizCast is a free live quiz hub for game streamers. You pick a game, run a timed quiz on stream, and viewers answer in Twitch or YouTube chat while an OBS overlay shows the question, hints, answer and winners.",
   },
   {
     q: "Is QuizCast free?",
@@ -44,11 +73,27 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Which games are supported?",
-    a: `${GAMES.filter((g) => g.status === "live").map((g) => `${g.name}, with ${g.modes.map((m) => m.label).join(", ")} quizzes`).join("; ")} is playable now. ${GAMES.filter((g) => g.status === "soon").map((g) => g.name).join(", ")} are coming soon.`,
+    a: `${liveGames.length} games are playable now: ${liveGames.map((g) => g.name).join(", ")}.${soonGames.length ? ` Coming soon: ${soonGames.map((g) => g.name).join(", ")}.` : ""}`,
   },
   {
     q: "How do viewers play along?",
-    a: "Viewers type their guesses in chat. The overlay shows the answer when the question ends, and credits the first correct guess as the winner.",
+    a: "Viewers type !quiz and their answer in chat, for example !quiz creeper. Small typos are accepted, and everyone who answers correctly before the timer ends wins and is shown on the overlay.",
+  },
+  {
+    q: "Does QuizCast work with YouTube live chat and Twitch chat?",
+    a: "Yes. QuizCast reads Twitch and YouTube chat through StreamElements. You add one StreamElements overlay token for each channel in Account settings. YouTube streams must be public.",
+  },
+  {
+    q: "What are Auric coins?",
+    a: `Auric coins are the points viewers win in QuizCast. A correct answer earns ${right} coins and each wrong answer costs ${wrong}, but a total never drops below zero. They belong to one streamer's channel and have no cash value.`,
+  },
+  {
+    q: "How do viewers earn badges?",
+    a: "Badges are automatic and free. The streamer sets how many Auric coins each badge needs, and when a viewer reaches that number the badge appears next to their name on the overlays and scoreboard. Badges are not lost when coins go down.",
+  },
+  {
+    q: "What can viewers do with their coins?",
+    a: "Viewers can spend coins on items the streamer adds, such as a shoutout or picking the next game. They type !coins in chat to see their balance and !redeem with the item name to buy it.",
   },
   {
     q: "Can I add my own questions?",

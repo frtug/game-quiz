@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { HomeView } from "@/components/home-view";
 import { FamilyTools } from "@/components/family-tools";
-import { FAQ, SITE, siteUrl } from "@/lib/site";
+import { CHAT_COMMANDS, FAQ, FEATURES, SITE, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: { absolute: `${SITE.name} · Live quiz overlay for game streamers` },
+  title: { absolute: `${SITE.name} · Live chat quiz for Twitch and YouTube streamers` },
   description: SITE.description,
   alternates: { canonical: "/" },
-  openGraph: { title: `${SITE.name} · Live quiz overlay for game streamers`, description: SITE.description, url: "/" },
+  openGraph: { title: `${SITE.name} · Live chat quiz for Twitch and YouTube streamers`, description: SITE.description, url: "/" },
 };
 
 const app = {
@@ -20,6 +20,7 @@ const app = {
   applicationCategory: "GameApplication",
   operatingSystem: "Any (web browser)",
   browserRequirements: "Requires a modern web browser",
+  featureList: FEATURES,
   isAccessibleForFree: true,
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
@@ -50,6 +51,18 @@ export default function HomePage() {
           <li>Keep the quiz page open while you run a quiz. Viewers type <strong>!quiz your answer</strong> in chat.</li>
           <li>Add your overlay page as a browser source in OBS.</li>
         </ol>
+      </section>
+      <section className="home-soon" aria-labelledby="coins-title">
+        <h2 id="coins-title">Coins, badges and rewards that keep viewers playing</h2>
+        <p className="muted">Viewers collect Auric coins across your streams. Badges appear next to their name as their total grows, at no cost, so everyone can see who plays the most. The coins stay theirs to spend on rewards you choose.</p>
+        <table className="command-table">
+          <caption>What viewers type in chat</caption>
+          <tbody>
+            {CHAT_COMMANDS.map((c) => (
+              <tr key={c.command}><th scope="row"><code>{c.command}</code></th><td>{c.does}</td></tr>
+            ))}
+          </tbody>
+        </table>
       </section>
       <section className="home-faq" aria-labelledby="faq-title">
         <h2 id="faq-title">About QuizCast</h2>

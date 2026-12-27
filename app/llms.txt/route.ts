@@ -1,5 +1,5 @@
 import { GAMES } from "@/lib/config";
-import { FAQ, SITE, siteUrl } from "@/lib/site";
+import { CHAT_COMMANDS, FAQ, FEATURES, SITE, siteUrl } from "@/lib/site";
 
 // A plain-text summary for AI assistants and answer engines (see llmstxt.org).
 export function GET() {
@@ -9,6 +9,12 @@ export function GET() {
     `# ${SITE.name}`,
     "",
     `> ${SITE.description}`,
+    "",
+    "## Features",
+    ...FEATURES.map((f) => `- ${f}`),
+    "",
+    "## Chat commands for viewers",
+    ...CHAT_COMMANDS.map((c) => `- \`${c.command}\`: ${c.does}`),
     "",
     "## Pages",
     `- [Play a quiz](${base}/): pick a game and start a quiz.`,
