@@ -12,7 +12,7 @@ export type OverlayPhase = "question" | "reveal" | "clear";
 type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[]; show?: { name: string; emoji: string; effect?: Effect } }; // show: fills the screen
 
 const SHOW_MS = 5000;
-const CELEBRATE_MS = 8000;
+const CELEBRATE_MS = 3000;
 const EFFECT_MS = 5000;
 const LEAVE_MS = 400;
 const MAX_WAITING = 8;
@@ -65,7 +65,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
     return () => clearTimeout(id);
   }, [current]);
 
-  if (current?.winners) return <BadgeCelebration key={current.id} winners={current.winners} design={design} edge={phase !== "clear"} />;
+  if (current?.winners) return <BadgeCelebration key={current.id} winners={current.winners} design={design} />;
   const notice = current?.notice;
   if (!notice) return null;
   const free = design.position.y === "top" ? "bottom" : "top"; // the half of the screen the question card is not in
@@ -84,23 +84,24 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
   );
 }
 
-const CONFETTI = Array.from({ length: 28 }, (_, i) => i);
+const CONFETTI = Array.from({ length: 14 }, (_, i) => i);
+const MAX_WINNERS = 4;
 
-// "Congratulations!" with everyone who earned a badge on the last question.
-// edge: a smaller card out of the way, for when the next question has already started.
-function BadgeCelebration({ winners, design, edge }: { winners: BadgeWinner[]; design: OverlayDesign; edge: boolean }) {
+// "Congratulations!" with everyone who earned a badge on the last question: a small card in the top right corner,
+// or the bottom right when the question card is up there.
+function BadgeCelebration({ winners, design }: { winners: BadgeWinner[]; design: OverlayDesign }) {
   const [leaving, setLeaving] = useState(false);
   useEffect(() => {
     const id = setTimeout(() => setLeaving(true), CELEBRATE_MS - LEAVE_MS);
     return () => clearTimeout(id);
   }, []);
-  const shown = winners.slice(0, edge ? 4 : 8);
+  const shown = winners.slice(0, MAX_WINNERS);
   const more = winners.length - shown.length;
-  const cols = edge ? Math.min(2, shown.length) : shown.length > 4 ? Math.ceil(shown.length / 2) : shown.length;
+  const low = design.position.x === "right" && design.position.y === "top";
   return (
     <div
-      className={`badge-party${edge ? " is-edge" : ""}${edge && design.position.y === "top" ? " is-bottom" : ""}${leaving ? " is-leaving" : ""}`}
-      style={{ ...designVars(design), "--cols": cols } as CSSProperties}
+      className={`badge-party${low ? " is-bottom" : ""}${leaving ? " is-leaving" : ""}`}
+      style={designVars(design)}
       role="status"
     >
       <span className="badge-party-confetti" aria-hidden="true">
@@ -111,7 +112,7 @@ function BadgeCelebration({ winners, design, edge }: { winners: BadgeWinner[]; d
       <p className="badge-party-title">Congratulations!</p>
       <ul>
         {shown.map((w, i) => (
-          <li key={w.name} className={winners.length === 1 ? "is-only" : undefined} style={{ "--d": `${i * 0.12}s` } as CSSProperties}>
+          <li key={w.name} style={{ "--d": `${i * 0.08}s` } as CSSProperties}>
             {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
             <span className="badge-party-art" aria-hidden="true">{w.badge.image ? <img src={w.badge.image} alt="" /> : w.badge.emoji}</span>
             <strong>{w.name}</strong>

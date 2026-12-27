@@ -41,7 +41,7 @@ function QuizOverlay({ ownerId, design, onEarned, onPhase }: { ownerId: string; 
   const timeUp = !!state && state.status === "running" && state.endAt > 0 && now >= state.endAt;
   const shownRevealed = !!state && (state.status === "revealed" || timeUp);
 
-  // What fills the screen right now, so a badge celebration can wait for the answer panel and then use the middle.
+  // What fills the screen right now, so celebrations and screen effects can wait for the answer panel.
   const revealing = shownRevealed && (revealedAt === 0 || now - revealedAt <= REVEAL_MS);
   const phase: OverlayPhase = revealing ? "reveal" : !state || state.status === "idle" || shownRevealed ? "clear" : "question";
   useEffect(() => onPhase(phase), [phase, onPhase]);
