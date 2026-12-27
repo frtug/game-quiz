@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import type { ScreenEffect as Effect } from "@/lib/effects";
 
+const MOVING = ["rain", "rise", "run"];
 const list = (n: number) => Array.from({ length: n }, (_, i) => i);
 // Looks random but is the same every time: a value between 0 and 1 for the i-th piece.
 const mixed = (i: number, salt: number) => {
@@ -11,7 +12,7 @@ const mixed = (i: number, salt: number) => {
 const across = (i: number) => ((i + 1) * 0.618034) % 1;
 
 // What the screen shows when a viewer redeems something: the item's name and emoji pop up all over it, 12 to 15 times.
-// Items from lib/effects.ts add falling emojis, or one big word with light beams. It is drawn behind the quiz, so a
+// Items from lib/effects.ts add falling emojis, or one big word with light beams. It is drawn under the question card, so a
 // question stays readable. place: where the big word goes, so the question card does not cover it.
 export function ScreenEffect({ name, emoji, effect, place }: { name: string; emoji: string; effect?: Effect; place: "middle" | "top" | "bottom" }) {
   const hero = effect?.style === "hero";
@@ -19,9 +20,10 @@ export function ScreenEffect({ name, emoji, effect, place }: { name: string; emo
   const long = name.length > 8;
   const cols = long ? 3 : 5;
   const rows = long ? 4 : 3;
-  // One name in each cell of a grid, a little off centre. A big word keeps the middle of its row free.
+  // One name in each cell of a grid, a little off centre. A big word keeps the middle of its row free, or the whole row when it is a long one.
   const heroRow = { top: 0, middle: 1, bottom: 2 }[place];
-  const cells = list(cols * rows).filter((c) => !(hero && Math.floor(c / cols) === heroRow && c % cols > 0 && c % cols < cols - 1));
+  const wide = hero && effect.show[0].length > 3;
+  const cells = list(cols * rows).filter((c) => !(hero && Math.floor(c / cols) === heroRow && (wide || (c % cols > 0 && c % cols < cols - 1))));
   return (
     <div className={`fx${effect ? ` fx-${effect.id}` : ""}`} style={{ "--c1": effect?.colors[0] ?? "#ffd34d", "--c2": effect?.colors[1] ?? "#ffffff" } as CSSProperties} aria-hidden="true">
       {hero && (
@@ -29,14 +31,14 @@ export function ScreenEffect({ name, emoji, effect, place }: { name: string; emo
           <span className="fx-frame" />
           <div className="fx-center">
             <span className="fx-beams" />
-            <span className="fx-word">{effect.show[0]}</span>
+            <span className="fx-word" style={{ "--size": `min(300px, ${(86 / effect.show[0].length).toFixed(1)}vw)` } as CSSProperties}>{effect.show[0]}</span>
           </div>
         </div>
       )}
-      {effect?.style === "rain" && (
-        <div className="fx-rain">
+      {effect && MOVING.includes(effect.style) && (
+        <div className={`fx-${effect.style}`}>
           {list(26).map((i) => (
-            <i key={i} style={{ "--x": `${3 + across(i) * 90}%`, "--r": `${Math.round(mixed(i, 2) * 50 - 25)}deg`, "--s": (0.7 + mixed(i, 3) * 0.9).toFixed(2), "--d": `${(mixed(i, 4) * 1.8).toFixed(2)}s` } as CSSProperties}>
+            <i key={i} style={{ "--x": `${3 + across(i) * 90}%`, "--y": `${6 + across(i) * 80}%`, "--r": `${Math.round(mixed(i, 2) * 50 - 25)}deg`, "--s": (0.7 + mixed(i, 3) * 0.9).toFixed(2), "--d": `${(mixed(i, 4) * 1.8).toFixed(2)}s` } as CSSProperties}>
               {effect.show[i % effect.show.length]}
             </i>
           ))}
@@ -56,7 +58,7 @@ export function ScreenEffect({ name, emoji, effect, place }: { name: string; emo
               } as CSSProperties
             }
           >
-            <span>{emoji}</span> {effect?.style === "storm" ? effect.show[i % effect.show.length] : name}
+            <b><span>{emoji}</span> {effect?.style === "storm" ? effect.show[i % effect.show.length] : name}</b>
           </i>
         ))}
       </div>

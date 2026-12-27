@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import { CHAT_CTA, designVars } from "@/lib/design";
+import { useAutoUpdate } from "@/lib/use-auto-update";
 import { useDesign } from "@/lib/use-design";
 import { COINS_CORRECT, COINS_WRONG, formatCoins, signedCoins, type ScoreRow } from "@/lib/scoring";
 import type { Guess, OverlayState } from "@/lib/types";
@@ -34,6 +35,7 @@ function useScores(ownerId: string): { rows: ScoreRow[]; badges: Badges } {
 
 // Makes the page transparent for an OBS Browser Source.
 function useOverlayPage() {
+  useAutoUpdate();
   useEffect(() => {
     document.documentElement.classList.add("is-overlay");
     return () => document.documentElement.classList.remove("is-overlay");

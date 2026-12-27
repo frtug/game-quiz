@@ -188,7 +188,7 @@ async function answerCommand(ownerId: string, msg: ChatMessage, command: CoinCom
   }
   const items = await listItems(ownerId, true);
   const shop = items.filter((i) => i.kind === "item" && i.stock !== 0);
-  const offer = shop.slice(0, 6).map((i) => `${i.name} ${formatCoins(i.price)}`).join(", ");
+  const offer = shop.slice(0, 6).map((i) => `${i.name} ${formatCoins(i.price)}`).join(", ") + (shop.length > 6 ? ` and ${shop.length - 6} more` : "");
   if (command.kind === "shop") return shop.length ? { text: "can type !redeem and one of these:", detail: offer, ok: true } : { text: "looked in the shop, but it is empty", ok: false };
   const item = findItem(items, command.item);
   if (!item) return shop.length ? { text: "asked for something that is not in the shop. Try:", detail: offer, ok: false } : { text: "looked in the shop, but it is empty", ok: false };

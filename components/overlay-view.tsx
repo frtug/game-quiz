@@ -6,6 +6,7 @@ import type { BadgeWinner } from "@/lib/coins";
 import { playPop } from "@/lib/sound";
 import type { Guess, OverlayState } from "@/lib/types";
 import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
+import { useAutoUpdate } from "@/lib/use-auto-update";
 import { useDesign } from "@/lib/use-design";
 import { CoinNotices, type OverlayPhase } from "./coin-notices";
 import { OverlayScene } from "./overlay-scene";
@@ -20,6 +21,7 @@ export function OverlayView({ ownerId }: { ownerId: string }) {
   const design = useDesign(ownerId);
   const [earned, setEarned] = useState<BadgeWinner[]>([]);
   const [phase, setPhase] = useState<OverlayPhase>("clear");
+  useAutoUpdate(phase === "clear");
   return (
     <>
       <QuizOverlay ownerId={ownerId} design={design} onEarned={setEarned} onPhase={setPhase} />
