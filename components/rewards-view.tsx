@@ -103,7 +103,7 @@ export function RewardsView({ site }: { site: string }) {
             <button type="button" aria-pressed={form.kind === "badge"} className={form.kind === "badge" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "badge" })}>Badge</button>
             <button type="button" aria-pressed={form.kind === "item"} className={form.kind === "item" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "item" })}>Something you deliver</button>
           </div>}
-          <p className="muted small">{form.effect ? "Plays on your question overlay when a viewer redeems it. You can change its name and price." : form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it, after the answer has been shown." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
+          <p className="muted small">{form.effect ? "Plays on your question overlay when a viewer redeems it. You can change its name and price." : form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it, after the answer has been shown." : "For example a shoutout, or picking the next game. Its name and emoji fill your overlay when a viewer redeems it, and it waits in Redemptions until you mark it delivered."}</p>
           {form.kind === "badge" && (
             <div className="field">
               <span id="emoji-label">Emoji</span>
@@ -131,7 +131,7 @@ export function RewardsView({ site }: { site: string }) {
 
       <section className="panel">
         <h2>Screen effects</h2>
-        <p className="muted small">Viewers type <strong>!redeem</strong> and the name, for example <strong>!redeem noob</strong>, and it plays on your question overlay by itself. Add the ones you want to your shop.</p>
+        <p className="muted small">Viewers type <strong>!redeem</strong> and the name, for example <strong>!redeem noob</strong>, and its name and emoji fill your question overlay for 5 seconds. Your own shop items do this too. Add the ones you want to your shop.</p>
         <ul className="reward-list">
           {EFFECTS.map((e) => {
             const owned = data.items.some((i) => i.effect === e.id);

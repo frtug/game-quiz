@@ -2,21 +2,29 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { subscribeNotices, type BadgeWinner, type CoinNotice } from "@/lib/coins";
-import { findEffect, type ScreenEffect as Effect } from "@/lib/effects";
+import { effectByName, findEffect, type ScreenEffect as Effect } from "@/lib/effects";
 import { playFanfare, playLow, playSad } from "@/lib/sound";
 import { ScreenEffect } from "./screen-effect";
 import { designVars, type OverlayDesign } from "@/lib/design";
 
 // What the quiz is showing: a question, the answer panel, or nothing.
 export type OverlayPhase = "question" | "reveal" | "clear";
-type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[]; effect?: Effect };
+type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[]; show?: { name: string; emoji: string; effect?: Effect } }; // show: fills the screen
 
 const SHOW_MS = 5000;
 const CELEBRATE_MS = 8000;
-const EFFECT_MS = 8000;
+const EFFECT_MS = 5000;
 const LEAVE_MS = 400;
 const MAX_WAITING = 8;
 const SOUNDS = { happy: playFanfare, sad: playSad, low: playLow };
+
+// The item a reply is about, when somebody just redeemed one. A quiz page opened before the last update sends only the text.
+function redeemed(n: CoinNotice): Popup["show"] {
+  const name = n.item ?? (n.ok ? n.text.match(/^redeemed (.+)$/)?.[1] : undefined);
+  if (!name) return undefined;
+  const effect = findEffect(n.effect) ?? effectByName(name);
+  return { name, emoji: n.emoji || effect?.emoji || "🎉", effect };
+}
 
 // Overlay replies to !coins and !redeem and badge celebrations, one at a time.
 // Replies sit at the edge the question card is not using. Celebrations and screen effects wait for the answer panel to finish.
@@ -32,7 +40,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
       subscribeNotices(ownerId, (n) => {
         if (seen.current.has(n.id)) return;
         seen.current.add(n.id);
-        const popup: Popup = n.badge ? { id: n.id, winners: [{ name: n.name, badge: { name: n.text, emoji: n.emoji ?? "", image: n.image } }] } : { id: n.id, notice: n, effect: findEffect(n.effect) };
+        const popup: Popup = n.badge ? { id: n.id, winners: [{ name: n.name, badge: { name: n.text, emoji: n.emoji ?? "", image: n.image } }] } : { id: n.id, notice: n, show: redeemed(n) };
         setQueue((q) => (q.length < MAX_WAITING ? [...q, popup] : q));
       }),
     [ownerId]
@@ -44,7 +52,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
 
   useEffect(() => {
     if (current) return;
-    const next = queue.find((p) => !((p.winners || p.effect) && phase === "reveal"));
+    const next = queue.find((p) => !((p.winners || p.show) && phase === "reveal"));
     if (!next) return;
     setCurrent(next);
     setQueue((q) => q.filter((p) => p !== next));
@@ -52,8 +60,8 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
   useEffect(() => {
     if (!current) return;
     if (current.winners) playFanfare();
-    if (current.effect) SOUNDS[current.effect.sound]();
-    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.effect ? EFFECT_MS : SHOW_MS);
+    if (current.show) SOUNDS[current.show.effect?.sound ?? "happy"]();
+    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.show ? EFFECT_MS : SHOW_MS);
     return () => clearTimeout(id);
   }, [current]);
 
@@ -63,7 +71,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
   const free = design.position.y === "top" ? "bottom" : "top"; // the half of the screen the question card is not in
   return (
     <>
-    {current?.effect && <ScreenEffect key={`fx-${notice.id}`} effect={current.effect} place={phase === "clear" ? "middle" : free} />}
+    {current?.show && <ScreenEffect key={`fx-${notice.id}`} {...current.show} place={phase === "clear" ? "middle" : free} />}
     <div key={notice.id} className={`coin-notice${design.position.y === "top" ? " is-bottom" : ""}${notice.ok ? "" : " is-no"}`} style={designVars(design)} role="status">
       {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
       {notice.image && <img src={notice.image} alt="" />}

@@ -25,3 +25,6 @@ export const EFFECTS: ScreenEffect[] = [
 ];
 
 export const findEffect = (id: string | undefined) => EFFECTS.find((e) => e.id === id);
+
+// An item called "Noob" plays the Noob effect however it was added to the shop.
+export const effectByName = (name: string) => EFFECTS.find((e) => e.name.toLowerCase() === name.trim().toLowerCase());

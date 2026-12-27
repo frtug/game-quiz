@@ -1,7 +1,7 @@
 // Coin wallets: each viewer account's spendable Auric coins in one streamer's channel, and what they can buy.
 // The database moves the coins (supabase/coin-wallet.sql); this file only asks it to.
 import type { ChatMessage } from "./chat";
-import type { ScreenEffect } from "./effects";
+import { effectByName, type ScreenEffect } from "./effects";
 import { allowedTypos, editDistance, formatCoins, leaderboard, normalizeAnswer, type ScoreRow } from "./scoring";
 import { listScoredAnswers } from "./store";
 import { getSupabase } from "./supabase";
@@ -12,7 +12,7 @@ export type CoinWallet = { provider: string; viewer_id: string; name: string; ba
 export type Badge = { name: string; emoji: string; image: string };
 export type Badges = Map<string, Badge>;
 export type Redemption = { id: string; kind?: "item" | "badge"; provider: string; name: string; item_name: string; price: number; status: "pending" | "delivered" | "refunded"; created_at: string };
-export type CoinNotice = { id: string; name: string; text: string; detail: string; image: string; ok: boolean; emoji?: string; badge?: boolean; effect?: string }; // badge: celebrate, with text as the badge name
+export type CoinNotice = { id: string; name: string; text: string; detail: string; image: string; ok: boolean; emoji?: string; badge?: boolean; effect?: string; item?: string }; // item: what was redeemed, with its emoji // badge: celebrate, with text as the badge name
 
 const db = () => {
   const sb = getSupabase();
@@ -30,7 +30,8 @@ export async function listItems(ownerId: string, activeOnly = false): Promise<Co
   const { data, error } = await query.order("price");
   if (error) throw error;
   // Databases that have not run coin-badges.sql or screen-effects.sql lack these columns.
-  return (data as CoinItem[]).map((i) => ({ ...i, kind: i.kind ?? "item", emoji: i.emoji ?? "", effect: i.effect ?? "" }));
+  // Without them an effect is still found by its name.
+  return (data as CoinItem[]).map((i) => ({ ...i, kind: i.kind ?? "item", emoji: i.emoji ?? "", effect: i.effect || (i.kind !== "badge" && effectByName(i.name)?.id) || "" }));
 }
 
 // The highest badge a viewer has reached. It goes by the most coins they ever had in total, so neither a wrong
@@ -61,7 +62,7 @@ export async function testCelebration(ownerId: string, badge: CoinItem) {
 
 // Plays a screen effect on the streamer's overlay without anyone paying for it.
 export async function testEffect(ownerId: string, effect: ScreenEffect) {
-  await sendNotice(ownerId, { id: crypto.randomUUID(), name: "Test viewer", text: `redeemed ${effect.name}`, detail: "", image: "", ok: true, effect: effect.id });
+  await sendNotice(ownerId, { id: crypto.randomUUID(), name: "Test viewer", text: `redeemed ${effect.name}`, detail: "", image: "", ok: true, effect: effect.id, item: effect.name, emoji: effect.emoji });
 }
 
 async function sendNotice(ownerId: string, notice: CoinNotice) {
@@ -92,7 +93,6 @@ export async function saveItem(item: Omit<CoinItem, "id"> & { id?: string }) {
   const write = (row: object) => (id ? db().from("coin_items").update(row).eq("id", id) : db().from("coin_items").insert(row));
   let { error } = await write(fields);
   if (error?.code === "PGRST204") {
-    if (fields.effect) throw new Error("Screen effects need one more setup step: run supabase/screen-effects.sql in the Supabase SQL Editor.");
     const { effect: _effect, ...older } = fields;
     ({ error } = await write(older));
   }
@@ -206,7 +206,7 @@ async function answerCommand(ownerId: string, msg: ChatMessage, command: CoinCom
   if (result.status === "ok") {
     // An effect plays by itself, so there is nothing for the streamer to deliver.
     if (item.effect) markDelivered(ownerId, messageId).catch(() => {});
-    return { text: `redeemed ${item.name}`, detail: `${formatCoins(result.balance)} Auric coins left`, image: item.image_url, effect: item.effect || undefined, ok: true };
+    return { text: `redeemed ${item.name}`, detail: `${formatCoins(result.balance)} Auric coins left`, image: item.image_url, effect: item.effect || undefined, item: item.name, emoji: item.emoji, ok: true };
   }
   if (result.status === "short") return { text: `needs ${formatCoins(result.price - result.balance)} more Auric coins for ${item.name}`, ok: false };
   if (result.status === "sold_out") return { text: `is too late: ${item.name} is sold out`, ok: false };
