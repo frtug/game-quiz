@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteUrl } from "@/lib/site";
 import { SiteHeader } from "@/components/site-header";
 import { RewardsView } from "@/components/rewards-view";
 
@@ -12,7 +13,7 @@ export default function RewardsPage() {
   return (
     <>
       <SiteHeader />
-      <RewardsView />
+      <RewardsView site={siteUrl()} />
     </>
   );
 }

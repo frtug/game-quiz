@@ -19,7 +19,7 @@ const STATUS = { pending: "Waiting", delivered: "Delivered", refunded: "Refunded
 const message = (err: unknown, fallback: string) => (err as { message?: string } | null)?.message || fallback;
 
 // Streamer's rewards: the items viewers can buy, what they redeemed, and who holds the most coins.
-export function RewardsView() {
+export function RewardsView({ site }: { site: string }) {
   const { user, ready, openAuth } = useAuth();
   const toast = useToast();
   const ownerId = user?.id ?? "";
@@ -176,6 +176,8 @@ export function RewardsView() {
 
       <CommandPanel />
 
+      <ChatReplySetup site={site} ownerId={ownerId} />
+
       <section className="panel">
         <h2>Viewer wallets</h2>
         <p className="muted small">Coins viewers can spend in your channel. The 50 largest are shown.</p>
@@ -221,6 +223,33 @@ function CommandPanel() {
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+// The bot's reply for a custom !coins command. The $(...) parts are filled in by StreamElements.
+const chatReply = (site: string, ownerId: string) =>
+  `$(customapi ${site}/api/coins?channel=${ownerId}&platform=$(provider)&id=$(sender.twitchid)&name=$(queryescape $(sender)))`;
+
+function ChatReplySetup({ site, ownerId }: { site: string; ownerId: string }) {
+  const toast = useToast();
+  const reply = chatReply(site, ownerId);
+  const copy = () =>
+    navigator.clipboard.writeText(reply).then(
+      () => toast("Reply copied. Paste it into StreamElements.", "success"),
+      () => toast("Could not copy. Select the text and copy it yourself.", "error")
+    );
+  return (
+    <section className="panel chat-reply">
+      <h2>Answer !coins in chat</h2>
+      <p className="muted small">The StreamElements bot can post each viewer&apos;s coins in Twitch and YouTube chat. It works even when QuizCast is closed. Do this once for each channel:</p>
+      <ol className="muted small">
+        <li>In StreamElements, switch to your Twitch or YouTube channel and make sure the bot is in that chat as a moderator.</li>
+        <li>Open <a href="https://streamelements.com/dashboard/bot/commands" target="_blank" rel="noreferrer">Bot commands</a>, then Custom commands, then Add new command.</li>
+        <li>Name it <strong>coins</strong>, paste the reply below, and activate it.</li>
+      </ol>
+      <code className="chat-reply-code">{reply}</code>
+      <button className="btn btn-primary" type="button" onClick={copy}>Copy reply</button>
     </section>
   );
 }

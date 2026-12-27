@@ -575,3 +575,6 @@ input[type="color"] { width: 48px; height: 30px; padding: 2px; border: 1.5px sol
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .scratch-layer { display: none; }
 }
+
+.chat-reply ol { margin: 12px 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.chat-reply-code { display: block; margin-bottom: 14px; padding: 12px 14px; border-radius: 8px; background: rgb(0 0 0 / 0.28); font-size: 0.86rem; overflow-wrap: anywhere; user-select: all; }
