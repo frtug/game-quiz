@@ -9,7 +9,7 @@ select
   (select id from auth.users order by created_at limit 1),
   v.game, v.mode, v.type, v.answer, v.description, v.image_url, v.hints, v.difficulty
 from (values
-  ('dbd', 'perks', 'explain', 'Champion of Light', 'Champion of Light activates while you’re holding a Flashlight. When shining it, you move faster.', '', '["3 words","15 letters","C******n of L***t"]'::jsonb, 'easy'),
+  ('dbd', 'perks', 'explain', 'Champion of Light', '____ activates while you’re holding a Flashlight. When shining it, you move faster.', '', '["3 words","15 letters","C******n of L***t"]'::jsonb, 'easy'),
   ('dbd', 'perks', 'explain', 'Deadline', 'While injured, Skill Checks appear more frequently while Repairing and Healing. The penalty for missing Skill Checks is significantly reduced.', '', '["1 word","8 letters","D******e"]'::jsonb, 'medium'),
   ('dbd', 'perks', 'explain', 'Light-Footed', 'When you’re healthy, your running footsteps are silent.', '', '["1 word","12 letters","L**********d"]'::jsonb, 'easy'),
   ('dbd', 'perks', 'explain', 'Chemical Trap', 'After Repairing a Generator for a duration, gain the ability to install a temporary Trap on a dropped Pallet.', '', '["2 words","12 letters","C******l T**p"]'::jsonb, 'hard'),
@@ -22,7 +22,7 @@ from (values
   ('dbd', 'perks', 'explain', 'Kill Spree', 'When all remaining Survivors have 2 Hook States and all Generators are completed, you can kill Survivors.', '', '["2 words","9 letters","K**l S***e"]'::jsonb, 'hard'),
   ('dbd', 'perks', 'explain', 'Rapid Brutality', 'You can no longer gain Bloodlust. Instead, gain a temporary boost of speed every time you hit a Survivor with a Basic Attack.', '', '["2 words","14 letters","R***d B*******y"]'::jsonb, 'medium'),
   ('dbd', 'perks', 'explain', 'Alien Instinct', 'When you Hook a Survivor, the Aura of the furthest Survivor will be revealed to you for a brief duration.', '', '["2 words","13 letters","A***n I******t"]'::jsonb, 'hard'),
-  ('dbd', 'killers', 'explain', 'Chucky', 'The Good Guy doll. The first Killer to use a third-person camera, added in the Chucky Chapter.', '', '["1 word","6 letters","C****y"]'::jsonb, 'easy'),
+  ('dbd', 'killers', 'explain', 'Chucky', 'The Good Guy doll. The first Killer to use a third-person camera, added in the ____ Chapter.', '', '["1 word","6 letters","C****y"]'::jsonb, 'easy'),
   ('dbd', 'killers', 'explain', 'The Mastermind', 'Uses the Power Virulent Bound, which chains up to two dash Attacks and seizes a Survivor on impact.', '', '["1 word","10 letters","M********d"]'::jsonb, 'medium'),
   ('dbd', 'survivors', 'icon', 'Alan Wake', '', 'https://assets.deadbydaylight.com/S40_Allan_Wake_a9661bc18e.png', '["2 words","8 letters","A**n W**e"]'::jsonb, 'medium'),
   ('dbd', 'survivors', 'icon', 'Ellen Ripley', '', 'https://assets.deadbydaylight.com/S39_Ellen_Ripley_443456805d.png', '["2 words","11 letters","E***n R****y"]'::jsonb, 'easy'),

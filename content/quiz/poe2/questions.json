@@ -9,7 +9,7 @@
     "m": "history"
   },
   {
-    "q": "Path of Exile 2 is a sequel to which game?",
+    "q": "____ 2 is a sequel to which game?",
     "a": "Path of Exile",
     "alt": [
       "PoE",
@@ -19,7 +19,7 @@
     "m": "history"
   },
   {
-    "q": "Which class is a melee fighter with a shield named Warrior?",
+    "q": "Which class is a melee fighter with a shield named ____?",
     "a": "Warrior",
     "d": "easy",
     "m": "classes",
