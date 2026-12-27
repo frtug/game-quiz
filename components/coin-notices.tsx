@@ -2,20 +2,24 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { subscribeNotices, type BadgeWinner, type CoinNotice } from "@/lib/coins";
-import { playFanfare } from "@/lib/sound";
+import { findEffect, type ScreenEffect as Effect } from "@/lib/effects";
+import { playFanfare, playLow, playSad } from "@/lib/sound";
+import { ScreenEffect } from "./screen-effect";
 import { designVars, type OverlayDesign } from "@/lib/design";
 
 // What the quiz is showing: a question, the answer panel, or nothing.
 export type OverlayPhase = "question" | "reveal" | "clear";
-type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[] };
+type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[]; effect?: Effect };
 
 const SHOW_MS = 5000;
 const CELEBRATE_MS = 8000;
+const EFFECT_MS = 8000;
 const LEAVE_MS = 400;
 const MAX_WAITING = 8;
+const SOUNDS = { happy: playFanfare, sad: playSad, low: playLow };
 
 // Overlay replies to !coins and !redeem and badge celebrations, one at a time.
-// Replies sit at the edge the question card is not using. Celebrations wait for the answer panel to finish.
+// Replies sit at the edge the question card is not using. Celebrations and screen effects wait for the answer panel to finish.
 export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: string; design: OverlayDesign; earned: BadgeWinner[]; phase: OverlayPhase }) {
   const [queue, setQueue] = useState<Popup[]>([]);
   const [current, setCurrent] = useState<Popup | null>(null);
@@ -28,7 +32,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
       subscribeNotices(ownerId, (n) => {
         if (seen.current.has(n.id)) return;
         seen.current.add(n.id);
-        const popup: Popup = n.badge ? { id: n.id, winners: [{ name: n.name, badge: { name: n.text, emoji: n.emoji ?? "", image: n.image } }] } : { id: n.id, notice: n };
+        const popup: Popup = n.badge ? { id: n.id, winners: [{ name: n.name, badge: { name: n.text, emoji: n.emoji ?? "", image: n.image } }] } : { id: n.id, notice: n, effect: findEffect(n.effect) };
         setQueue((q) => (q.length < MAX_WAITING ? [...q, popup] : q));
       }),
     [ownerId]
@@ -40,7 +44,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
 
   useEffect(() => {
     if (current) return;
-    const next = queue.find((p) => !(p.winners && phase === "reveal"));
+    const next = queue.find((p) => !((p.winners || p.effect) && phase === "reveal"));
     if (!next) return;
     setCurrent(next);
     setQueue((q) => q.filter((p) => p !== next));
@@ -48,14 +52,18 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
   useEffect(() => {
     if (!current) return;
     if (current.winners) playFanfare();
-    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : SHOW_MS);
+    if (current.effect) SOUNDS[current.effect.sound]();
+    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.effect ? EFFECT_MS : SHOW_MS);
     return () => clearTimeout(id);
   }, [current]);
 
   if (current?.winners) return <BadgeCelebration key={current.id} winners={current.winners} design={design} edge={phase !== "clear"} />;
   const notice = current?.notice;
   if (!notice) return null;
+  const free = design.position.y === "top" ? "bottom" : "top"; // the half of the screen the question card is not in
   return (
+    <>
+    {current?.effect && <ScreenEffect key={`fx-${notice.id}`} effect={current.effect} place={phase === "clear" ? "middle" : free} />}
     <div key={notice.id} className={`coin-notice${design.position.y === "top" ? " is-bottom" : ""}${notice.ok ? "" : " is-no"}`} style={designVars(design)} role="status">
       {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
       {notice.image && <img src={notice.image} alt="" />}
@@ -64,6 +72,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
         {notice.detail && <span>{notice.detail}</span>}
       </p>
     </div>
+    </>
   );
 }
 

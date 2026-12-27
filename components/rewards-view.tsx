@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
-  deleteItem, finishRedemption, listItems, listRedemptions, listWallets, saveItem, subscribeRedemptions, testCelebration, walletMissing,
+  deleteItem, finishRedemption, listItems, listRedemptions, listWallets, saveItem, subscribeRedemptions, testCelebration, testEffect, walletMissing,
   type CoinItem, type CoinWallet, type Redemption,
 } from "@/lib/coins";
+import { EFFECTS, findEffect, type ScreenEffect } from "@/lib/effects";
 import { formatCoins } from "@/lib/scoring";
 import { isCloud } from "@/lib/store";
 import { useCommandLog } from "./coin-commands";
@@ -13,7 +14,7 @@ import { EmptyState } from "./empty-state";
 import { ViewerBadge } from "./viewer-badge";
 import { useAuth, useToast } from "./providers";
 
-const BLANK = { id: "", name: "", image: "", price: "5000", stock: "", active: true, kind: "badge" as CoinItem["kind"], emoji: "🏆" };
+const BLANK = { id: "", name: "", image: "", price: "5000", stock: "", active: true, kind: "badge" as CoinItem["kind"], emoji: "🏆", effect: "" };
 const EMOJIS = ["🏆", "👑", "💎", "🔥", "⭐", "💀", "🎯", "⚡", "🐐", "🧠"];
 const STATUS = { pending: "Waiting", delivered: "Delivered", refunded: "Refunded" };
 const message = (err: unknown, fallback: string) => (err as { message?: string } | null)?.message || fallback;
@@ -70,7 +71,8 @@ export function RewardsView({ site }: { site: string }) {
       stock: form.kind === "badge" || form.stock === "" ? null : Number(form.stock),
       active: form.active,
       kind: form.kind,
-      emoji: form.kind === "badge" ? form.emoji.trim() : "",
+      emoji: form.kind === "badge" || form.effect ? form.emoji.trim() : "",
+      effect: form.effect,
     };
     if (await run(() => saveItem(item), form.id ? "Item saved" : "Item added")) setForm(BLANK);
   }
@@ -90,16 +92,18 @@ export function RewardsView({ site }: { site: string }) {
   if (problem) return <Shell><EmptyState icon="!" title="Rewards are not ready" body={problem} /></Shell>;
   if (!data) return <Shell><p className="muted">Loading…</p></Shell>;
 
+  const missing = EFFECTS.filter((e) => !data.items.some((i) => i.effect === e.id));
+
   return (
     <Shell>
       <section className="panel">
         <h2>{form.id ? "Edit item" : "Add an item"}</h2>
         <form onSubmit={submit}>
-          <div className="seg reward-kind" role="group" aria-label="Type of item">
+          {!form.effect && <div className="seg reward-kind" role="group" aria-label="Type of item">
             <button type="button" aria-pressed={form.kind === "badge"} className={form.kind === "badge" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "badge" })}>Badge</button>
             <button type="button" aria-pressed={form.kind === "item"} className={form.kind === "item" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "item" })}>Something you deliver</button>
-          </div>
-          <p className="muted small">{form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it, after the answer has been shown." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
+          </div>}
+          <p className="muted small">{form.effect ? "Plays on your question overlay when a viewer redeems it. You can change its name and price." : form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it, after the answer has been shown." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
           {form.kind === "badge" && (
             <div className="field">
               <span id="emoji-label">Emoji</span>
@@ -126,6 +130,31 @@ export function RewardsView({ site }: { site: string }) {
       </section>
 
       <section className="panel">
+        <h2>Screen effects</h2>
+        <p className="muted small">Viewers type <strong>!redeem</strong> and the name, for example <strong>!redeem noob</strong>, and it plays on your question overlay by itself. Add the ones you want to your shop.</p>
+        <ul className="reward-list">
+          {EFFECTS.map((e) => {
+            const owned = data.items.some((i) => i.effect === e.id);
+            return (
+              <li key={e.id}>
+                <span className="reward-img" aria-hidden="true">{e.emoji}</span>
+                <div className="reward-text"><strong>{e.name}</strong><span className="muted small">{e.about} · {formatCoins(e.price)} coins</span></div>
+                <div className="reward-actions">
+                  <button className="btn btn-sm" type="button" disabled={busy} onClick={() => run(() => testEffect(ownerId, e), "Effect sent to your overlay")}>Test on overlay</button>
+                  {owned ? <span className="badge badge-ok">In your shop</span> : <button className="btn btn-sm btn-ok" type="button" disabled={busy} onClick={() => run(() => saveItem(effectItem(e)), `${e.name} is in the shop`)}>Add to shop</button>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        {missing.length > 1 && (
+          <div className="reward-actions">
+            <button className="btn btn-primary" type="button" disabled={busy} onClick={() => run(async () => { for (const e of missing) await saveItem(effectItem(e)); }, "Screen effects are in the shop")}>Add all {missing.length} to shop</button>
+          </div>
+        )}
+      </section>
+
+      <section className="panel">
         <h2>Your badges and shop</h2>
         {data.items.length === 0 ? <p className="muted">Nothing here yet. Add a badge or an item above.</p> : (
           <ul className="reward-list">
@@ -134,11 +163,11 @@ export function RewardsView({ site }: { site: string }) {
                 <ItemPicture item={item} />
                 <div className="reward-text">
                   <strong>{item.name}</strong>
-                  <span className="muted small">{item.kind === "badge" ? `Badge at ${formatCoins(item.price)} coins` : `${formatCoins(item.price)} coins · ${stockLabel(item)}`}{item.active ? "" : " · Hidden"}</span>
+                  <span className="muted small">{item.kind === "badge" ? `Badge at ${formatCoins(item.price)} coins` : `${formatCoins(item.price)} coins · ${item.effect ? "Screen effect" : stockLabel(item)}`}{item.active ? "" : " · Hidden"}</span>
                 </div>
                 <div className="reward-actions">
                   {item.kind === "badge" && <button className="btn btn-sm" type="button" disabled={busy} onClick={() => run(() => testCelebration(ownerId, item), "Celebration sent to your overlay")}>Test on overlay</button>}
-                  <button className="btn btn-sm" type="button" onClick={() => setForm({ id: item.id, name: item.name, image: item.image_url, price: String(item.price), stock: item.stock === null ? "" : String(item.stock), active: item.active, kind: item.kind, emoji: item.emoji })}>Edit</button>
+                  <button className="btn btn-sm" type="button" onClick={() => setForm({ id: item.id, name: item.name, image: item.image_url, price: String(item.price), stock: item.stock === null ? "" : String(item.stock), active: item.active, kind: item.kind, emoji: item.emoji, effect: item.effect })}>Edit</button>
                   <button className="btn btn-sm" type="button" disabled={busy} onClick={() => run(() => saveItem({ ...pick(item), active: !item.active }), item.active ? "Item hidden" : "Item is in the shop")}>{item.active ? "Hide" : "Show"}</button>
                   <button className="btn btn-sm btn-danger" type="button" disabled={busy} onClick={() => confirm(item.kind === "badge" ? `Delete ${item.name}? Viewers who reached it drop to the badge below it.` : `Delete ${item.name}? Past redemptions stay in the list.`) && run(() => deleteItem(item.id), "Item deleted")}>Delete</button>
                 </div>
@@ -197,7 +226,8 @@ export function RewardsView({ site }: { site: string }) {
   );
 }
 
-const pick = ({ id, name, image_url, price, stock, active, kind, emoji }: CoinItem): CoinItem => ({ id, name, image_url, price, stock, active, kind, emoji });
+const pick = ({ id, name, image_url, price, stock, active, kind, emoji, effect }: CoinItem): CoinItem => ({ id, name, image_url, price, stock, active, kind, emoji, effect });
+const effectItem = (e: ScreenEffect): Omit<CoinItem, "id"> => ({ name: e.name, image_url: "", price: e.price, stock: null, active: true, kind: "item", emoji: e.emoji, effect: e.id });
 const stockLabel = (item: CoinItem) => (item.stock === null ? "Unlimited" : item.stock === 0 ? "Sold out" : `${formatCoins(item.stock)} left`);
 
 function ItemPicture({ item }: { item: CoinItem }) {
@@ -288,7 +318,7 @@ export function ShopList({ ownerId }: { ownerId: string }) {
             {shop.map((item) => (
               <li key={item.id}>
                 <ItemPicture item={item} />
-                <div className="reward-text"><strong>{item.name}</strong><span className="muted small">{stockLabel(item)}</span></div>
+                <div className="reward-text"><strong>{item.name}</strong><span className="muted small">{findEffect(item.effect)?.about ?? stockLabel(item)}</span></div>
                 <strong>{formatCoins(item.price)}</strong>
               </li>
             ))}

@@ -43,6 +43,7 @@ const soonGames = GAMES.filter((g) => g.status === "soon");
 export const CHAT_COMMANDS: { command: string; does: string }[] = [
   { command: "!quiz <answer>", does: "Answers the current question. Small typos are accepted." },
   { command: "!coins", does: "Shows how many Auric coins the viewer can spend." },
+  { command: "!shop", does: "Shows what the viewer can buy." },
   { command: "!redeem <item>", does: "Spends coins on an item from the streamer's shop." },
 ];
 
@@ -53,6 +54,7 @@ export const FEATURES = [
   "Auric coins for correct answers, with several winners per question",
   "Badges next to viewer names, reached automatically",
   "Rewards shop viewers buy from in chat",
+  "Screen effects viewers trigger with their coins",
   "Scoreboard page and top 3 overlay",
   "Overlay editor for colours, fonts and layout",
 ];
@@ -93,7 +95,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What can viewers do with their coins?",
-    a: "Viewers can spend coins on items the streamer adds, such as a shoutout or picking the next game. They type !coins in chat to see their balance and !redeem with the item name to buy it.",
+    a: "Viewers can spend coins on items the streamer adds, such as a shoutout, or on screen effects that play on the stream, like a wave of NOOB signs or a golden PRO screen. They type !coins in chat to see their balance, !shop to see what is for sale, and !redeem with the item name to buy it.",
   },
   {
     q: "Can I add my own questions?",

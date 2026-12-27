@@ -169,6 +169,29 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 @keyframes party-fall { 0% { opacity: 0; transform: translateY(20px) rotate(var(--r)); } 15% { opacity: 1; } 30% { transform: translate(calc(var(--x) * 2px), -75px) rotate(calc(var(--r) + 160deg)); animation-timing-function: ease-in; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--x) * 4px), 270px) rotate(calc(var(--r) + 540deg)); } }
 @keyframes party-out { to { opacity: 0; transform: scale(0.9); } }
 
+/* Screen effects viewers buy. Behind the quiz (z-index -1). No fast flashing. */
+.fx { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; animation: party-out 0.6s ease-in 7.4s forwards; }
+.fx i { position: absolute; font-style: normal; }
+.fx-storm i { left: var(--x); top: var(--y); color: var(--c1); font: 900 calc(58px * var(--s))/1 "Anybody Variable", sans-serif; font-stretch: 130%; -webkit-text-stroke: 10px #17122b; paint-order: stroke fill; white-space: nowrap; translate: -30% 0; animation: fx-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6) var(--d) both, fx-wobble 1.1s ease-in-out calc(var(--d) + 0.5s) infinite alternate; }
+.fx-storm i:nth-child(2n) { color: var(--c2); }
+.fx-storm i:nth-child(5n) { color: #fff; }
+.fx-rain i { left: var(--x); top: -130px; font-size: calc(74px * var(--s)); line-height: 1; animation: fx-fall 3.4s linear var(--d) both; }
+.fx-frame { position: absolute; inset: 0; border: 12px solid var(--c2); box-shadow: inset 0 0 0 4px var(--c1), inset 0 0 130px 24px var(--c2); animation: fx-glow 1.8s ease-in-out infinite alternate; }
+.fx-rip .fx-frame { border-color: #14161d; box-shadow: inset 0 0 260px 110px #0b0c11; }
+.fx-center { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
+.fx-hero.is-top .fx-center { top: 30%; }
+.fx-hero.is-bottom .fx-center { top: 72%; }
+.fx-beams { position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px; border-radius: 50%; background: repeating-conic-gradient(var(--c2) 0 9deg, transparent 9deg 30deg); opacity: 0.5; mask-image: radial-gradient(closest-side, #000 25%, transparent); -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent); animation: fx-spin 26s linear infinite; }
+.fx-rip .fx-beams { display: none; }
+/* The size is a variable because the CSS minifier would otherwise fold font-stretch into an invalid font shorthand. */
+.fx-word { --size: 300px; position: relative; display: block; padding: 0 0.1em; background: linear-gradient(100deg, var(--c2) 20%, var(--c1) 42%, #fff 50%, var(--c1) 58%, var(--c2) 80%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; font: 900 var(--size)/1 "Anybody Variable", sans-serif; font-stretch: 140%; white-space: nowrap; filter: drop-shadow(0 0 2px #17122b) drop-shadow(0 8px 0 #17122b) drop-shadow(0 14px 26px rgb(0 0 0 / 0.55)); animation: fx-pop 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.5) both, fx-shine 2.6s ease-in-out 0.6s infinite; }
+@keyframes fx-pop { from { opacity: 0; scale: 0.2; rotate: 0deg; } to { opacity: 1; scale: 1; rotate: var(--r, 0deg); } }
+@keyframes fx-wobble { from { transform: rotate(-5deg); } to { transform: rotate(5deg) scale(1.08); } }
+@keyframes fx-fall { from { transform: rotate(calc(var(--r) * -2)); } to { transform: translateY(calc(100vh + 280px)) rotate(calc(var(--r) * 8)); } }
+@keyframes fx-glow { from { opacity: 0.7; } to { opacity: 1; } }
+@keyframes fx-spin { to { rotate: 360deg; } }
+@keyframes fx-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
 @media (max-width: 640px) {
   .overlay-stage { padding: 16px; }
   .overlay-demo .overlay-prize, .overlay-demo .overlay-kind { display: none; }
@@ -177,6 +200,7 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 @media (prefers-reduced-motion: reduce) {
   .top3-row, .reveal-winner { opacity: 1; transform: none; }
   .top3-row.is-wrong { opacity: 0.3; }
-  .confetti, .badge-party-confetti { display: none; }
+  .confetti, .badge-party-confetti, .fx-rain { display: none; }
+  .fx-storm i, .fx-beams, .fx-frame, .fx-word { animation: none; }
   .badge-party, .badge-party li, .badge-party-art { animation: none; }
 }

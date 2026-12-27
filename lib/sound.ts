@@ -32,3 +32,7 @@ export const playPop = () => play([{ at: 0, from: 620, to: 1240, length: 0.26 }]
 
 // A rising C major chord when somebody earns a badge.
 export const playFanfare = () => play([523, 659, 784, 1047].map((from, i) => ({ at: i * 0.12, from, length: i === 3 ? 0.7 : 0.24 })), 0.13);
+
+// Screen effects: three falling notes, or a slow low bell.
+export const playSad = () => play([392, 349, 311, 262].map((from, i) => ({ at: i * 0.22, from, length: i === 3 ? 0.8 : 0.26 })), 0.12);
+export const playLow = () => play([196, 147].map((from, i) => ({ at: i * 0.7, from, length: 1.1 })), 0.16);
