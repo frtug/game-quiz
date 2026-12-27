@@ -113,17 +113,17 @@
       "image": "https://assets.deadbydaylight.com/S03_Claudette_Morel_39a5e22d7c.png"
     },
     {
-      "name": "Empathy Perk Icon",
+      "name": "Empathy",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/1190a9449f37bce7729037dcd4e2d472/74843/Claudette_Empathy_c0fcb0df0c.png"
     },
     {
-      "name": "Botany Knowledg Perk Icon",
+      "name": "Botany Knowledg",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/fc8444cc9c7cf231ee71243adb757ac2/74843/Claudette_Botany_Knowledge_c2b56319cf.png"
     },
     {
-      "name": "Self Care Perk Icon",
+      "name": "Self Care",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/5d6f0f010fe4c04ed94b87af4cf2f0f7/74843/Claudette_Self_Care_9fcddd290a.png"
     },
@@ -183,17 +183,17 @@
       "image": "https://assets.deadbydaylight.com/S01_Dwight_Fairfield_faf6e30e4d.png"
     },
     {
-      "name": "Bond Perk Icon",
+      "name": "Bond",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/c4b29dccd37fe298ea3d4861613bd39f/74843/Dwight_bond_f0509f10a3.png"
     },
     {
-      "name": "Prove Thyself Perk Icon",
+      "name": "Prove Thyself",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/dd5f8b8ab4a21afe8225b6ba9afcadc0/74843/Dwight_Prove_Thyself_4e39876e0a.png"
     },
     {
-      "name": "Leader Perk Icon",
+      "name": "Leader",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/c598d8aaabf6886c5331029630a0600c/74843/Dwight_Leader_435cf23732.png"
     },
@@ -298,17 +298,17 @@
       "image": "https://assets.deadbydaylight.com/S04_Jake_Park_58093f6b6d.png"
     },
     {
-      "name": "Iron Will Perk Icon",
+      "name": "Iron Will",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/74d334168d9a4e08e6045a96b9a986a2/74843/Jake_Iron_Will_dda560919e.png"
     },
     {
-      "name": "Calm Spirit Perk Icon",
+      "name": "Calm Spirit",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/0a46b1c94a12ee7f8e1cf3d6c0c30326/74843/Jake_Calm_Spirit_4e528dc060.png"
     },
     {
-      "name": "Saboteur Perk Icon",
+      "name": "Saboteur",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/ca6c260f82b3ae52ec653ee5513252f1/74843/Jake_saboteur_c6d31c2dd5.png"
     },
@@ -448,17 +448,17 @@
       "image": "https://assets.deadbydaylight.com/S02_Meg_Thomas_81c3064711.png"
     },
     {
-      "name": "Quick and Quiet Perk Icon",
+      "name": "Quick and Quiet",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/fa509526c9065ec5b1276244d74b40f7/74843/Meg_Quick_and_Quiet_2a7992c134.png"
     },
     {
-      "name": "Sprint Burst Perk Icon",
+      "name": "Sprint Burst",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/1e9a8ab4e3389178eeb73807a9c6a02d/74843/Meg_Sprint_Burst_8a89491775.png"
     },
     {
-      "name": "Adrenaline Perk Icon",
+      "name": "Adrenaline",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/3d87bea762e715c690418b646e3b5da7/74843/Meg_adrenaline_72d3c416c1.png"
     },
@@ -628,7 +628,7 @@
       "image": "https://deadbydaylight.com/static/b9d48cb85de8b496f06c7a46e9ea684a/388f3/the_artist_scourge_hooks_pain_resonance_ef3e59a426.png"
     },
     {
-      "name": "Hex Pentiment",
+      "name": "Pentiment",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/df7a06b8c88acf510edb2230521f6300/388f3/the_artist_hex_pentimento_81df211583.png"
     },
@@ -648,7 +648,7 @@
       "image": "https://deadbydaylight.com/static/6d1b102061914e6d72aa24bdee4828bf/388f3/blight_hex_blood_favor_8bd2a1f609.png"
     },
     {
-      "name": "Hex Undying",
+      "name": "Undying",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/130afa42a37d7dbf197be1ffba2a81f8/388f3/blight_hex_undying_a700a6103b.png"
     },
@@ -708,7 +708,7 @@
       "image": "https://deadbydaylight.com/static/e6e42e932a1d6361d04785b32fb8a14a/388f3/deathslinger_dead_mans_switch_ab13669444.png"
     },
     {
-      "name": "Hex Retribution",
+      "name": "Retribution",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/2e0fe24e003a171318667dcb86ef536e/388f3/deathslinger_hex_retribution_c1902ea672.png"
     },
@@ -813,17 +813,17 @@
       "image": "https://assets.deadbydaylight.com/K05_The_Hag_11de4c0235.png"
     },
     {
-      "name": "Hex: The Third Seal",
+      "name": "The Third Seal",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/c2784a37f82e79800d809f1f6a0c8b06/388f3/hag_hex_third_seal_1f1ade23fb.png"
     },
     {
-      "name": "Hex: Ruin",
+      "name": "Ruin",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/5bbb97f154d3932889484bf097faa6aa/388f3/hag_hex_ruin_caca3b4164.png"
     },
     {
-      "name": "Hex: Devour Hope",
+      "name": "Devour Hope",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/a074e634e2a01575b065d76a2dadd9c0/388f3/hex_devour_hope_90f77302a5.png"
     },
@@ -833,17 +833,17 @@
       "image": "https://assets.deadbydaylight.com/K03_The_Hillbilly_2f1d5b9c43.png"
     },
     {
-      "name": "Enduring Perk Icon",
+      "name": "Enduring",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/12e7a5f9a83b8276e3d19042901e2499/74843/hillbilly_enduring_2db4a1bba5.png"
     },
     {
-      "name": "Lightborn Perk Icon",
+      "name": "Lightborn",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/e9b0e7aec605bc7786917e8c60f5bf85/74843/hillbilly_lightborn_7a5e526c98.png"
     },
     {
-      "name": "Tinkerer Perk Icon",
+      "name": "Tinkerer",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/a177a80a2d9786656a0f4a8268a76287/74843/hillbilly_tinkerer_6886e286d4.png"
     },
@@ -868,7 +868,7 @@
       "image": "https://deadbydaylight.com/static/8ff570e6d82c67588598f122daf27824/388f3/huntress_territorial_imperative_fa61269e4f.png"
     },
     {
-      "name": "Hex: Huntress Lullaby",
+      "name": "Huntress Lullaby",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/afa59150c1f77ec4b65919efc7c25d53/388f3/huntress_hex_huntress_lullaby_e4bce4f19a.png"
     },
@@ -1093,7 +1093,7 @@
       "image": "https://deadbydaylight.com/static/386fbe4848cb193ab19a00c65d1f607e/388f3/spirit_spirit_fury_5fb281e464.png"
     },
     {
-      "name": "Hex Haunted Ground",
+      "name": "Haunted Ground",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/ab36c64cd0cae68ea4d7b85a21134d11/388f3/spirit_hex_haunted_ground_6660d78143.png"
     },
@@ -1113,17 +1113,17 @@
       "image": "https://assets.deadbydaylight.com/K01_The_Trapper_bd1ca1a3dc.png"
     },
     {
-      "name": "Unnerving Presence Perk Icon",
+      "name": "Unnerving Presence",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/a4260d790ba1bd4b4411619ab402360e/74843/trapper_unnerving_presence_766957a952.png"
     },
     {
-      "name": "Brutal Strength Perk Icon",
+      "name": "Brutal Strength",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/66d64635fbcccfe24d7b9ee608ae4099/74843/trapper_brutal_strength_0ed3bb70e5.png"
     },
     {
-      "name": "Agitation Perk Icon",
+      "name": "Agitation",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/aed31724d35b953b8a56df10959ae79b/74843/trapper_agitation_791ac97203.png"
     },
@@ -1138,7 +1138,7 @@
       "image": "https://deadbydaylight.com/static/d49668eac3c1831e2c5cf5517f802842/388f3/trickster_starstruck_58db5555c7.png"
     },
     {
-      "name": "Hex Crowd Control",
+      "name": "Crowd Control",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/a9485074af79e9e6b4435cfc51843a93/388f3/trickster_hex_crowd_control_548bc70e3c.png"
     },
@@ -1178,17 +1178,17 @@
       "image": "https://assets.deadbydaylight.com/K02_The_Wraith_d67b566a99.png"
     },
     {
-      "name": "Predator Perk Icon",
+      "name": "Predator",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/87198a53c6adff0705e5efc1f0b1021c/74843/wraith_predator_2d7b93da42.png"
     },
     {
-      "name": "Blood Hound Perk Icon",
+      "name": "Blood Hound",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/ffa9f5e6f1f442b7b19c125deb801858/74843/wraith_blood_hound_72aa1367e2.png"
     },
     {
-      "name": "Shadow Born Perk Icon",
+      "name": "Shadow Born",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/1a97b21a86b27c6e09e7b3c1f82c6b4c/74843/wraith_shadow_born_cb4e53f714.png"
     },
@@ -1268,7 +1268,7 @@
       "image": "https://deadbydaylight.com/static/4809369483390eb36f8b48487f0bf2d5/388f3/yui_any_means_necessary_a4e5bfad92.png"
     },
     {
-      "name": "Breakout Perk Icon",
+      "name": "Breakout",
       "mode": "perks",
       "image": "https://deadbydaylight.com/static/d2a1a226463b0966c8fdf2654a4bcfaf/388f3/yui_breakout_d2fbd69195.png"
     },
