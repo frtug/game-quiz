@@ -134,11 +134,13 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .coin-notice p span { display: block; font-size: 0.86em; }
 
 /* Somebody earned a badge */
-.badge-party { position: fixed; z-index: 3; top: 32px; left: 50%; display: flex; align-items: center; gap: 24px; width: max-content; max-width: min(900px, calc(100% - 32px)); padding: 20px 34px 20px 22px; border: 4px solid var(--ov-hint); border-radius: var(--ov-radius); background: var(--ov-solid); box-shadow: var(--ov-shadow); color: var(--ov-text); font: 600 var(--ov-body)/1.35 var(--ov-font); translate: -50% 0; animation: ov-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, party-out 0.4s ease-in 6.6s forwards; }
-.badge-party.is-bottom { top: auto; bottom: 32px; }
+.badge-party { position: fixed; z-index: 3; top: 56px; left: 50%; display: flex; align-items: center; gap: 24px; width: max-content; max-width: min(900px, calc(100% - 32px)); padding: 24px 38px 24px 26px; color: var(--ov-text); font: 600 var(--ov-body)/1.35 var(--ov-font); translate: -50% 0; animation: ov-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.25) both, party-out 0.4s ease-in 6.6s forwards; }
+/* The card is drawn over the confetti, which bursts out around its edges. */
+.badge-party::before { content: ""; position: absolute; z-index: 1; inset: 0; border: 4px solid var(--ov-hint); border-radius: var(--ov-radius); background: var(--ov-solid); box-shadow: var(--ov-shadow); }
+.badge-party.is-bottom { top: auto; bottom: 48px; }
 .badge-party-art { flex: none; display: grid; place-items: center; width: 124px; height: 124px; border-radius: 50%; background: rgb(0 0 0 / 0.45); box-shadow: 0 0 0 4px var(--ov-hint); font-size: 72px; line-height: 1; animation: party-badge 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.5) 0.25s both; }
 .badge-party-art img { width: 92px; height: 92px; object-fit: contain; }
-.badge-party p, .badge-party-art { position: relative; z-index: 1; }
+.badge-party p, .badge-party-art { position: relative; z-index: 2; }
 .badge-party p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
 .badge-party p > * { display: block; }
 .badge-party-title { color: var(--ov-hint); font-weight: 800; }
@@ -149,7 +151,7 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 .badge-party-confetti i:nth-child(3n) { background: var(--ov-answer); }
 .badge-party-confetti i:nth-child(3n + 1) { background: var(--ov-accent); }
 @keyframes party-badge { from { opacity: 0; transform: scale(0.2) rotate(-200deg); } to { opacity: 1; transform: none; } }
-@keyframes party-fall { 0% { opacity: 0; transform: translateY(-30px) rotate(var(--r)); } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(260px) rotate(calc(var(--r) + 540deg)); } }
+@keyframes party-fall { 0% { opacity: 0; transform: translateY(20px) rotate(var(--r)); } 15% { opacity: 1; } 30% { transform: translate(calc(var(--x) * 2px), -75px) rotate(calc(var(--r) + 160deg)); animation-timing-function: ease-in; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--x) * 4px), 270px) rotate(calc(var(--r) + 540deg)); } }
 @keyframes party-out { to { opacity: 0; transform: scale(0.9); } }
 
 @media (max-width: 640px) {
