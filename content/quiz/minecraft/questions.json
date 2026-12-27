@@ -72,13 +72,13 @@
     "m": "basics"
   },
   {
-    "q": "Which neutral mob is a pig-like animal that can be ridden with a saddle?",
+    "q": "Which neutral mob is a ____-like animal that can be ridden with a saddle?",
     "a": "Pig",
     "d": "easy",
     "m": "mobs"
   },
   {
-    "q": "Which block type is used to make a bed from wool and planks?",
+    "q": "Which block type is used to make a bed from ____ and planks?",
     "a": "Wool",
     "d": "medium",
     "m": "basics",
@@ -95,7 +95,7 @@
     "verify": true
   },
   {
-    "q": "What is the name of the redstone-like ingredient used for circuits?",
+    "q": "What is the name of the ____-like ingredient used for circuits?",
     "a": "Redstone",
     "alt": [
       "Redstone dust"

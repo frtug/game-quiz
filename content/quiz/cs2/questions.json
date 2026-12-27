@@ -100,7 +100,7 @@
     "m": "gameplay"
   },
   {
-    "q": "How many rounds must a team win to win a standard match with the first to 13 system?",
+    "q": "How many rounds must a team win to win a standard match with the first to ____ system?",
     "a": "13",
     "alt": [
       "thirteen"

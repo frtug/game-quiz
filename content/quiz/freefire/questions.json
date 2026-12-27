@@ -49,14 +49,14 @@
     "verify": true
   },
   {
-    "q": "Which character is known for a healing ability and is a gamer named Moco?",
+    "q": "Which character is known for a healing ability and is a gamer named ____?",
     "a": "Moco",
     "d": "hard",
     "m": "characters",
     "verify": true
   },
   {
-    "q": "Which character's name is Shani?",
+    "q": "Which character's name is ____?",
     "a": "Shani",
     "d": "hard",
     "m": "characters",

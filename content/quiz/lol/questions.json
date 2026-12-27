@@ -65,13 +65,13 @@
     "m": "esports"
   },
   {
-    "q": "Which champion is an ahri-like fox spirit from Ionia?",
+    "q": "Which champion is an ____-like fox spirit from Ionia?",
     "a": "Ahri",
     "d": "easy",
     "m": "champions"
   },
   {
-    "q": "What is the name of the gold currency earned in a match?",
+    "q": "What is the name of the ____ currency earned in a match?",
     "a": "Gold",
     "d": "easy",
     "m": "gameplay"
