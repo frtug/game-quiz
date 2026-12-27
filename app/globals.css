@@ -480,6 +480,14 @@ input[type="color"] { width: 48px; height: 30px; padding: 2px; border: 1.5px sol
 .reward-text { flex: 1 1 180px; display: grid; min-width: 0; overflow-wrap: anywhere; }
 .reward-img { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-sm); background: var(--surface-2); object-fit: contain; font: 900 1.4rem/1 var(--display); }
 .reward-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.reward-kind { width: fit-content; margin-bottom: 8px; }
+.reward-emojis { display: flex; flex-wrap: wrap; gap: 6px; }
+.reward-emojis button { width: 44px; height: 44px; border: 2px solid transparent; border-radius: var(--radius-sm); background: #120d22; font-size: 22px; cursor: pointer; }
+.reward-emojis button:hover { background: var(--surface-2); }
+.reward-emojis button[aria-pressed="true"] { border-color: var(--hint); }
+.reward-emojis .input { width: 84px; text-align: center; }
+.reward-preview { display: flex; align-items: center; gap: 14px; margin: 0 0 16px; }
+.reward-preview strong { padding: 8px 14px; border-radius: var(--radius-sm); background: var(--brand); color: var(--ink); font-size: 1.1rem; }
 .reward-shop { display: grid; gap: 12px; margin-top: 40px; }
 .reward-shop .reward-list li { background: var(--surface); }
 .board-table { width: 100%; margin-top: 28px; border-collapse: separate; border-spacing: 0 6px; }

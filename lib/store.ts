@@ -403,7 +403,7 @@ export async function listScoredAnswers(ownerId: string): Promise<ScoredAnswer[]
     }
     if (error) throw error;
     const rows = data as GuessRow[];
-    for (const r of rows) out.push({ name: r.name, roundId: r.round_id, createdAt: r.created_at, coins: r.coins ?? null });
+    for (const r of rows) out.push({ name: r.name, roundId: r.round_id, createdAt: r.created_at, coins: r.coins ?? null, viewer: r.viewer_id ? `${r.provider}:${r.viewer_id}` : "" });
     if (rows.length < PAGE) break;
     from += PAGE;
   }

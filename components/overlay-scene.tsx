@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { buildCustomDocument, designVars, hintLockLabel, staticSignature, type OverlayDesign, type OverlayValues } from "@/lib/design";
 import { COINS_CORRECT, COINS_WRONG, signedCoins } from "@/lib/scoring";
 import { Lamps } from "./lamps";
 
-// A burst of confetti around the winner's name.
-export function WinnerName({ name }: { name: string }) {
+// A burst of confetti around the winners' names.
+export function WinnerName({ children }: { children: ReactNode }) {
   return (
     <span className="winner-name">
       <span className="party" aria-hidden="true">🎉</span>
-      {name}
+      <span className="winner-list">{children}</span>
       <span className="confetti" aria-hidden="true">
         {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
           <i key={deg} style={{ "--a": `${deg}deg` } as CSSProperties} />

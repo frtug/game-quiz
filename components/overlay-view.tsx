@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
 import type { Guess, OverlayState } from "@/lib/types";
 import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
+import type { Badges } from "@/lib/coins";
 import { useDesign } from "@/lib/use-design";
 import { CoinNotices } from "./coin-notices";
 import { OverlayScene } from "./overlay-scene";
+import { useBadges } from "./viewer-badge";
 import { RevealPanel } from "./reveal-panel";
 
 // How long the reveal panel stays on screen once the timer has ended.
@@ -39,15 +41,16 @@ function playPop() {
 // The quiz overlay, plus replies to !coins and !redeem on top of it.
 export function OverlayView({ ownerId }: { ownerId: string }) {
   const design = useDesign(ownerId);
+  const badges = useBadges(ownerId);
   return (
     <>
-      <QuizOverlay ownerId={ownerId} design={design} />
+      <QuizOverlay ownerId={ownerId} design={design} badges={badges} />
       <CoinNotices ownerId={ownerId} design={design} />
     </>
   );
 }
 
-function QuizOverlay({ ownerId, design }: { ownerId: string; design: OverlayDesign }) {
+function QuizOverlay({ ownerId, design, badges }: { ownerId: string; design: OverlayDesign; badges: Badges }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [guesses, setGuesses] = useState<Guess[]>([]);
@@ -148,6 +151,7 @@ function QuizOverlay({ ownerId, design }: { ownerId: string; design: OverlayDesi
       answer={state.answer}
       image={state.answerImage || (state.kind === "icon" ? state.imageUrl : "")}
       guesses={chatOn ? guesses : null}
+      badges={badges}
     />
   );
 }
