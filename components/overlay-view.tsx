@@ -151,6 +151,7 @@ function QuizOverlay({ ownerId, design }: { ownerId: string; design: OverlayDesi
       image={state.answerImage || (state.kind === "icon" ? state.imageUrl : "")}
       guesses={chatOn ? guesses : null}
       badges={badges}
+      person={state.person}
     />
   );
 }

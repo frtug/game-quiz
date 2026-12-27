@@ -374,9 +374,9 @@ export async function setGuessCorrect(id: string, correct: boolean) {
 
 // Scores every answer to a question once it is revealed. Everyone with a correct answer is a winner.
 // Answers already marked correct by hand are left alone.
-export async function markRoundAnswers(ownerId: string, roundId: string, answer: string) {
+export async function markRoundAnswers(ownerId: string, roundId: string, answer: string, person = false) {
   const rows = await listGuesses(ownerId, roundId);
-  const result = scoreRound(rows, answer);
+  const result = scoreRound(rows, answer, person);
   const withCoins = (coins: number) => rows.filter((g) => !g.correct && result.get(g.id) === coins).map((g) => g.id);
   // Wrong first, as they were sent before the right one: that way a new wallet at zero ends on the full award.
   await setResult(withCoins(COINS_WRONG), false, COINS_WRONG);

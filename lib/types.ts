@@ -38,6 +38,7 @@ export type OverlayState = {
   timedOut: boolean;
   // Sent from the start of the round, but only shown once revealed (or when the overlay's own timer ends).
   answer: string | null;
+  person?: boolean; // the answer is somebody's name, so a first name counts
   answerImage?: string; // official picture of the answer, shown once revealed
   // false when the streamer has no chat connected: the overlay then shows the answer without a winner.
   chatEnabled?: boolean;

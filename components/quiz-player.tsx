@@ -1,5 +1,6 @@
 "use client";
 
+import { isPersonMode } from "@/lib/scoring";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { DIFFICULTIES, QUESTION_KINDS, hintUnlockAt, type Game, type GameMode } from "@/lib/config";
@@ -32,7 +33,7 @@ type Props = {
   sendToOverlay: boolean;
   chatEnabled: boolean; // the streamer has connected chat; without it the overlay shows no winner
   publish: (state: OverlayState) => Promise<void>;
-  onRound: (round: { roundId: string; answer: string | null; revealed: boolean }) => void;
+  onRound: (round: { roundId: string; answer: string | null; person: boolean; revealed: boolean }) => void;
   active: boolean;
   onOpenFilters: () => void;
 };
@@ -97,6 +98,7 @@ export function QuizPlayer({ game, mode, bank, settings, sendToOverlay, chatEnab
     onRound({
       roundId: ps.roundId,
       answer: ps.status === "running" || ps.status === "revealed" ? current?.answer ?? null : null,
+      person: isPersonMode(current?.mode ?? ""),
       revealed: ps.status === "revealed",
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -360,6 +362,7 @@ function buildOverlayState(
     endAt: ps.status === "running" ? ps.endAt : 0,
     timedOut: ps.timedOut,
     answer: (ps.status === "running" || ps.status === "revealed") && q ? q.answer : null,
+    person: isPersonMode(q?.mode ?? ""),
     answerImage,
     chatEnabled,
     updatedAt: Date.now(),

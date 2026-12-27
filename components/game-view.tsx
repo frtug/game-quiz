@@ -34,7 +34,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [overlayOn, setOverlayOn] = useState(false);
   const library = useLibrary();
-  const [round, setRound] = useState<{ roundId: string; answer: string | null; revealed: boolean }>({ roundId: "", answer: null, revealed: false });
+  const [round, setRound] = useState<{ roundId: string; answer: string | null; person: boolean; revealed: boolean }>({ roundId: "", answer: null, person: false, revealed: false });
   const markedRound = useRef("");
 
   // The streamer's StreamElements overlay tokens, one per platform account. Empty when they have not connected chat.
@@ -77,7 +77,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
     if (!round.revealed || !round.answer || !round.roundId || !user || !isCloud) return;
     if (markedRound.current === round.roundId) return;
     markedRound.current = round.roundId;
-    markRoundAnswers(user.id, round.roundId, round.answer).catch((err) =>
+    markRoundAnswers(user.id, round.roundId, round.answer, round.person).catch((err) =>
       toast(err instanceof Error ? err.message : "Could not score the answers", "error")
     );
   }, [round, user, toast]);

@@ -13,10 +13,10 @@ const WINNER_AT_MS = 3200;
 
 // The three chat answers to show, one per person. Correct answers come first: closest to the real answer,
 // then whoever sent theirs first. Any places left go to the latest other answers. Everyone with a correct answer is a winner.
-export function topAnswers<T extends ChatAnswer>(guesses: T[], answer: string | null) {
+export function topAnswers<T extends ChatAnswer>(guesses: T[], answer: string | null, person = false) {
   const best = new Map<string, { row: T; distance: number; order: number }>();
   guesses.forEach((row, order) => {
-    const distance = (answer ? matchDistance(row.guess, answer) : null) ?? Infinity;
+    const distance = (answer ? matchDistance(row.guess, answer, person) : null) ?? Infinity;
     const mine = best.get(row.viewer || row.name);
     // Keep each person's closest answer; when none of theirs match, keep their latest.
     if (!mine || distance < mine.distance || (distance === Infinity && mine.distance === Infinity)) best.set(row.viewer || row.name, { row, distance, order });
@@ -32,8 +32,8 @@ export function topAnswers<T extends ChatAnswer>(guesses: T[], answer: string | 
 
 // Shown in place of the question once it ends: the answer with its picture. With chat connected it also shows
 // three chat answers and the winners. Pass guesses as null when chat is not connected.
-export function RevealPanel({ design, answer, image, guesses, badges = NO_BADGES }: { design: OverlayDesign; answer: string | null; image: string; guesses: ChatAnswer[] | null; badges?: Badges }) {
-  const { rows, winners } = topAnswers(guesses ?? [], answer);
+export function RevealPanel({ design, answer, image, guesses, badges = NO_BADGES, person = false }: { design: OverlayDesign; answer: string | null; image: string; guesses: ChatAnswer[] | null; badges?: Badges; person?: boolean }) {
+  const { rows, winners } = topAnswers(guesses ?? [], answer, person);
   const art = design.art.show && image;
   return (
     <div className="overlay-stage" style={designVars(design)}>
