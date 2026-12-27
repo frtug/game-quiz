@@ -78,6 +78,9 @@ export function ProfileMenu() {
           <Link href="/questions" className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
             Question dashboard
           </Link>
+          <Link href="/rewards" className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
+            Rewards
+          </Link>
           <Link href="/design" className="profile-item" role="menuitem" onClick={() => setOpen(false)}>
             Overlay designer
           </Link>

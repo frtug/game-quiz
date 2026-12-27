@@ -1,16 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { answerFromChat, openStreamElements, toGuess } from "@/lib/chat";
+import { answerFromChat, openChat, toGuess } from "@/lib/chat";
 import { DIFFICULTIES, QUESTION_KINDS, QUIZ_DEFAULTS, type Game, type GameMode } from "@/lib/config";
 import type { Question, OverlayState } from "@/lib/types";
-import { fetchChatToken, isCloud, listMyQuestions, listQuestions, markRoundAnswers, publishOverlay, submitGuess } from "@/lib/store";
+import { fetchChatTokens, isCloud, listMyQuestions, listQuestions, markRoundAnswers, publishOverlay, submitGuess } from "@/lib/store";
 import { useStoredState } from "@/lib/use-stored-state";
 import { modeArt, useLibrary } from "@/lib/use-library";
 import { useAuth, useToast } from "./providers";
 import { QuizPlayer } from "./quiz-player";
 import { QuestionManager } from "./question-manager";
 import { FiltersDrawer, type QuizSettings } from "./filters-drawer";
+import { coinCommand, runCoinCommand, walletMissing } from "@/lib/coins";
 import { GuessFeed } from "./guess-feed";
 
 export function GameView({ game, initialMode = "all" }: { game: Game; initialMode?: string }) {
@@ -37,40 +38,57 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const [round, setRound] = useState<{ roundId: string; answer: string | null; revealed: boolean }>({ roundId: "", answer: null, revealed: false });
   const markedRound = useRef("");
 
-  // The streamer's chat connection (their StreamElements overlay token). Null when they have not connected chat.
-  const [chatToken, setChatToken] = useState<string | null>(null);
+  // The streamer's StreamElements overlay tokens, one per platform account. Empty when they have not connected chat.
+  const [chatTokens, setChatTokens] = useState<string[]>([]);
   const roundRef = useRef(round);
   const seenChat = useRef(new Set<string>());
+  const lastCommand = useRef(new Map<string, number>());
+  const commandFailed = useRef(false); // tell the streamer once, not on every command
   useEffect(() => {
     roundRef.current = round;
   }, [round]);
   useEffect(() => {
-    if (!user || !isCloud) return setChatToken(null);
-    fetchChatToken(user.id).then(setChatToken).catch(() => setChatToken(null));
+    if (!user || !isCloud) return setChatTokens([]);
+    fetchChatTokens(user.id).then(setChatTokens).catch(() => setChatTokens([]));
   }, [user]);
   // While a question runs, "!quiz <answer>" from chat is saved as a guess for that question. Repeats are skipped.
   useEffect(() => {
-    if (!chatToken || !user || !isCloud) return;
-    return openStreamElements(
-      chatToken,
+    if (!chatTokens.length || !user || !isCloud) return;
+    return openChat(
+      chatTokens,
       (msg) => {
+        const command = coinCommand(msg.text);
+        if (command) {
+          // One command every few seconds per viewer keeps the overlay readable.
+          const who = `${msg.provider}:${msg.viewerId}`;
+          if (Date.now() - (lastCommand.current.get(who) ?? 0) < 5000) return;
+          lastCommand.current.set(who, Date.now());
+          runCoinCommand(user.id, msg, command).catch((err) => {
+            if (commandFailed.current) return;
+            commandFailed.current = true;
+            toast(walletMissing(err) ? "Viewers cannot use coins yet. Open Rewards to finish the setup." : "A viewer's coin command failed. Check your connection.", "error");
+          });
+          return;
+        }
         const r = roundRef.current;
         if (!r.roundId || !r.answer || r.revealed) return;
         const answer = answerFromChat(msg.text);
         const guess = answer ? toGuess(msg.name, answer) : null;
         if (!guess) return;
-        const key = `${r.roundId}|${guess.name}|${guess.guess.toLowerCase()}`;
+        const key = `${r.roundId}|${msg.provider}:${msg.viewerId || guess.name}|${guess.guess.toLowerCase()}`;
         if (seenChat.current.has(key)) return;
         seenChat.current.add(key);
-        submitGuess(user.id, r.roundId, guess.name, guess.guess).catch((err) =>
+        submitGuess(user.id, r.roundId, guess.name, guess.guess, { provider: msg.provider, id: msg.viewerId }).catch((err) =>
           toast(err instanceof Error ? err.message : "Could not save a chat answer", "error")
         );
       },
-      () => {}
+      (i, text) => {
+        if (text.startsWith("StreamElements rejected")) toast(`Chat account ${i + 1}: ${text}. Check it in Account settings.`, "error");
+      }
     );
-  }, [chatToken, user, toast]);
+  }, [chatTokens, user, toast]);
 
-  // When a question is revealed, the first correct chat answer from each person gets its point award.
+  // When a question is revealed, every chat answer to it is scored in Auric coins.
   useEffect(() => {
     if (!round.revealed || !round.answer || !round.roundId || !user || !isCloud) return;
     if (markedRound.current === round.roundId) return;
@@ -115,9 +133,8 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
     <main className="container game-centered">
       <section className="hero" style={{ ["--accent" as string]: game.accent }}>
         <div className="hero-text">
-          <p className="eyebrow">{game.short} quiz</p>
-          <h1>{game.name}</h1>
-          <p className="muted">Run a live quiz on stream, one question at a time, or manage the questions it uses.</p>
+          <h1>{game.name} quiz</h1>
+          <p>Run a live quiz on stream, one question at a time, or manage the questions it uses.</p>
         </div>
         <div className="tabs" role="tablist" aria-label="Sections">
           <button className={`tab${tab === "play" ? " is-active" : ""}`} role="tab" aria-selected={tab === "play"} onClick={() => setTab("play")}>
@@ -158,7 +175,7 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
             bank={bank}
             settings={settings}
             sendToOverlay={sendToOverlay}
-            chatEnabled={!!chatToken}
+            chatEnabled={chatTokens.length > 0}
             publish={publish}
             active={tab === "play"}
             onRound={setRound}

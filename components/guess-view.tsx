@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { QUESTION_KINDS } from "@/lib/config";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay, submitGuess } from "@/lib/store";
-import type { Guess, OverlayState } from "@/lib/types";
+import type { OverlayState } from "@/lib/types";
 import { EmptyState } from "./empty-state";
 
 const SENT_KEY = "gamequiz:guessed";
@@ -16,7 +16,7 @@ export function GuessView({ ownerId }: { ownerId: string }) {
   const [sentRound, setSentRound] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [winner, setWinner] = useState<Guess | null>(null);
+  const [winners, setWinners] = useState<string[]>([]);
 
   useEffect(() => {
     setName(localStorage.getItem("gamequiz:name") ?? "");
@@ -35,11 +35,11 @@ export function GuessView({ ownerId }: { ownerId: string }) {
 
   // Show who got the live question right, once the streamer marks a guess.
   useEffect(() => {
-    if (!isCloud || !state?.roundId) return setWinner(null);
+    if (!isCloud || !state?.roundId) return setWinners([]);
     let active = true;
     const load = () =>
       listGuesses(ownerId, state.roundId)
-        .then((rows) => active && setWinner(rows.find((g) => g.correct) ?? null))
+        .then((rows) => active && setWinners([...new Set(rows.filter((g) => g.correct).map((g) => g.name))]))
         .catch(() => {});
     load();
     const unsub = subscribeGuesses(ownerId, load);
@@ -97,7 +97,7 @@ export function GuessView({ ownerId }: { ownerId: string }) {
           // eslint-disable-next-line @next/next/no-img-element -- user-supplied URLs
           <img className="guess-img" src={state.imageUrl} alt="Picture to identify" />
         )}
-        {state.description && <blockquote className="q-desc">{state.description}</blockquote>}
+        {state.description && state.description !== state.prompt && <blockquote className="q-desc">{state.description}</blockquote>}
         {state.hints.length > 0 && (
           <ol className="hints">
             {state.hints.map((h, i) => (
@@ -106,17 +106,17 @@ export function GuessView({ ownerId }: { ownerId: string }) {
           </ol>
         )}
 
-        {winner && (
-          <div className="answer">
+        {winners.length > 0 && (
+          <div className="answer is-visible">
             <span className="label">Got it</span>
-            <strong>{winner.name}</strong>
+            <strong>{winners.join(", ")}</strong>
           </div>
         )}
 
-        {state.status === "revealed" && state.answer && !winner && (
+        {state.status === "revealed" && state.answer && winners.length === 0 && (
           <>
             <p className="no-winner">No winner</p>
-            <div className="answer">
+            <div className="answer is-visible">
               <span className="label">Answer</span>
               <strong>{state.answer}</strong>
             </div>
@@ -146,7 +146,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="guess-shell">
       <header className="guess-head">
-        <span className="brand-mark">GQ</span>
+        <span className="brand-mark">QC</span>
         <span>QuizCast · Chat guess</span>
       </header>
       {children}

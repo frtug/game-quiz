@@ -1,24 +1,31 @@
 // Live chat through StreamElements, used by the quiz page with the streamer's own overlay token.
-// One connection covers every platform linked to that StreamElements account (Twitch, YouTube, Kick, X).
+// A token only covers the platform account it was copied from: a Twitch token never carries YouTube chat.
+// So a streamer on both saves one token for each, and every token gets its own connection.
 
-export type ChatMessage = { provider: string; name: string; text: string };
+// Opens one connection per token. onStatus also says which token the text is about.
+export function openChat(tokens: string[], onMessage: (msg: ChatMessage) => void, onStatus: (index: number, text: string) => void): () => void {
+  const closers = tokens.map((token, i) => openStreamElements(token, onMessage, (text) => onStatus(i, text)));
+  return () => closers.forEach((close) => close());
+}
+
+export type ChatMessage = { id: string; provider: string; viewerId: string; name: string; text: string }; // id and viewerId are "" when the platform sends none
 
 // StreamElements Astro frame → a chat message, or null for anything else (welcome, responses, deletes, other topics).
 export function parseStreamElementsFrame(frame: unknown): ChatMessage | null {
-  const f = frame as { type?: string; topic?: string; data?: { event?: string; provider?: string; text?: unknown; author?: { name?: string; login?: string } } } | null;
+  const f = frame as { type?: string; topic?: string; data?: { event?: string; provider?: string; id?: string; text?: unknown; author?: { id?: string; name?: string; login?: string } } } | null;
   if (f?.type !== "message" || f.topic !== "channel.chat") return null;
   const d = f.data;
   if (d?.event !== "message" || typeof d.text !== "string") return null;
   const name = d.author?.name || d.author?.login;
   if (!name) return null;
-  return { provider: d.provider ?? "", name, text: d.text };
+  return { id: String(d.id ?? ""), provider: d.provider ?? "", viewerId: String(d.author?.id ?? ""), name, text: d.text };
 }
 
-// "!quiz <answer>" → "<answer>". Surrounding quotes are dropped. Any other message returns null.
+// "!quiz <answer>" → "<answer>". Surrounding quotes and < > are dropped (viewers copy them from the overlay). Any other message returns null.
 export function answerFromChat(text: string): string | null {
   const match = String(text ?? "").trim().match(/^!quiz\s+(.+)$/i);
   if (!match) return null;
-  return match[1].trim().replace(/^["'“”]+|["'“”]+$/g, "").trim() || null;
+  return match[1].trim().replace(/^["'“”<]+|["'“”>]+$/g, "").trim() || null;
 }
 
 // Clean up a chat answer into a guess that fits the guess table (name 1-24, guess 1-80 characters).

@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
+// Anybody sets headlines and timers, Onest everything else. Inter stays available for overlay designs that use it.
+import "@fontsource-variable/anybody/wdth.css";
+import "@fontsource-variable/onest/wght.css";
 import "@fontsource-variable/inter";
 import "./globals.css";
+import "./overlay.css";
 import { Providers } from "@/components/providers";
 import { SITE, siteUrl } from "@/lib/site";
 import { SiteFooter } from "@/components/site-footer";
@@ -41,7 +45,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b1020",
+  themeColor: "#17122b",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,

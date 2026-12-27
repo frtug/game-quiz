@@ -5,7 +5,6 @@ import { FOGCAST_TOOLS, FOG_SITE, QUIZCAST_TOOL } from "@/lib/family";
 export function FamilyTools() {
   return (
     <section className="family-tools" aria-labelledby="family-title">
-      <p className="eyebrow">Free tools from the same team</p>
       <h2 id="family-title">Fogcast and QuizCast</h2>
       <p className="family-lede">
         Fogcast runs Dead by Daylight stream tools at{" "}

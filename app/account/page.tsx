@@ -15,7 +15,6 @@ export default function AccountPage() {
     <>
       <SiteHeader />
       <main className="container account-page">
-        <p className="eyebrow">Your account</p>
         <h1>Account settings</h1>
         <AccountView />
         <ChatConnection />

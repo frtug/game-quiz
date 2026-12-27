@@ -42,18 +42,16 @@ export default function HomePage() {
       <HomeView />
       <FamilyTools />
       <section className="home-soon" aria-labelledby="live-chat-title">
-        <span className="badge badge-ok">Live</span>
         <h2 id="live-chat-title">Winners picked automatically from YouTube and Twitch chat</h2>
-        <p className="muted">QuizCast reads your YouTube and Twitch chat during each question, picks the closest correct answer as the winner, and shows the winner and the correct answers on your overlay.</p>
+        <p className="muted">QuizCast reads your YouTube and Twitch chat during each question, accepts small typos, and shows everyone who got it right on your overlay. Each correct answer wins 1,000 Auric coins and each wrong one costs 250.</p>
         <ol className="muted">
           <li>Sign in and open Account settings, then Chat connection.</li>
-          <li>Paste your StreamElements overlay token and press Save token. Press Test chat to check messages arrive.</li>
+          <li>Add your StreamElements overlay token, one for each channel (Twitch, YouTube). Press Test chat to check messages arrive.</li>
           <li>Keep the quiz page open while you run a quiz. Viewers type <strong>!quiz your answer</strong> in chat.</li>
           <li>Add your overlay page as a browser source in OBS.</li>
         </ol>
       </section>
       <section className="home-faq" aria-labelledby="faq-title">
-        <p className="eyebrow">Questions and answers</p>
         <h2 id="faq-title">About QuizCast</h2>
         <div className="faq-list">
           {FAQ.map((item) => (

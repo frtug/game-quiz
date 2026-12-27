@@ -156,7 +156,6 @@ function ReviewQueue({ queue, onChanged }: { queue: Question[] | null; onChanged
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="container questions-page">
-      <p className="eyebrow">Question dashboard</p>
       <h1>Add questions</h1>
       <p className="muted">
         Add questions for the quiz. {STATUS_LABEL.pending} until an admin or manager approves them; then everyone can play them.

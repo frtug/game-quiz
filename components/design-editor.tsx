@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { DEFAULT_DESIGN, PLACEHOLDERS, PRESETS, mergeDesign, type OverlayDesign, type OverlayValues } from "@/lib/design";
+import { CHAT_CTA, DEFAULT_DESIGN, OVERLAY_FONTS, PLACEHOLDERS, PRESETS, applyPresetTo, mergeDesign, type OverlayDesign, type OverlayValues } from "@/lib/design";
 import { fetchDesign, isCloud, saveDesign } from "@/lib/store";
 import { OverlayScene } from "./overlay-scene";
+import { RevealPanel } from "./reveal-panel";
 import { useAuth, useToast } from "./providers";
 import { Popup, useConfirm } from "./popup";
 import { EmptyState } from "./empty-state";
@@ -26,9 +27,14 @@ const SAMPLE: OverlayValues = {
   description: "Champion of Light activates while you're holding a Flashlight. When shining it, you move faster.",
   image: "", hint1: "Starts with a D", hint2: "", hint3: "",
   hint1_status: "shown", hint2_status: "locked", hint3_status: "locked",
-  timer: 29, timer_pct: 29, winner: "Viewer got it", answer: "", answer_label: "Answer", answer_image: "", seconds: 100,
+  timer: 29, timer_pct: 29, winner: "Viewer got it", answer: "", answer_label: "Answer", answer_image: "", seconds: 100, cta: CHAT_CTA,
 };
-const SAMPLE_REVEALED: OverlayValues = { ...SAMPLE, answer: "Dead Hard" };
+const SAMPLE_REVEALED: OverlayValues = { ...SAMPLE, answer: "Dead Hard", cta: "" };
+const SAMPLE_ANSWERS = [
+  { id: "1", name: "pixelmoth", guess: "dead hard" },
+  { id: "2", name: "gravelpit", guess: "sprint burst" },
+  { id: "3", name: "tomas_r", guess: "lithe" },
+];
 
 const SECTIONS = ["Layout", "Background", "Text", "Hints", "Timer & answer", "Custom template"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -105,7 +111,7 @@ export function DesignEditor() {
   function applyPreset(key: string) {
     const p = PRESETS[key];
     if (!p) return;
-    setDraft((d) => ({ ...d, ...p.patch, bg: { ...d.bg, ...p.patch.bg }, border: { ...d.border, ...p.patch.border } }));
+    setDraft((d) => applyPresetTo(d, p));
   }
 
   async function reset() {
@@ -202,7 +208,7 @@ export function DesignEditor() {
           <Section title="Layout" open={open === "Layout"} onToggle={() => toggle("Layout")}>
             <Row label="Horizontal"><Seg value={draft.position.x} options={[["left", "Left"], ["center", "Centre"], ["right", "Right"]]} onChange={(v) => update("position.x", v)} /></Row>
             <Row label="Vertical"><Seg value={draft.position.y} options={[["top", "Top"], ["middle", "Middle"], ["bottom", "Bottom"]]} onChange={(v) => update("position.y", v)} /></Row>
-            <Row label="Card layout"><Seg value={draft.orientation} options={[["stack", "Stacked"], ["split", "Split"]]} onChange={(v) => update("orientation", v)} /></Row>
+            <Row label="Answer picture"><Seg value={draft.orientation} options={[["stack", "Above"], ["split", "Beside"]]} onChange={(v) => update("orientation", v)} /></Row>
             <Slider label="Width" value={draft.width} min={420} max={1100} step={10} unit="px" onChange={(v) => update("width", v)} />
             <Slider label="Corner radius" value={draft.radius} min={0} max={40} unit="px" onChange={(v) => update("radius", v)} />
             <Slider label="Padding" value={draft.padding} min={8} max={48} unit="px" onChange={(v) => update("padding", v)} />
@@ -226,12 +232,12 @@ export function DesignEditor() {
 
           <Section title="Text" open={open === "Text"} onToggle={() => toggle("Text")}>
             <Row label="Text"><input type="color" value={draft.text.color} onChange={(e) => update("text.color", e.target.value)} /></Row>
-            <Row label="Topic line"><input type="color" value={draft.text.accent} onChange={(e) => update("text.accent", e.target.value)} /></Row>
+            <Row label="Header plate"><input type="color" value={draft.text.accent} onChange={(e) => update("text.accent", e.target.value)} /></Row>
             <Row label="Hints"><input type="color" value={draft.text.hint} onChange={(e) => update("text.hint", e.target.value)} /></Row>
             <Row label="Answer"><input type="color" value={draft.text.answer} onChange={(e) => update("text.answer", e.target.value)} /></Row>
             <Row label="Font">
               <select className="input select-sm" value={draft.text.font} onChange={(e) => update("text.font", e.target.value)}>
-                <option>Inter</option><option>Georgia</option><option>Courier New</option><option>Impact</option>
+                {Object.keys(OVERLAY_FONTS).map((f) => <option key={f}>{f}</option>)}
               </select>
             </Row>
             <Slider label="Title size" value={draft.text.title} min={20} max={64} unit="px" onChange={(v) => update("text.title", v)} />
@@ -245,7 +251,7 @@ export function DesignEditor() {
           </Section>
 
           <Section title="Timer & answer" open={open === "Timer & answer"} onToggle={() => toggle("Timer & answer")}>
-            <Row label="Timer style"><Seg value={draft.timer.style} options={[["ring", "Ring"], ["number", "Number"], ["bar", "Bar"]]} onChange={(v) => update("timer.style", v)} /></Row>
+            <Row label="Timer style"><Seg value={draft.timer.style} options={[["lamps", "Lamps"], ["ring", "Ring"], ["number", "Number"], ["bar", "Bar"]]} onChange={(v) => update("timer.style", v)} /></Row>
             <Row label="Timer colour"><input type="color" value={draft.timer.color} onChange={(e) => update("timer.color", e.target.value)} /></Row>
             <Row label="Show answer picture"><input type="checkbox" checked={draft.art.show} onChange={(e) => update("art.show", e.target.checked)} /></Row>
             <Slider label="Picture size" value={draft.art.size} min={60} max={220} unit="px" onChange={(v) => update("art.size", v)} />
@@ -269,7 +275,11 @@ export function DesignEditor() {
             <div className="design-preview" style={{ width: LOGICAL_W * scale, height: LOGICAL_H * scale }}>
               <div className="design-preview-stream" />
               <div className="design-preview-stage" style={{ width: LOGICAL_W, height: LOGICAL_H, transform: `scale(${scale})` }}>
-                <OverlayScene design={draft} values={revealed ? SAMPLE_REVEALED : SAMPLE} />
+                {revealed && !(draft.custom.on && draft.custom.html.trim()) ? (
+                  <RevealPanel design={draft} answer="Dead Hard" image="/icons/icon-512.png" guesses={SAMPLE_ANSWERS} />
+                ) : (
+                  <OverlayScene design={draft} values={revealed ? SAMPLE_REVEALED : SAMPLE} />
+                )}
               </div>
             </div>
           </div>
@@ -335,7 +345,7 @@ function Seg<T extends string>({ value, options, onChange }: { value: T; options
   return (
     <span className="seg">
       {options.map(([v, label]) => (
-        <button key={v} type="button" className={v === value ? "is-on" : ""} onClick={() => onChange(v)}>{label}</button>
+        <button key={v} type="button" className={v === value ? "is-on" : ""} aria-pressed={v === value} onClick={() => onChange(v)}>{label}</button>
       ))}
     </span>
   );

@@ -9,7 +9,9 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@fontsource-variable/anybody": "^6.0.0",
     "@fontsource-variable/inter": "^6.0.0",
+    "@fontsource-variable/onest": "^6.0.0",
     "@supabase/supabase-js": "^2.120.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.1",
