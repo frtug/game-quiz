@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fetchOverlay, isCloud, listGuesses, subscribeGuesses, subscribeOverlay } from "@/lib/store";
+import type { CoinNotice } from "@/lib/coins";
+import { playPop } from "@/lib/sound";
 import type { Guess, OverlayState } from "@/lib/types";
 import { designVars, overlayValues, type OverlayDesign } from "@/lib/design";
 import { useDesign } from "@/lib/use-design";
@@ -13,47 +15,32 @@ import { RevealPanel } from "./reveal-panel";
 // How long the reveal panel stays on screen once the timer has ended.
 const REVEAL_MS = 9000;
 
-// A short two-tone "pop" played when the answer appears. Generated with Web Audio, no file needed.
-function playPop() {
-  try {
-    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(620, t);
-    osc.frequency.exponentialRampToValueAtTime(1240, t + 0.12);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.26);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.28);
-    osc.onended = () => void ctx.close();
-  } catch {
-    // Audio is optional; ignore if the browser blocks it.
-  }
-}
+// A badge celebration waits until the reveal panel has shown its winners, so it does not give them away.
+const CELEBRATE_AFTER_MS = 4500;
 
-// The quiz overlay, plus replies to !coins and !redeem on top of it.
+// The quiz overlay, plus replies to !coins and !redeem and badge celebrations on top of it.
 export function OverlayView({ ownerId }: { ownerId: string }) {
   const design = useDesign(ownerId);
+  const [earned, setEarned] = useState<CoinNotice[]>([]);
   return (
     <>
-      <QuizOverlay ownerId={ownerId} design={design}/>
-      <CoinNotices ownerId={ownerId} design={design} />
+      <QuizOverlay ownerId={ownerId} design={design} onEarned={setEarned} />
+      <CoinNotices ownerId={ownerId} design={design} celebrations={earned} />
     </>
   );
 }
 
-function QuizOverlay({ ownerId, design }: { ownerId: string; design: OverlayDesign }) {
+function QuizOverlay({ ownerId, design, onEarned }: { ownerId: string; design: OverlayDesign; onEarned: (celebrations: CoinNotice[]) => void }) {
   const [state, setState] = useState<OverlayState | null>(null);
   const [now, setNow] = useState(() => Date.now());
   const [guesses, setGuesses] = useState<Guess[]>([]);
-  const badges = useBadges(ownerId, state?.roundId ?? "", guesses);
   const [revealedAt, setRevealedAt] = useState(0);
+  const waiting = useRef<ReturnType<typeof setTimeout>[]>([]);
+  useEffect(() => () => waiting.current.forEach(clearTimeout), []);
+  const badges = useBadges(ownerId, state?.roundId ?? "", guesses, (celebrations) => {
+    const wait = revealedAt ? Math.max(0, revealedAt + CELEBRATE_AFTER_MS - Date.now()) : 0;
+    waiting.current.push(setTimeout(() => onEarned(celebrations), wait));
+  });
   const poppedRound = useRef<string | null>(null);
 
   // The overlay reveals on its own when the timer runs out, so it does not depend on the

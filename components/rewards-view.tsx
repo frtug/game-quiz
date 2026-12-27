@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
-  deleteItem, finishRedemption, listItems, listRedemptions, listWallets, saveItem, subscribeRedemptions, walletMissing,
+  deleteItem, finishRedemption, listItems, listRedemptions, listWallets, saveItem, subscribeRedemptions, testCelebration, walletMissing,
   type CoinItem, type CoinWallet, type Redemption,
 } from "@/lib/coins";
 import { formatCoins } from "@/lib/scoring";
@@ -99,7 +99,7 @@ export function RewardsView({ site }: { site: string }) {
             <button type="button" aria-pressed={form.kind === "badge"} className={form.kind === "badge" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "badge" })}>Badge</button>
             <button type="button" aria-pressed={form.kind === "item"} className={form.kind === "item" ? "is-on" : ""} onClick={() => setForm({ ...form, kind: "item" })}>Something you deliver</button>
           </div>
-          <p className="muted small">{form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
+          <p className="muted small">{form.kind === "badge" ? "Viewers get it for free once they have won enough coins, and it moves up to the next badge on its own. It shows next to their name on your overlays and scoreboard, and your question overlay celebrates when they earn it." : "For example a shoutout, or picking the next game. It waits in Redemptions until you mark it delivered."}</p>
           {form.kind === "badge" && (
             <div className="field">
               <span id="emoji-label">Emoji</span>
@@ -137,6 +137,7 @@ export function RewardsView({ site }: { site: string }) {
                   <span className="muted small">{item.kind === "badge" ? `Badge at ${formatCoins(item.price)} coins` : `${formatCoins(item.price)} coins · ${stockLabel(item)}`}{item.active ? "" : " · Hidden"}</span>
                 </div>
                 <div className="reward-actions">
+                  {item.kind === "badge" && <button className="btn btn-sm" type="button" disabled={busy} onClick={() => run(() => testCelebration(ownerId, item), "Celebration sent to your overlay")}>Test on overlay</button>}
                   <button className="btn btn-sm" type="button" onClick={() => setForm({ id: item.id, name: item.name, image: item.image_url, price: String(item.price), stock: item.stock === null ? "" : String(item.stock), active: item.active, kind: item.kind, emoji: item.emoji })}>Edit</button>
                   <button className="btn btn-sm" type="button" disabled={busy} onClick={() => run(() => saveItem({ ...pick(item), active: !item.active }), item.active ? "Item hidden" : "Item is in the shop")}>{item.active ? "Hide" : "Show"}</button>
                   <button className="btn btn-sm btn-danger" type="button" disabled={busy} onClick={() => confirm(item.kind === "badge" ? `Delete ${item.name}? Viewers who reached it drop to the badge below it.` : `Delete ${item.name}? Past redemptions stay in the list.`) && run(() => deleteItem(item.id), "Item deleted")}>Delete</button>

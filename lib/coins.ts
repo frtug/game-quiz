@@ -11,7 +11,7 @@ export type CoinWallet = { provider: string; viewer_id: string; name: string; ba
 export type Badge = { name: string; emoji: string; image: string };
 export type Badges = Map<string, Badge>;
 export type Redemption = { id: string; kind?: "item" | "badge"; provider: string; name: string; item_name: string; price: number; status: "pending" | "delivered" | "refunded"; created_at: string };
-export type CoinNotice = { id: string; name: string; text: string; detail: string; image: string; ok: boolean };
+export type CoinNotice = { id: string; name: string; text: string; detail: string; image: string; ok: boolean; emoji?: string; badge?: boolean }; // badge: celebrate, with text as the badge name
 
 const db = () => {
   const sb = getSupabase();
@@ -39,8 +39,34 @@ export function badgeFor(tiers: CoinItem[], best: number): Badge | undefined {
   return reached && { name: reached.name, emoji: reached.emoji, image: reached.image_url };
 }
 
-// Scoreboard rows, highest first, and everyone's badge.
-export async function loadBoard(ownerId: string): Promise<{ rows: ScoreRow[]; badges: Badges }> {
+// Who moved up to a badge since `before` (each name's highest total then). Only winning coins counts: a badge the streamer
+// has just added is not news for the viewers who were already past it.
+export function earnedBadges(tiers: CoinItem[], before: Map<string, number>, rows: ScoreRow[]): { badge: CoinItem; names: string[] }[] {
+  const badges = tiers.filter((t) => t.kind === "badge" && t.active).sort((a, b) => b.price - a.price);
+  return badges
+    .map((badge, i) => {
+      const next = badges[i - 1]?.price ?? Infinity;
+      return { badge, names: rows.filter((r) => r.best >= badge.price && r.best < next && (before.get(r.name) ?? 0) < badge.price).map((r) => r.name) };
+    })
+    .filter((e) => e.names.length > 0)
+    .reverse();
+}
+
+// The overlay's celebration for one badge. Everyone who earned it at the same time shares it.
+export function badgeNotice(badge: CoinItem, names: string[]): CoinNotice {
+  const shown = names.length > 3 ? [...names.slice(0, 3), `${names.length - 3} more`] : names;
+  const name = shown.length > 1 ? `${shown.slice(0, -1).join(", ")} and ${shown[shown.length - 1]}` : shown[0] ?? "";
+  return { id: crypto.randomUUID(), name, text: badge.name, detail: "", image: badge.image_url, emoji: badge.emoji, ok: true, badge: true };
+}
+
+// Shows the celebration on the streamer's overlay with a made-up viewer, to see how it looks.
+export async function testCelebration(ownerId: string, badge: CoinItem) {
+  const { error } = await db().from("coin_notices").upsert({ owner_id: ownerId, notice: badgeNotice(badge, ["Test viewer"]), updated_at: new Date().toISOString() });
+  if (error) throw error;
+}
+
+// Scoreboard rows, highest first, and everyone's badge. `everyone` also has the people whose total is zero.
+export async function loadBoard(ownerId: string): Promise<{ rows: ScoreRow[]; badges: Badges; everyone: ScoreRow[]; tiers: CoinItem[] }> {
   // Badges are optional: scores still load when the database has no items table yet.
   const [answers, tiers] = await Promise.all([listScoredAnswers(ownerId), listItems(ownerId, true).catch(() => [])]);
   const rows = leaderboard(answers);
@@ -49,7 +75,7 @@ export async function loadBoard(ownerId: string): Promise<{ rows: ScoreRow[]; ba
     const badge = badgeFor(tiers, r.best);
     if (badge) badges.set(r.name, badge);
   }
-  return { rows: rows.filter((r) => r.coins > 0), badges };
+  return { rows: rows.filter((r) => r.coins > 0), badges, everyone: rows, tiers };
 }
 
 export async function saveItem(item: Omit<CoinItem, "id"> & { id?: string }) {
