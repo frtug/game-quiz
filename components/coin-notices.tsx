@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { subscribeNotices, type CoinNotice } from "@/lib/coins";
 import { designVars, type OverlayDesign } from "@/lib/design";
 
@@ -12,7 +12,18 @@ export function CoinNotices({ ownerId, design }: { ownerId: string; design: Over
   const [queue, setQueue] = useState<CoinNotice[]>([]);
   const current = queue[0];
 
-  useEffect(() => subscribeNotices(ownerId, (n) => setQueue((q) => (q.length < MAX_WAITING && !q.some((x) => x.id === n.id) ? [...q, n] : q))), [ownerId]);
+  // Ids already shown, because two open quiz pages can send the same reply.
+  const seen = useRef(new Set<string>());
+
+  useEffect(
+    () =>
+      subscribeNotices(ownerId, (n) => {
+        if (seen.current.has(n.id)) return;
+        seen.current.add(n.id);
+        setQueue((q) => (q.length < MAX_WAITING ? [...q, n] : q));
+      }),
+    [ownerId]
+  );
   useEffect(() => {
     if (!current) return;
     const id = setTimeout(() => setQueue((q) => q.slice(1)), SHOW_MS);

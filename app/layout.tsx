@@ -7,6 +7,7 @@ import "./globals.css";
 import "./overlay.css";
 import { Providers } from "@/components/providers";
 import { SITE, siteUrl } from "@/lib/site";
+import { CoinCommands } from "@/components/coin-commands";
 import { SiteFooter } from "@/components/site-footer";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Analytics } from "@vercel/analytics/next";
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([organization, website]) }} />
         <Providers>
           {children}
+          <CoinCommands />
           <SiteFooter />
         </Providers>
         <SpeedInsights />

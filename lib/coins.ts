@@ -127,14 +127,17 @@ export function findItem<T extends { name: string }>(items: T[], typed: string):
   return near.length === 1 ? near[0] : null;
 }
 
-// Runs a viewer's command and shows the reply on the overlay. Needs the streamer to be signed in.
-export async function runCoinCommand(ownerId: string, msg: ChatMessage, command: CoinCommand) {
-  if (!msg.viewerId || !msg.provider) return;
+// Runs a viewer's command, shows the reply on the overlay and returns it. Needs the streamer to be signed in.
+// Returns null when another open page already handled the same message.
+export async function runCoinCommand(ownerId: string, msg: ChatMessage, command: CoinCommand): Promise<string | null> {
+  if (!msg.viewerId || !msg.provider) throw new Error("StreamElements did not say which account sent this message.");
   const reply = await answerCommand(ownerId, msg, command);
-  if (!reply) return;
-  const notice: CoinNotice = { id: crypto.randomUUID(), name: msg.name.slice(0, 24), detail: "", image: "", ...reply };
+  if (!reply) return null;
+  // Two open pages both answer !coins. The message id lets the overlay show it once.
+  const notice: CoinNotice = { id: msg.id || crypto.randomUUID(), name: msg.name.slice(0, 24), detail: "", image: "", ...reply };
   const { error } = await db().from("coin_notices").upsert({ owner_id: ownerId, notice, updated_at: new Date().toISOString() });
   if (error) throw error;
+  return [notice.text, notice.detail].filter(Boolean).join(" · ");
 }
 
 async function answerCommand(ownerId: string, msg: ChatMessage, command: CoinCommand): Promise<(Partial<CoinNotice> & { text: string; ok: boolean }) | null> {

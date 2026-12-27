@@ -11,7 +11,6 @@ import { useAuth, useToast } from "./providers";
 import { QuizPlayer } from "./quiz-player";
 import { QuestionManager } from "./question-manager";
 import { FiltersDrawer, type QuizSettings } from "./filters-drawer";
-import { coinCommand, runCoinCommand, walletMissing } from "@/lib/coins";
 import { GuessFeed } from "./guess-feed";
 
 export function GameView({ game, initialMode = "all" }: { game: Game; initialMode?: string }) {
@@ -42,8 +41,6 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
   const [chatTokens, setChatTokens] = useState<string[]>([]);
   const roundRef = useRef(round);
   const seenChat = useRef(new Set<string>());
-  const lastCommand = useRef(new Map<string, number>());
-  const commandFailed = useRef(false); // tell the streamer once, not on every command
   useEffect(() => {
     roundRef.current = round;
   }, [round]);
@@ -57,19 +54,6 @@ export function GameView({ game, initialMode = "all" }: { game: Game; initialMod
     return openChat(
       chatTokens,
       (msg) => {
-        const command = coinCommand(msg.text);
-        if (command) {
-          // One command every few seconds per viewer keeps the overlay readable.
-          const who = `${msg.provider}:${msg.viewerId}`;
-          if (Date.now() - (lastCommand.current.get(who) ?? 0) < 5000) return;
-          lastCommand.current.set(who, Date.now());
-          runCoinCommand(user.id, msg, command).catch((err) => {
-            if (commandFailed.current) return;
-            commandFailed.current = true;
-            toast(walletMissing(err) ? "Viewers cannot use coins yet. Open Rewards to finish the setup." : "A viewer's coin command failed. Check your connection.", "error");
-          });
-          return;
-        }
         const r = roundRef.current;
         if (!r.roundId || !r.answer || r.revealed) return;
         const answer = answerFromChat(msg.text);

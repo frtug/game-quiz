@@ -464,6 +464,7 @@ export function subscribeDesign(ownerId: string, cb: (design: unknown) => void) 
 
 // The streamer's StreamElements overlay tokens, one per platform account, kept one per line in the same column.
 // Only the signed-in owner can read or change them (row-level security).
+export const CHAT_ACCOUNTS_CHANGED = "quizcast:chat-accounts"; // window event, so an open page picks up new accounts
 const CHAT_CONNECTIONS = "streamelements_connections";
 
 export async function fetchChatTokens(ownerId: string): Promise<string[]> {
@@ -482,6 +483,7 @@ export async function saveChatTokens(ownerId: string, tokens: string[]) {
     .from(CHAT_CONNECTIONS)
     .upsert({ owner_id: ownerId, overlay_token: tokens.join("\n"), updated_at: new Date().toISOString() });
   if (error) throw error;
+  window.dispatchEvent(new Event(CHAT_ACCOUNTS_CHANGED));
 }
 
 async function removeChatTokens(ownerId: string) {
@@ -489,4 +491,5 @@ async function removeChatTokens(ownerId: string) {
   if (!sb) throw new Error("Supabase is not configured.");
   const { error } = await sb.from(CHAT_CONNECTIONS).delete().eq("owner_id", ownerId);
   if (error) throw error;
+  window.dispatchEvent(new Event(CHAT_ACCOUNTS_CHANGED));
 }

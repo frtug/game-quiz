@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
   deleteItem, finishRedemption, listItems, listRedemptions, listWallets, saveItem, subscribeRedemptions, walletMissing,
@@ -7,6 +8,7 @@ import {
 } from "@/lib/coins";
 import { formatCoins } from "@/lib/scoring";
 import { isCloud } from "@/lib/store";
+import { useCommandLog } from "./coin-commands";
 import { EmptyState } from "./empty-state";
 import { ViewerBadge } from "./viewer-badge";
 import { useAuth, useToast } from "./providers";
@@ -147,7 +149,7 @@ export function RewardsView() {
 
       <section className="panel">
         <h2>Redemptions</h2>
-        {data.redemptions.length === 0 ? <p className="muted">Nothing redeemed yet. Viewers type <strong>!redeem</strong> and the item name in chat while your quiz page is open.</p> : (
+        {data.redemptions.length === 0 ? <p className="muted">Nothing redeemed yet. Viewers type <strong>!redeem</strong> and the item name in chat while you have QuizCast open.</p> : (
           <ul className="reward-list">
             {data.redemptions.map((r) => (
               <li key={r.id}>
@@ -171,6 +173,8 @@ export function RewardsView() {
           </ul>
         )}
       </section>
+
+      <CommandPanel />
 
       <section className="panel">
         <h2>Viewer wallets</h2>
@@ -196,6 +200,29 @@ const stockLabel = (item: CoinItem) => (item.stock === null ? "Unlimited" : item
 function ItemPicture({ item }: { item: CoinItem }) {
   // eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs
   return item.image_url ? <img className="reward-img" src={item.image_url} alt="" /> : <span className="reward-img" aria-hidden="true">{item.emoji || item.name[0]}</span>;
+}
+
+// Shows that chat is being heard and what happened to each command, so a missing reply is easy to explain.
+function CommandPanel() {
+  const { accounts, problem, entries } = useCommandLog();
+  return (
+    <section className="panel" aria-live="polite">
+      <h2>Chat commands</h2>
+      <p className="muted small">Type <strong>!coins</strong> in your own chat to test. Commands work while QuizCast is open and signed in on your computer, and replies show on your question overlay in OBS.</p>
+      {problem && <p className="form-error">{problem}</p>}
+      {accounts?.length === 0 && <p className="form-error">No chat connected. Add your channel under <Link href="/account">Account settings</Link>, Chat connection.</p>}
+      {accounts?.map((status, i) => <p key={i} className="muted small"><strong>Chat account {i + 1}:</strong> {status}</p>)}
+      {entries.length > 0 && (
+        <ul className="reward-list">
+          {entries.map((e) => (
+            <li key={e.id}>
+              <div className="reward-text"><strong>{e.name}: {e.command}</strong><span className={e.ok ? "muted small" : "form-error"}>{e.reply}</span></div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }
 
 // Public list on the scoreboard, so viewers know what to type. Hidden while the shop is empty.
@@ -226,7 +253,7 @@ export function ShopList({ ownerId }: { ownerId: string }) {
       {shop.length > 0 && (
         <section className="reward-shop">
           <h2>Spend your coins</h2>
-          <p className="muted">During a quiz, type <strong>!redeem</strong> and the item name in chat. Type <strong>!coins</strong> to see what you can spend. Only coins won in chat can be spent.</p>
+          <p className="muted">While the stream is live, type <strong>!redeem</strong> and the item name in chat. Type <strong>!coins</strong> to see what you can spend. Only coins won in chat can be spent.</p>
           <ul className="reward-list">
             {shop.map((item) => (
               <li key={item.id}>
