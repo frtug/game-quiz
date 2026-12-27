@@ -19,7 +19,7 @@ from (values
   ('dbd', 'killers', 'icon', 'Terrifier', '', 'https://assets.deadbydaylight.com/K45_The_Terrifier_e634912c89.png', '["1 word","9 letters","T*******r"]'::jsonb, 'easy'),
   ('dbd', 'perks', 'explain', 'No Way Out', 'Whenever you hook a Survivor for the first time, gain a token. When a Survivor interacts with an exit gate switch once they have been powered, the Entity blocks both exit gate switches for a time based on the number of tokens in your possession.', '', '["3 words","8 letters","No W*y O*t"]'::jsonb, 'medium'),
   ('dbd', 'survivors', 'icon', 'Adam Francis', '', 'https://assets.deadbydaylight.com/S14_Adam_Francis_5fbf921d02.png', '["2 words","11 letters","A**m F*****s"]'::jsonb, 'medium'),
-  ('dbd', 'perks', 'explain', 'Open-Handed', 'Increase the range of all aura-reading abilities, providing a wider picture of your surroundings.', '', '["1 word","11 letters","O*********d"]'::jsonb, 'hard'),
+  ('dbd', 'perks', 'explain', 'Open-Handed', 'Increase the range of all aura-reading abilities, providing a wider picture of your surroundings.', '', '["1 word","10 letters","O*********d"]'::jsonb, 'hard'),
   ('dbd', 'survivors', 'icon', 'Vee Boonyasak', '', 'https://assets.deadbydaylight.com/S49_Vee_Boonyasak_22abc69c8e.png', '["2 words","12 letters","V*e B*******k"]'::jsonb, 'hard'),
   ('dbd', 'perks', 'icon', 'Terminus', '', 'https://deadbydaylight.com/static/91d625bbb103e63169c951ecd3eccfd5/5cdd8/AM_3607_DBD_CH_25_Perk_Icons_WEB_WESKER_Terminus_7d8241a249.png', '["1 word","8 letters","T******s"]'::jsonb, 'hard'),
   ('dbd', 'perks', 'icon', 'Stake out', '', 'https://deadbydaylight.com/static/286747e4c62e2ab7305ec9d3b67b20c6/388f3/david_tapp_stake_out_e10982c89d.png', '["2 words","8 letters","S***e o*t"]'::jsonb, 'hard'),

@@ -16,7 +16,7 @@ from (values
   ('dbd', 'survivors', 'explain', 'Feng Min and Yui Kimura', 'The NieR:Automata Collection gives them Legendary Outfits: 2B for Feng Min and A2 for Yui Kimura.', '', '["5 words","19 letters","F**g M*n a*d Y*i K****a"]'::jsonb, 'hard'),
   ('dbd', 'maps', 'explain', 'Backwater Swamp', 'A highly requested Map being revisited in the 2027 Future update, alongside the Temple of Purgation.', '', '["2 words","14 letters","B*******r S***p"]'::jsonb, 'hard'),
   ('dbd', 'survivors', 'icon', 'Sienna Shaw', '', 'https://assets.deadbydaylight.com/S55_Sienna_Shaw_d0b3f231bb.png', '["2 words","10 letters","S****a S**w"]'::jsonb, 'easy'),
-  ('dbd', 'survivors', 'icon', 'Yun-Jin Lee', '', 'https://assets.deadbydaylight.com/S25_Yun_Jin_Lee_f5725c2cfd.png', '["2 words","10 letters","Y*****n L*e"]'::jsonb, 'medium'),
-  ('dbd', 'survivors', 'icon', 'Kwon Tae-Young', '', 'https://assets.deadbydaylight.com/S52_Kwon_Tae_Young_1_5f21f20785.png', '["2 words","13 letters","K**n T*******g"]'::jsonb, 'medium'),
+  ('dbd', 'survivors', 'icon', 'Yun-Jin Lee', '', 'https://assets.deadbydaylight.com/S25_Yun_Jin_Lee_f5725c2cfd.png', '["2 words","9 letters","Y*****n L*e"]'::jsonb, 'medium'),
+  ('dbd', 'survivors', 'icon', 'Kwon Tae-Young', '', 'https://assets.deadbydaylight.com/S52_Kwon_Tae_Young_1_5f21f20785.png', '["2 words","12 letters","K**n T*******g"]'::jsonb, 'medium'),
   ('dbd', 'killers', 'icon', 'The Trickster', '', 'https://assets.deadbydaylight.com/K23_The_Trickster_a939f1e8d1.png', '["1 word","9 letters","T*******r"]'::jsonb, 'medium')
 ) as v (game, mode, type, answer, description, image_url, hints, difficulty);

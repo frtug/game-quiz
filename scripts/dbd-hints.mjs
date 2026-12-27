@@ -16,8 +16,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // The answer's words, with a leading "The" left out: "The Mastermind" → ["Mastermind"].
+// Only tokens with a letter or digit count as words, so a lone "&" does not.
 export function dbdAnswerWords(answer) {
-  const words = String(answer ?? "").trim().split(/\s+/).filter(Boolean);
+  const words = String(answer ?? "").trim().split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
   if (words.length > 1 && /^the$/i.test(words[0])) words.shift();
   return words;
 }
@@ -25,7 +26,7 @@ export function dbdAnswerWords(answer) {
 // The three hints for a Dead by Daylight answer, in the order they are shown.
 export function dbdHints(answer) {
   const words = dbdAnswerWords(answer);
-  const letters = words.join("").length;
+  const letters = (words.join("").match(/[\p{L}\p{N}]/gu) ?? []).length;
   const firstAndLast = words
     .map((w) => {
       const chars = Array.from(w);

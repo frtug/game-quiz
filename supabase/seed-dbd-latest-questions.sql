@@ -11,7 +11,7 @@ select
 from (values
   ('dbd', 'perks', 'explain', 'Champion of Light', '____ activates while you’re holding a Flashlight. When shining it, you move faster.', '', '["3 words","15 letters","C******n of L***t"]'::jsonb, 'easy'),
   ('dbd', 'perks', 'explain', 'Deadline', 'While injured, Skill Checks appear more frequently while Repairing and Healing. The penalty for missing Skill Checks is significantly reduced.', '', '["1 word","8 letters","D******e"]'::jsonb, 'medium'),
-  ('dbd', 'perks', 'explain', 'Light-Footed', 'When you’re healthy, your running footsteps are silent.', '', '["1 word","12 letters","L**********d"]'::jsonb, 'easy'),
+  ('dbd', 'perks', 'explain', 'Light-Footed', 'When you’re healthy, your running footsteps are silent.', '', '["1 word","11 letters","L**********d"]'::jsonb, 'easy'),
   ('dbd', 'perks', 'explain', 'Chemical Trap', 'After Repairing a Generator for a duration, gain the ability to install a temporary Trap on a dropped Pallet.', '', '["2 words","12 letters","C******l T**p"]'::jsonb, 'hard'),
   ('dbd', 'perks', 'explain', 'Weave Attunement', 'When a Survivor’s Item becomes depleted for the first time, it drops to the ground.', '', '["2 words","15 letters","W***e A********t"]'::jsonb, 'hard'),
   ('dbd', 'perks', 'explain', 'Languid Touch', 'When a Survivor scares a Crow inside your Terror Radius, they become Exhausted for a brief duration.', '', '["2 words","12 letters","L*****d T***h"]'::jsonb, 'medium'),
@@ -26,6 +26,6 @@ from (values
   ('dbd', 'killers', 'explain', 'The Mastermind', 'Uses the Power Virulent Bound, which chains up to two dash Attacks and seizes a Survivor on impact.', '', '["1 word","10 letters","M********d"]'::jsonb, 'medium'),
   ('dbd', 'survivors', 'icon', 'Alan Wake', '', 'https://assets.deadbydaylight.com/S40_Allan_Wake_a9661bc18e.png', '["2 words","8 letters","A**n W**e"]'::jsonb, 'medium'),
   ('dbd', 'survivors', 'icon', 'Ellen Ripley', '', 'https://assets.deadbydaylight.com/S39_Ellen_Ripley_443456805d.png', '["2 words","11 letters","E***n R****y"]'::jsonb, 'easy'),
-  ('dbd', 'killers', 'icon', 'The Lich - Vecna', '', 'https://assets.deadbydaylight.com/K36_Vecna_90bc7fcfc2.png', '["3 words","10 letters","L**h - V***a"]'::jsonb, 'medium'),
+  ('dbd', 'killers', 'icon', 'The Lich - Vecna', '', 'https://assets.deadbydaylight.com/K36_Vecna_90bc7fcfc2.png', '["2 words","9 letters","L**h V***a"]'::jsonb, 'medium'),
   ('dbd', 'killers', 'icon', 'The Ghost Face', '', 'https://assets.deadbydaylight.com/K16_The_Ghostface_979facf1dc.png', '["2 words","9 letters","G***t F**e"]'::jsonb, 'easy')
 ) as v (game, mode, type, answer, description, image_url, hints, difficulty);
