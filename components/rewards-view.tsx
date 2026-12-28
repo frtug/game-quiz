@@ -11,6 +11,7 @@ import { formatCoins } from "@/lib/scoring";
 import { isCloud } from "@/lib/store";
 import { useCommandLog } from "./coin-commands";
 import { EmptyState } from "./empty-state";
+import { RealBlurSetup } from "./real-blur-setup";
 import { ViewerBadge } from "./viewer-badge";
 import { useAuth, useToast } from "./providers";
 
@@ -206,6 +207,7 @@ export function RewardsView({ site }: { site: string }) {
 
       <CommandPanel />
 
+      <RealBlurSetup ownerId={ownerId} />
       <ChatReplySetup site={site} ownerId={ownerId} />
 
       <section className="panel">
