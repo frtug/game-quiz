@@ -12,14 +12,12 @@ const mixed = (i: number, salt: number) => {
 // Evenly spread over the width, in jumps, so neighbours in the list are far apart.
 const across = (i: number) => ((i + 1) * 0.618034) % 1;
 
-const SPOT = 200; // pixels
-const CELLS = 8;
+const SPOT = 400; // pixels
 
-// A solid patch that looks like blurred footage. A browser source cannot see the game under it, so it cannot blur the
+// A pane of frosted glass. A browser source cannot see the game under it, so it cannot blur the
 // real picture. The place is random, but not on the question card or the message, which would hide it.
 function BlurSpot() {
   const [at, setAt] = useState<{ left: number; top: number } | null>(null);
-  const [salt] = useState(() => Math.random() * 100);
   useLayoutEffect(() => {
     const taken = [...document.querySelectorAll(".overlay-stage > *, .coin-notice")].map((el) => el.getBoundingClientRect());
     const pick = () => ({ left: Math.random() * Math.max(0, innerWidth - SPOT), top: Math.random() * Math.max(0, innerHeight - SPOT) });
@@ -32,11 +30,7 @@ function BlurSpot() {
   return (
     <div className="fx fx-spot" aria-hidden="true">
       <div className="fx-patch" style={{ ...at, width: SPOT, height: SPOT }}>
-        <div>
-          {list(CELLS * CELLS).map((i) => (
-            <span key={i} style={{ background: `hsl(${Math.round(200 + mixed(i, salt) * 60)} ${Math.round(6 + mixed(i, salt + 1) * 16)}% ${Math.round(24 + mixed(i, salt + 2) * 48)}%)` }} />
-          ))}
-        </div>
+        <div>{list(5).map((i) => <span key={i} />)}</div>
       </div>
     </div>
   );
