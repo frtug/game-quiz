@@ -5,6 +5,7 @@
 //  rise:  emojis float up from the bottom
 //  run:   emojis run across from right to left
 //  spot:  covers one random 200x200 spot for 3 seconds, without the names
+//  nuke:  a jet drops a bomb and the blast covers the whole screen for 2 seconds, question included
 //  hero:  one big word with light beams, and a frame around the screen
 export type ScreenEffect = {
   id: string; // saved with the shop item, so never change it
@@ -12,10 +13,11 @@ export type ScreenEffect = {
   emoji: string;
   price: number; // suggested price in Auric coins
   about: string;
-  style: "storm" | "rain" | "rise" | "run" | "hero" | "spot";
+  style: "storm" | "rain" | "rise" | "run" | "hero" | "spot" | "nuke";
   show: string[]; // the words or emojis
   colors: [string, string];
-  sound: "sad" | "happy" | "low";
+  sound: "sad" | "happy" | "low" | "nuke";
+  says?: string; // shown after the viewer's name, instead of "redeemed ..."
 };
 
 export const EFFECTS: ScreenEffect[] = [
@@ -40,6 +42,7 @@ export const EFFECTS: ScreenEffect[] = [
   { id: "victory", name: "Victory", emoji: "🏆", price: 2500, about: "A big VICTORY with light beams", style: "hero", show: ["VICTORY"], colors: ["#d8ffb0", "#35c759"], sound: "happy" },
   { id: "pro", name: "Pro", emoji: "😎", price: 3000, about: "A golden PRO with light beams and a glowing frame", style: "hero", show: ["PRO"], colors: ["#fff1a8", "#ffae00"], sound: "happy" },
   { id: "boss", name: "Boss", emoji: "😈", price: 3000, about: "A big BOSS with a purple frame", style: "hero", show: ["BOSS"], colors: ["#f0c2ff", "#a83dff"], sound: "low" },
+  { id: "bomb", name: "Bomb", emoji: "💣", price: 3000, about: "A fighter jet nukes the whole screen for 2 seconds", style: "nuke", show: [], colors: ["#ffd34d", "#ff5a2a"], sound: "nuke", says: "is nuking your screen!" },
 ];
 
 export const findEffect = (id: string | undefined) => EFFECTS.find((e) => e.id === id);

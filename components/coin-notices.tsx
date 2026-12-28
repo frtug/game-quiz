@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { subscribeNotices, type BadgeWinner, type CoinNotice } from "@/lib/coins";
 import { effectByName, findEffect, type ScreenEffect as Effect } from "@/lib/effects";
-import { playFanfare, playLow, playSad } from "@/lib/sound";
+import { playFanfare, playLow, playNuke, playSad } from "@/lib/sound";
 import { ScreenEffect } from "./screen-effect";
 import { designVars, type OverlayDesign } from "@/lib/design";
 
@@ -14,10 +14,10 @@ type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[]; show?: 
 const SHOW_MS = 5000;
 const CELEBRATE_MS = 3000;
 const EFFECT_MS = 5000;
-const SPOT_MS = 3000;
+const STYLE_MS: Partial<Record<Effect["style"], number>> = { spot: 3000, nuke: 4000 };
 const LEAVE_MS = 400;
 const MAX_WAITING = 8;
-const SOUNDS = { happy: playFanfare, sad: playSad, low: playLow };
+const SOUNDS = { happy: playFanfare, sad: playSad, low: playLow, nuke: playNuke };
 
 // The item a reply is about, when somebody just redeemed one. A quiz page opened before the last update sends only the text.
 function redeemed(n: CoinNotice): Popup["show"] {
@@ -62,7 +62,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
     if (!current) return;
     if (current.winners) playFanfare();
     if (current.show) SOUNDS[current.show.effect?.sound ?? "happy"]();
-    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.show ? (current.show.effect?.style === "spot" ? SPOT_MS : EFFECT_MS) : SHOW_MS);
+    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.show ? ((current.show.effect && STYLE_MS[current.show.effect.style]) ?? EFFECT_MS) : SHOW_MS);
     return () => clearTimeout(id);
   }, [current]);
 
@@ -73,11 +73,11 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
   return (
     <>
     {current?.show && <ScreenEffect key={`fx-${notice.id}`} {...current.show} place={phase === "clear" ? "middle" : free} />}
-    <div key={notice.id} className={`coin-notice${design.position.y === "top" ? " is-bottom" : ""}${notice.ok ? "" : " is-no"}`} style={designVars(design)} role="status">
+    <div key={notice.id} className={`coin-notice${design.position.y === "top" ? " is-bottom" : ""}${notice.ok ? "" : " is-no"}${current.show?.effect?.says ? " is-loud" : ""}`} style={designVars(design)} role="status">
       {/* eslint-disable-next-line @next/next/no-img-element -- streamer-supplied URLs */}
       {notice.image && <img src={notice.image} alt="" />}
       <p>
-        <strong>{notice.name}</strong> {notice.text}
+        <strong>{notice.name}</strong> {current.show?.effect?.says ?? notice.text}
         {notice.detail && <span>{notice.detail}</span>}
       </p>
     </div>

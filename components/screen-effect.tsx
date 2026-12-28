@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState, type CSSProperties } from "react";
 import type { ScreenEffect as Effect } from "@/lib/effects";
+import { NukeEffect } from "./nuke-effect";
 
 const MOVING = ["rain", "rise", "run"];
 const list = (n: number) => Array.from({ length: n }, (_, i) => i);
@@ -46,6 +47,7 @@ function BlurSpot() {
 // question stays readable. place: where the big word goes, so the question card does not cover it.
 export function ScreenEffect({ name, emoji, effect, place }: { name: string; emoji: string; effect?: Effect; place: "middle" | "top" | "bottom" }) {
   if (effect?.style === "spot") return <BlurSpot />;
+  if (effect?.style === "nuke") return <NukeEffect />;
   const hero = effect?.style === "hero";
   // Short names go five across. Longer ones need wider places to stay readable.
   const long = name.length > 8;

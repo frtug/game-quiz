@@ -127,6 +127,9 @@ html.is-overlay, html.is-overlay body { background: transparent !important; over
 
 /* Replies to !coins and !redeem */
 .coin-notice { position: fixed; z-index: 2; top: 32px; left: 0; right: 0; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: 16px; max-width: min(760px, calc(100% - 32px)); padding: 12px 22px 12px 14px; border: 3px solid var(--ov-border); border-radius: var(--ov-radius); background: var(--ov-solid); box-shadow: var(--ov-shadow); color: var(--ov-text); font: 600 var(--ov-body)/1.35 var(--ov-font); animation: ov-pop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+.coin-notice.is-loud { max-width: min(1200px, calc(100% - 32px)); font-size: calc(var(--ov-body) * 1.7); text-align: center; }
+.coin-notice.is-loud p { margin: 0 8px; }
+.coin-notice.is-loud p span { font-size: 0.55em; }
 .coin-notice.is-bottom { top: auto; bottom: 32px; }
 .coin-notice.is-no { border-color: rgba(255, 255, 255, 0.35); }
 .coin-notice img { flex: none; width: 72px; height: 72px; object-fit: contain; }
@@ -176,6 +179,20 @@ html.is-overlay .overlay-stage { z-index: 1; }
 .fx-patch { position: absolute; overflow: hidden; background: #5d6270; animation: party-fade 0.25s ease-out reverse; }
 .fx-patch div { position: absolute; top: -20px; right: -20px; bottom: -20px; left: -20px; display: grid; grid-template-columns: repeat(8, 1fr); filter: blur(11px); }
 @keyframes party-fade { to { opacity: 0; } }
+/* Bomb: jet 0 to 1.7 s, bomb 0.75 to 1.5 s, blast covers the screen 1.6 to 3.6 s, gone at 4 s. Over the question card, under the message. */
+.fx-nuke { z-index: 2; animation: none; }
+.nuke-jet { position: absolute; top: 20%; left: 0; width: 460px; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.45)); animation: nuke-fly 1.7s linear both; }
+.nuke-flame { transform-origin: 62px 82px; animation: nuke-burn 0.12s ease-in-out infinite alternate; }
+.nuke-bomb { position: absolute; top: 28%; left: 50%; width: 60px; margin-left: -30px; animation: nuke-drop 0.75s ease-in 0.75s both, party-fade 0.1s linear 1.7s forwards; }
+.nuke-blast { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(circle at 50% 62%, #fff3c4 0, #ffc247 22%, #f97316 48%, #9a3412 76%, #431407 100%); animation: nuke-cover 0.12s ease-out 1.48s both, party-fade 0.4s ease-in 3.6s forwards; }
+.nuke-wave { position: absolute; left: 50%; top: 62%; width: 500px; height: 500px; margin: -250px; border: 34px solid rgb(255 243 196 / 0.75); border-radius: 50%; animation: nuke-wave 1.5s ease-out 1.5s both; }
+.nuke-cloud { position: absolute; left: 50%; bottom: -2%; height: 86%; transform-origin: 50% 100%; animation: nuke-cloud 2.4s cubic-bezier(0.1, 0.8, 0.3, 1) 1.55s both; }
+@keyframes nuke-fly { from { transform: translate(-480px, 40px) rotate(-4deg); } to { transform: translate(calc(100vw + 40px), -30px) rotate(-4deg); } }
+@keyframes nuke-burn { from { transform: scaleX(0.7); } to { transform: scaleX(1.15); } }
+@keyframes nuke-drop { 0% { opacity: 0; transform: rotate(-50deg); } 12% { opacity: 1; } 100% { opacity: 1; transform: translateY(34vh) rotate(0deg); } }
+@keyframes nuke-cover { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nuke-wave { from { opacity: 1; transform: scale(0.1); } to { opacity: 0; transform: scale(5); } }
+@keyframes nuke-cloud { from { transform: translateX(-50%) scale(0.15); } to { transform: translateX(-50%) scale(1); } }
 .fx-frame { position: absolute; inset: 0; border: 12px solid var(--c2); box-shadow: inset 0 0 0 4px var(--c1), inset 0 0 130px 24px var(--c2); animation: fx-glow 1.8s ease-in-out infinite alternate; }
 .fx-rip .fx-frame { border-color: #14161d; box-shadow: inset 0 0 260px 110px #0b0c11; }
 .fx-center { position: absolute; left: 0; right: 0; top: 50%; height: 0; display: flex; align-items: center; justify-content: center; }
