@@ -4,6 +4,7 @@
 //  rain:  emojis fall from the top
 //  rise:  emojis float up from the bottom
 //  run:   emojis run across from right to left
+//  spot:  covers one random 200x200 spot for 3 seconds, without the names
 //  hero:  one big word with light beams, and a frame around the screen
 export type ScreenEffect = {
   id: string; // saved with the shop item, so never change it
@@ -11,7 +12,7 @@ export type ScreenEffect = {
   emoji: string;
   price: number; // suggested price in Auric coins
   about: string;
-  style: "storm" | "rain" | "rise" | "run" | "hero";
+  style: "storm" | "rain" | "rise" | "run" | "hero" | "spot";
   show: string[]; // the words or emojis
   colors: [string, string];
   sound: "sad" | "happy" | "low";
@@ -26,6 +27,7 @@ export const EFFECTS: ScreenEffect[] = [
   { id: "cry", name: "Cry", emoji: "😭", price: 750, about: "Tears rain from the top", style: "rain", show: ["😭", "💧", "😢", "💧"], colors: ["#6cc8ff", "#ffffff"], sound: "sad" },
   { id: "snow", name: "Snow", emoji: "❄️", price: 750, about: "Snow falls from the top", style: "rain", show: ["❄️", "⛄", "❄️", "🌨️"], colors: ["#bfe9ff", "#ffffff"], sound: "happy" },
   { id: "gg", name: "GG", emoji: "🤝", price: 1000, about: "A big GG with light beams", style: "hero", show: ["GG"], colors: ["#7dffb0", "#22b8ff"], sound: "happy" },
+  { id: "blur", name: "Blur", emoji: "🌫️", price: 1000, about: "Covers a random 200x200 spot with blur for 3 seconds", style: "spot", show: [], colors: ["#8d93a3", "#ffffff"], sound: "low" },
   { id: "skill", name: "Skill Issue", emoji: "🤷", price: 1000, about: "SKILL ISSUE pops up all over the screen", style: "storm", show: ["SKILL ISSUE", "skill issue", "SKILL ISSUE!", "get good"], colors: ["#ff8a3d", "#ffffff"], sound: "sad" },
   { id: "party", name: "Party", emoji: "🎉", price: 1000, about: "Confetti and party faces rain from the top", style: "rain", show: ["🎉", "🎊", "🎈", "🎁"], colors: ["#ff7ab8", "#ffd34d"], sound: "happy" },
   { id: "fire", name: "Fire", emoji: "🔥", price: 1000, about: "Flames rise from the bottom", style: "rise", show: ["🔥", "🔥", "💥", "🔥"], colors: ["#ff7a1a", "#ffd34d"], sound: "happy" },

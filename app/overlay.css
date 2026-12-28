@@ -172,6 +172,10 @@ html.is-overlay .overlay-stage { z-index: 1; }
 .fx-rain i { left: var(--x); top: -130px; font-size: calc(74px * var(--s)); line-height: 1; animation: fx-fall 3.2s linear var(--d) both; }
 .fx-rise i { left: var(--x); bottom: -130px; font-size: calc(84px * var(--s)); line-height: 1; animation: fx-rise 3.2s ease-in var(--d) both; }
 .fx-run i { left: 100%; top: var(--y); font-size: calc(110px * var(--s)); line-height: 1; animation: fx-run 3s linear var(--d) both; }
+.fx-spot { animation: party-fade 0.3s ease-in 2.7s forwards; }
+.fx-patch { position: absolute; overflow: hidden; background: #5d6270; animation: party-fade 0.25s ease-out reverse; }
+.fx-patch div { position: absolute; top: -20px; right: -20px; bottom: -20px; left: -20px; display: grid; grid-template-columns: repeat(8, 1fr); filter: blur(11px); }
+@keyframes party-fade { to { opacity: 0; } }
 .fx-frame { position: absolute; inset: 0; border: 12px solid var(--c2); box-shadow: inset 0 0 0 4px var(--c1), inset 0 0 130px 24px var(--c2); animation: fx-glow 1.8s ease-in-out infinite alternate; }
 .fx-rip .fx-frame { border-color: #14161d; box-shadow: inset 0 0 260px 110px #0b0c11; }
 .fx-center { position: absolute; left: 0; right: 0; top: 50%; height: 0; display: flex; align-items: center; justify-content: center; }

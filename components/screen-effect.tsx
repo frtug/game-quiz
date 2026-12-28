@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useLayoutEffect, useState, type CSSProperties } from "react";
 import type { ScreenEffect as Effect } from "@/lib/effects";
 
 const MOVING = ["rain", "rise", "run"];
@@ -11,10 +11,41 @@ const mixed = (i: number, salt: number) => {
 // Evenly spread over the width, in jumps, so neighbours in the list are far apart.
 const across = (i: number) => ((i + 1) * 0.618034) % 1;
 
+const SPOT = 200; // pixels
+const CELLS = 8;
+
+// A solid patch that looks like blurred footage. A browser source cannot see the game under it, so it cannot blur the
+// real picture. The place is random, but not on the question card or the message, which would hide it.
+function BlurSpot() {
+  const [at, setAt] = useState<{ left: number; top: number } | null>(null);
+  const [salt] = useState(() => Math.random() * 100);
+  useLayoutEffect(() => {
+    const taken = [...document.querySelectorAll(".overlay-stage > *, .coin-notice")].map((el) => el.getBoundingClientRect());
+    const pick = () => ({ left: Math.random() * Math.max(0, innerWidth - SPOT), top: Math.random() * Math.max(0, innerHeight - SPOT) });
+    const free = (p: { left: number; top: number }) => taken.every((r) => p.left > r.right || p.left + SPOT < r.left || p.top > r.bottom || p.top + SPOT < r.top);
+    let spot = pick();
+    for (let i = 0; i < 60 && !free(spot); i++) spot = pick();
+    setAt(spot);
+  }, []);
+  if (!at) return null;
+  return (
+    <div className="fx fx-spot" aria-hidden="true">
+      <div className="fx-patch" style={{ ...at, width: SPOT, height: SPOT }}>
+        <div>
+          {list(CELLS * CELLS).map((i) => (
+            <span key={i} style={{ background: `hsl(${Math.round(200 + mixed(i, salt) * 60)} ${Math.round(6 + mixed(i, salt + 1) * 16)}% ${Math.round(24 + mixed(i, salt + 2) * 48)}%)` }} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // What the screen shows when a viewer redeems something: the item's name and emoji pop up all over it, 12 to 15 times.
 // Items from lib/effects.ts add falling emojis, or one big word with light beams. It is drawn under the question card, so a
 // question stays readable. place: where the big word goes, so the question card does not cover it.
 export function ScreenEffect({ name, emoji, effect, place }: { name: string; emoji: string; effect?: Effect; place: "middle" | "top" | "bottom" }) {
+  if (effect?.style === "spot") return <BlurSpot />;
   const hero = effect?.style === "hero";
   // Short names go five across. Longer ones need wider places to stay readable.
   const long = name.length > 8;

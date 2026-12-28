@@ -14,6 +14,7 @@ type Popup = { id: string; notice?: CoinNotice; winners?: BadgeWinner[]; show?: 
 const SHOW_MS = 5000;
 const CELEBRATE_MS = 3000;
 const EFFECT_MS = 5000;
+const SPOT_MS = 3000;
 const LEAVE_MS = 400;
 const MAX_WAITING = 8;
 const SOUNDS = { happy: playFanfare, sad: playSad, low: playLow };
@@ -61,7 +62,7 @@ export function CoinNotices({ ownerId, design, earned, phase }: { ownerId: strin
     if (!current) return;
     if (current.winners) playFanfare();
     if (current.show) SOUNDS[current.show.effect?.sound ?? "happy"]();
-    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.show ? EFFECT_MS : SHOW_MS);
+    const id = setTimeout(() => setCurrent(null), current.winners ? CELEBRATE_MS : current.show ? (current.show.effect?.style === "spot" ? SPOT_MS : EFFECT_MS) : SHOW_MS);
     return () => clearTimeout(id);
   }, [current]);
 
